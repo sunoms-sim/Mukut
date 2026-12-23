@@ -63,7 +63,7 @@ function showView(label) {
   $("side").setAttribute("aria-label", label);
   paintRail(openOverlay);
   if (changed) {
-    document.querySelector(".body").scrollTop = $("side").scrollTop = 0;
+    document.querySelectorAll(".body, .side > [data-view], #app-list").forEach((el) => { el.scrollTop = 0; });
     $("prompt").value = "";
     $("prompt").dispatchEvent(new Event("input"));
   }
