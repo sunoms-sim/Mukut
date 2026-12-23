@@ -1,5 +1,5 @@
 // Pages opened from the left rail. The address keeps track (#ai), so Back and refresh work.
-const railButton = (label) => document.querySelector(`.rail-item[aria-label="${label}"]`);
+const railButton = (label) => document.querySelector(`.rail button[aria-label="${label}"]`);
 const VIEWS = {
   Home: { hash: "", title: "Overview", action: "Customize", icon: "nav-home-default", activeIcon: "nav-home" },
   "SIM AI": { hash: "#ai", title: "New chat", action: "New chat", icon: "nav-ai", activeIcon: "nav-ai-active" },

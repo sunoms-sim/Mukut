@@ -1,5 +1,5 @@
-// Panels that open from the left rail (Search, Quick Add). Only one is open at a time.
-const overlays = {}; // name -> { el, icon, light, onOpen }
+// Panels that open from the left rail (Search, Quick Add, profile). Only one is open at a time.
+const overlays = {}; // name -> { el, icon, ext, light, onOpen }
 let openOverlay = null;
 
 function showOverlay(name) {
@@ -9,7 +9,7 @@ function showOverlay(name) {
     const on = label === name;
     o.el.hidden = !on;
     railButton(label).classList.toggle("active", on);
-    railButton(label).querySelector("img").src = `assets/${o.icon}${on ? "-active" : ""}.svg`;
+    railButton(label).querySelector("img").src = `assets/${o.icon}${on ? "-active" : ""}.${o.ext || "svg"}`;
     railButton(label).setAttribute("aria-expanded", on);
   }
   paintRail(name);

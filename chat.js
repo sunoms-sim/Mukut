@@ -153,7 +153,12 @@ function openChat(id) {
   if (!changed) return;
   setPromptQuietly("");
   if (page) scroller.scrollTop = 0;
-  if (chat) toBottom(); // open at the newest message
+  if (chat) {
+    toBottom(); // open at the newest message
+    const opened = chat, at = scroller.scrollTop;
+    // Fonts that load late change the height, so settle once more unless the person has scrolled.
+    document.fonts.ready.then(() => { if (chat === opened && Math.abs(scroller.scrollTop - at) < 2) toBottom(); });
+  }
 }
 function setPromptQuietly(text) {
   $("prompt").value = text;
