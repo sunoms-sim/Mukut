@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Collect site files
-        run: mkdir _site && cp -r index.html styles.css app.js overlay.js views.js search.js quick-add.js assets fonts _site/
+        run: mkdir _site && cp -r index.html styles.css app.js overlay.js views.js chat-demo.js chat.js search.js quick-add.js assets fonts _site/
 
       # Give every CSS/JS file a new address on each publish, so browsers never mix old and new copies.
       - name: Version CSS and JS

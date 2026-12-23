@@ -46,13 +46,15 @@
       </header>
 
       <div class="body">
-        <section class="chat">
+        <section class="chat" id="chat-start">
           <p class="greeting">Good afternoon !</p>
           <form class="chat-box" id="chat">
             <button class="round" type="button" aria-label="Add attachment"><img src="assets/chat-add.svg" alt="" /></button>
             <input id="prompt" type="text" autocomplete="off" aria-label="Ask anything" placeholder="Ask anything… Use @ to call a record and / for features." />
-            <button class="round" type="button" aria-label="Use voice"><img src="assets/chat-mic.svg" alt="" /></button>
+            <span class="busy-text" role="status"><img src="assets/spinner.svg" alt="" />SIM AI is responding…</span>
+            <button class="round mic" type="button" aria-label="Use voice"><img src="assets/chat-mic.svg" alt="" /></button>
             <button class="send" id="send" type="submit" aria-label="Send" disabled><img src="assets/chat-send.svg" alt="" /></button>
+            <button class="stop" id="stop" type="button" aria-label="Stop response"><i></i></button>
           </form>
           <p class="chat-note" id="chat-note" role="status"></p>
         </section>
@@ -68,7 +70,10 @@
           <h2>Suggested for you</h2>
           <div class="insights" id="insights"></div>
         </section>
+
+        <div class="threads" id="threads" hidden></div>
       </div>
+      <div class="composer" id="composer" hidden><p id="composer-note" role="status"></p></div>
     </main>
     <div class="scrim" id="scrim" hidden></div>
     <div class="search" id="search" role="dialog" aria-label="Search" hidden>
@@ -91,6 +96,8 @@
     <script src="app.js"></script>
     <script src="overlay.js"></script>
     <script src="views.js"></script>
+    <script src="chat-demo.js"></script>
+    <script src="chat.js"></script>
     <script src="search.js"></script>
     <script src="quick-add.js"></script>
   </body>

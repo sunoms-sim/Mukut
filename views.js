@@ -19,7 +19,7 @@ const INSIGHTS = [
 const plainItems = (names) => names.map((n) => `<button type="button" class="side-item" data-soon="${esc(n)}"><span class="row-label">${esc(n)}</span></button>`).join("");
 $("ai-nav").innerHTML = AI_NAV.map(([label, img, active]) => `
   <button type="button" class="side-item${active ? " active" : ""}" ${active ? 'aria-current="page" data-new-chat' : `data-soon="${esc(label)}"`}>${icon(img)}<span>${esc(label)}</span></button>`).join("");
-$("ai-pinned").innerHTML = plainItems(AI_PINNED);
+$("ai-pinned").innerHTML = plainItems(AI_PINNED).replace('data-soon="Reorder packaging materials"', 'data-chat="reorder"');
 $("ai-recent").innerHTML = plainItems(AI_RECENT);
 $("insights").innerHTML = INSIGHTS.map((c, i) => `
   <button type="button" class="insight" data-insight="${i}">
@@ -62,23 +62,31 @@ function showView(label) {
   }
 }
 
-function goTo(label) {
-  showOverlay(null);
-  if (label !== currentView) history.pushState(null, "", VIEWS[label].hash || location.pathname + location.search);
-  showView(label);
+// "sub" is a page inside a view, such as a chat: #ai/reorder
+function goTo(label, sub = "") {
+  const hash = VIEWS[label].hash + (sub && `/${sub}`);
+  if (hash !== location.hash) history.pushState(null, "", hash || location.pathname + location.search);
+  syncView();
 }
-const viewFromAddress = () => (location.hash === "#ai" ? "SIM AI" : "Home");
-const syncView = () => { showOverlay(null); showView(viewFromAddress()); };
+function syncView() {
+  const [page, sub] = location.hash.split("/");
+  showOverlay(null);
+  showView(page === "#ai" ? "SIM AI" : "Home");
+  openChat(page === "#ai" ? sub : null);
+}
 window.addEventListener("popstate", syncView);
-window.addEventListener("hashchange", syncView);
 for (const label of Object.keys(VIEWS)) railButton(label).addEventListener("click", () => goTo(label));
 
-const newChat = () => setPrompt("");
+function newChat() {
+  goTo("SIM AI");
+  setPrompt("");
+}
 $("page-action").parentElement.addEventListener("click", () => { if (currentView === "SIM AI") newChat(); });
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-new-chat], [data-soon], [data-insight]");
+  const el = e.target.closest("[data-new-chat], [data-soon], [data-insight], [data-chat]");
   if (!el) return;
-  if (el.dataset.insight) setPrompt(INSIGHTS[+el.dataset.insight].prompt);
-  else if (el.dataset.soon) $("chat-note").textContent = `“${el.dataset.soon}” doesn't have a page yet. This is a design preview.`;
+  if (el.dataset.chat) goTo("SIM AI", el.dataset.chat);
+  else if (el.dataset.insight) sendMessage(INSIGHTS[+el.dataset.insight].prompt);
+  else if (el.dataset.soon) showNote(`“${el.dataset.soon}” doesn't have a page yet. This is a design preview.`);
   else newChat();
 });

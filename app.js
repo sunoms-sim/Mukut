@@ -128,10 +128,6 @@ $("prompt").addEventListener("input", (e) => {
   $("send").disabled = !e.target.value.trim();
   $("chat-note").textContent = "";
 });
-$("chat").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if ($("prompt").value.trim()) $("chat-note").textContent = "The assistant isn't connected yet. This is a design preview.";
-});
 
 // On phones the sidebar covers the page, so start with it closed.
 if (window.matchMedia("(max-width: 760px)").matches) {
