@@ -33,6 +33,7 @@ img { display: block; flex-shrink: 0; }
 .rail-item.active::before { content: ""; position: absolute; left: -12px; top: 9px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: var(--brand); }
 .tip { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); padding: 4px 8px; border-radius: 4px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; box-shadow: 0 2px 6px #0f17291a; opacity: 0; pointer-events: none; transition: opacity .12s; }
 .rail-item:hover .tip, .rail-item:focus-visible .tip { opacity: 1; }
+.rail-item[aria-expanded="true"] .tip { opacity: 0; }
 .badge { position: absolute; right: 0; top: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--error); box-shadow: 0 0 0 2px var(--bg-2); color: #fff; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; }
 .avatar { position: relative; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; }
 .avatar img { position: absolute; left: -3px; top: -2px; width: 42px; height: 42px; max-width: none; } /* export includes its shadow */
@@ -122,6 +123,7 @@ img { display: block; flex-shrink: 0; }
 
 /* Search pop-up */
 .scrim { position: fixed; inset: 0 0 0 64px; z-index: 1; background: #0003; }
+.scrim.light { background: #00000014; }
 .search { position: fixed; z-index: 3; top: 64px; left: max(80px, calc(50vw - 388px)); width: min(776px, calc(100vw - 96px)); max-height: calc(100dvh - 88px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 24px 64px #0f12142e; animation: search-in .14s ease-out; }
 @keyframes search-in { from { opacity: 0; transform: translateY(-6px); } }
 .search-bar { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 16px 16px 15px; border-bottom: 1px solid var(--bg-icon); }
@@ -162,6 +164,20 @@ img { display: block; flex-shrink: 0; }
 .none strong { max-width: 100%; overflow-wrap: anywhere; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text); }
 .search-note:not(:empty) { padding: 8px 20px; border-top: 1px solid var(--line); font-size: 12px; line-height: 16px; color: var(--text-2); }
 
+/* Quick Add panel */
+.quick { position: fixed; z-index: 3; top: 0; left: 64px; width: min(904px, calc(100vw - 64px)); max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 4px; background: var(--bg); outline: 0; animation: search-in .14s ease-out; }
+.quick-head { flex-shrink: 0; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--line); }
+.quick-head h2 { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
+.quick-head button { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; }
+.quick-head button:hover { background: var(--bg-2); }
+.quick-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(168px, 100%), 1fr)); gap: 8px; padding: 16px; overflow-y: auto; }
+.quick-body section { display: flex; flex-direction: column; gap: 2px; }
+.quick-body h3 { padding: 8px; font-size: 14px; font-weight: 600; line-height: 20px; }
+.quick-link { padding: 8px; border-radius: 6px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-link:hover { background: var(--bg-3); color: var(--text); }
+.quick-link:focus-visible { outline-offset: -2px; }
+.quick-note:not(:empty) { flex-shrink: 0; padding: 8px 24px; }
+
 @media (max-width: 1200px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards { flex-direction: column; gap: 16px; }
@@ -180,4 +196,4 @@ img { display: block; flex-shrink: 0; }
   .status { margin-left: 44px; }
   .kbd { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { .tip, .kpi, .chat-box { transition: none; } .search { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tip, .kpi, .chat-box { transition: none; } .search, .quick { animation: none; } }

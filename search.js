@@ -37,7 +37,6 @@ const saveRecent = (list) => {
 const remember = (q) => q && saveRecent([q, ...recent.filter((r) => r.toLowerCase() !== q.toLowerCase())]);
 
 const box = $("search"), input = $("search-input"), body = $("search-body"), note = $("search-note");
-const railButton = (label) => document.querySelector(`.rail-item[aria-label="${label}"]`);
 let selected = 0;
 
 const wordsOf = (q) => {
@@ -112,31 +111,15 @@ function choose(rowEl) {
   note.textContent = `“${rowEl.querySelector(".result-text span").textContent}” doesn't have a page yet. This is a design preview.`;
 }
 
-function setSearch(open) {
-  if (open !== box.hidden) return; // already in that state
-  box.hidden = $("scrim").hidden = !open;
-  $("side").inert = document.querySelector(".page").inert = open;
-  for (const [label, on, img] of [["Search", open, open ? "nav-search-active" : "nav-search"], ["Home", !open, open ? "nav-home-default" : "nav-home"]]) {
-    railButton(label).classList.toggle("active", on);
-    railButton(label).querySelector("img").src = `assets/${img}.svg`;
-  }
-  railButton("Search").setAttribute("aria-expanded", open);
-  if (open) { input.value = ""; render(); input.focus(); }
-}
-const closeSearch = () => { setSearch(false); railButton("Search").focus({ preventScroll: true }); };
-
 // Hand a question over to the chat box on the page.
 function ask(question) {
-  setSearch(false);
+  showOverlay(null);
   $("prompt").value = question;
   $("prompt").dispatchEvent(new Event("input"));
   $("prompt").focus();
 }
 
-railButton("Search").addEventListener("click", () => (box.hidden ? setSearch(true) : closeSearch()));
-railButton("Home").addEventListener("click", () => setSearch(false));
-$("search-close").addEventListener("click", closeSearch);
-$("scrim").addEventListener("click", closeSearch);
+addOverlay("Search", { el: box, icon: "nav-search", onOpen() { input.value = ""; render(); input.focus(); } });
 input.addEventListener("input", render);
 input.addEventListener("keydown", (e) => {
   if (e.isComposing) return;
@@ -158,6 +141,5 @@ body.addEventListener("click", (e) => {
   input.focus();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !box.hidden) closeSearch();
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearch(true); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); showOverlay("Search"); }
 });
