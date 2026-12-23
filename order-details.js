@@ -150,10 +150,10 @@ $("od-page").addEventListener("change", (e) => {
 });
 
 // Opens over the list, which keeps its filters, ticks and scroll position for when the order is closed.
-let orderAt = "", orderFrom = null; // orderAt: "po-00332", "new", an order made in the entry form, or "" for the list
+let orderAt = "", orderFrom = null; // orderAt: "po-00332", "new", or "" for the list
 function openOrder(id) {
   const was = orderAt;
-  orderAt = currentView === "Apps" && (id === ORDER_PAGE || id === "new" || entries[id]) ? id : "";
+  orderAt = currentView === "Apps" && (id === ORDER_PAGE || id === "new") ? id : "";
   orderOpen = Boolean(orderAt);
   inEntry = orderOpen && orderAt !== ORDER_PAGE;
   document.body.classList.toggle("in-order", orderOpen);
@@ -161,14 +161,11 @@ function openOrder(id) {
   $("od-page").hidden = $("od-crumb").hidden = !orderOpen;
   $("od-actions").hidden = !orderOpen || inEntry;
   $("en-actions").hidden = !inEntry;
-  $("en-chip").hidden = !entries[orderAt]; // the status shows once the order is saved
   if (orderOpen) {
-    const name = inEntry ? entries[id]?.no ?? "Entry" : ORDER_NAME, status = entries[id]?.status ?? "Draft";
+    const name = inEntry ? "Entry" : ORDER_NAME;
     $("od-back").textContent = $("page-title").textContent; // the page it was opened from
     $("page-title").textContent = name;
     document.title = `${name} · Mukut`;
-    $("en-chip").textContent = status;
-    $("en-chip").style.setProperty("--dot", ORDER_DOT[status]);
     for (const el of ["po-page-view", "po-view", "po-more", "page-primary"]) $(el).hidden = true;
   } else if (was && orderFrom?.page === shownPage && currentView === "Apps") {
     $("po-scroll").scrollTo(orderFrom.left, orderFrom.top);
@@ -178,8 +175,7 @@ function openOrder(id) {
     openOrderPanel(null);
     openCustomize(false);
     if ($("op").open) $("op").close();
-    entryErrors.clear();
-    orderDraft = inEntry ? structuredClone(entries[id] ?? blankEntry()) : null;
+    orderDraft = inEntry ? blankEntry() : null;
     document.body.classList.toggle("edit-order", inEntry);
     foldOrderBox($("od-card").querySelector(".od-fold"), true);
     orderTab = 0;
@@ -193,8 +189,7 @@ $("po-rows").addEventListener("click", (e) => {
   const row = e.target.closest("[data-po]");
   if (!row || e.target.closest("td:first-child, .po-dots")) return;
   orderFrom = { no: row.dataset.po, page: shownPage, top: $("po-scroll").scrollTop, left: $("po-scroll").scrollLeft };
-  const own = row.dataset.po.toLowerCase(); // orders made in the entry form open there; the samples share one page
-  goTo("Apps", `${shownPage}/${entries[own] ? own : ORDER_PAGE}`);
+  goTo("Apps", `${shownPage}/${ORDER_PAGE}`);
 });
 const closeOrder = () => goTo("Apps", shownPage === FIRST_PAGE ? "" : shownPage);
 $("od-back").addEventListener("click", closeOrder);

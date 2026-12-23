@@ -1,8 +1,5 @@
-// New purchase order (#apps/<page>/new) and the Customization panel for its lines. A saved order joins the list until the site is reloaded.
-const PLACES = { Gazipur: "Gazipur WH", Chattogram: "Chattogram WH", Tongi: "Tongi Plant" }; // named in the delivery address -> warehouse in the list
-const entries = {}; // address -> an order made here
-const entryErrors = new Set();
-const blankEntry = () => ({ no: "", status: "Draft", vendor: "", date: "", delivery: "", terms: "", category: "", billing: "", shipping: "", termsText: "", conditions: "", lines: [{ item: "", qty: 0, price: 0 }], discount: { value: 0, type: "%" }, vat: { value: 15, type: "%" }, setup: defaultSetup() });
+// New purchase order (#apps/<page>/new) and the Customization panel for its lines.
+const blankEntry = () => ({ vendor: "", date: "", delivery: "", terms: "", category: "", billing: "", shipping: "", termsText: "", conditions: "", lines: [{ item: "", qty: 0, price: 0 }], discount: { value: 0, type: "%" }, vat: { value: 15, type: "%" }, setup: defaultSetup() });
 
 const entryInfo = (o) => (o.vendor ? `<button type="button" class="en-vendor${$("od-info").querySelector(".en-vendor")?.dataset.name === o.vendor ? "" : " fresh"}" data-os="vendor" data-name="${esc(o.vendor)}" aria-label="Show ${esc(o.vendor)} details"><span>${icon("en-card")}Vendor${icon("en-arrow")}</span>${esc(o.vendor)}</button>` : "") + editInfo(o);
 const entryTabs = {
@@ -11,32 +8,14 @@ const entryTabs = {
   "Terms & conditions": () => `<div class="od-pad"><div class="oe-row">${editText("termsText", "Terms", orderDraft.termsText)}${editText("conditions", "Conditions", orderDraft.conditions)}</div></div>`,
 };
 
-function saveEntry(status) {
-  const o = orderDraft, lines = o.lines.filter((l) => l.item && l.qty > 0), send = status !== "Draft";
-  entryErrors.clear();
-  if (!o.vendor) entryErrors.add("vendor");
-  if (send && !o.date) entryErrors.add("date");
-  if (o.date && o.delivery && o.delivery < o.date) entryErrors.add("delivery");
-  if (send && !lines.length) entryErrors.add("lines");
-  if (entryErrors.size) {
-    foldOrderBox($("od-card").querySelector(".od-fold"), true);
-    drawOrderInfo();
-    showOrderTab(entryErrors.has("lines") ? 0 : orderTab);
-    const first = ["vendor", "date", "delivery"].find((k) => entryErrors.has(k));
-    (first ? $("od-info").querySelector(`[data-oe="${first}"]`) : $("od-panel").querySelector('[data-oe-line="item"]')).focus();
-    return;
-  }
-  const no = o.no || `PO-2026-${String(Math.max(...ORDERS.map((x) => +x[0].slice(-4))) + 1).padStart(4, "0")}`;
-  const row = [no, o.vendor, o.date, o.delivery, PLACES[Object.keys(PLACES).find((p) => o.shipping.toLowerCase().includes(p.toLowerCase()))] ?? "—", status, 0, orderSum({ ...o, lines }).total], at = ORDERS.findIndex((x) => x[0] === no);
-  if (at < 0) ORDERS.unshift(row); else ORDERS[at] = row;
-  entries[no.toLowerCase()] = { ...structuredClone(o), no, status, lines: lines.length ? lines : blankEntry().lines };
-  freshOrder = { no, until: Date.now() + 2500 };
-  history.replaceState(null, "", "#apps/purchase-orders"); // Back shouldn't return to the finished form
+// It's a demo: nothing is created. Both buttons go back to the list and say what would have happened.
+function finishEntry(title, message) {
+  history.replaceState(null, "", `#apps${shownPage === FIRST_PAGE ? "" : `/${shownPage}`}`); // Back shouldn't return to the finished form
   syncView();
-  resetOrders();
+  showToast(title, message, ["View", () => goTo("Apps", `${shownPage}/${ORDER_PAGE}`)]);
 }
-$("en-send").addEventListener("click", () => saveEntry("Pending approval"));
-$("en-draft").addEventListener("click", () => saveEntry("Draft"));
+$("en-send").addEventListener("click", () => finishEntry("Sent for approval", "The Finance Manager will review your purchase order."));
+$("en-draft").addEventListener("click", () => finishEntry("Saved as draft", "You can finish this purchase order later."));
 $("en-close").addEventListener("click", closeOrder);
 $("page-primary").addEventListener("click", () => { if (currentView === "Apps") goTo("Apps", `${shownPage}/new`); });
 [...document.querySelectorAll(".quick-link")].find((b) => b.textContent === "Purchase order").addEventListener("click", () => goTo("Apps", "purchase-orders/new"));

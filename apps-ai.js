@@ -75,7 +75,7 @@ function syncAppAi() {
   stopReply(aiPanel);
   const open = aiPanel.shown(), name = orderOpen ? "" : APP_PAGES[shownPage].name;
   aiPlace = aiPlaces[key] ??= { key, chat: null, tagged: true, ...(orderOpen
-    ? { tag: inEntry ? entries[orderAt]?.no ?? "New PO" : ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
+    ? { tag: inEntry ? "New PO" : ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
     : { tag: name, ask: "Ask SIM AI about this list…", hello: `How can I help with ${/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}?`, prompts: LIST_PROMPTS }) };
   setAppAi(false);
   $(orderOpen ? "od-split" : "po-split").append($("oa"));

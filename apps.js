@@ -28,8 +28,7 @@ const ORDERS = [
   ["PO-2026-0438", "Bengal Plastics Ltd.", "2026-10-28", "2026-11-05", "Gazipur WH", "Received", 100, 116400],
   ["PO-2026-0437", "Rupsha Chemicals", "2026-10-27", "2026-11-03", "Chattogram WH", "Received", 100, 72300],
 ];
-let freshOrder = null; // { no, until }: a row to point out just after it was saved
-const ORDER_MORE = 232, PAGE_SIZE = 16; // 248 orders in all; the design shows page 1 of 16; only its 16 orders exist
+const ORDER_TOTAL = 248, PAGE_SIZE = 16; // the design shows page 1 of 16; only its 16 orders exist
 const ORDER_DOT = { "Pending approval": "#c97f0a", Approved: "#304858", "Partially received": "#2f6feb", Late: "#d93b3b", Draft: "#c9cbcd", Received: "#1f9d55", Cancelled: "#c9cbcd" };
 // Column heading -> its place in an order
 const ORDER_COLUMNS = [["PO no.", 0], ["Vendor", 1], ["Order date", 2], ["Delivery", 3], ["Warehouse", 4], ["Status", 5], ["Received", 6], ["Total", 7]];
@@ -37,9 +36,7 @@ const FILTERABLE = { Status: 5, Vendor: 1, Warehouse: 4 };
 const orders = { filters: {}, find: "", group: "", sort: 2, up: false, picked: new Set() };
 
 const taka = (n) => `৳ ${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
-const shortDate = (d) => {
-  if (!d) return "—";
-  const [y, m, day] = d.split("-"); return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
+const shortDate = (d) => { const [y, m, day] = d.split("-"); return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
 
 // Sidebar: the app of the current page is open, plus one more while browsing. Choosing a page there closes the older app.
 // It is drawn once, so opening and closing can animate.
@@ -132,14 +129,12 @@ function drawOrderTools() {
   $("po-group").innerHTML = menu("Group by", Object.keys(FILTERABLE), orders.group, "data-po-group", "No grouping");
 }
 
-const narrowed = () => Boolean(orders.find.trim() || Object.values(orders.filters).some(Boolean));
 const visibleOrders = () => {
   const find = orders.find.trim().toLowerCase();
   const list = ORDERS.filter((o) => Object.entries(orders.filters).every(([label, v]) => !v || o[FILTERABLE[label]] === v) && (!find || `${o[0]} ${o[1]} ${o[4]} ${o[5]}`.toLowerCase().includes(find)));
   const compare = (a, b) => (typeof a === "string" ? a.localeCompare(b) : (a ?? -1) - (b ?? -1));
   list.sort((a, b) => compare(a[orders.sort], b[orders.sort]) * (orders.up ? 1 : -1));
-  if (orders.group) list.sort((a, b) => compare(a[FILTERABLE[orders.group]], b[FILTERABLE[orders.group]]));
-  return narrowed() ? list : list.slice(0, PAGE_SIZE);
+  return orders.group ? list.sort((a, b) => compare(a[FILTERABLE[orders.group]], b[FILTERABLE[orders.group]])) : list;
 };
 const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
 
@@ -147,7 +142,7 @@ function drawOrders() {
   clearTimeout(loadTimer);
   $("po-scroll").removeAttribute("aria-busy");
   $("po-rows").classList.remove("po-ready");
-  const list = visibleOrders(), all = !narrowed(), count = ORDERS.length + ORDER_MORE, picked = list.filter((o) => orders.picked.has(o[0])).length;
+  const list = visibleOrders(), all = list.length === ORDERS.length, picked = list.filter((o) => orders.picked.has(o[0])).length;
   $("po-head").innerHTML = `<tr><th scope="col">${tick(list.length && picked === list.length, "Select all orders", "data-po-all")}</th>${ORDER_COLUMNS.map(([name, at]) => {
     const on = at === orders.sort;
     return `<th scope="col"${on ? ` aria-sort="${orders.up ? "ascending" : "descending"}"` : ""}><button type="button" data-po-sort="${at}">${name}${on ? icon("sort-down") : ""}</button></th>`;
@@ -157,11 +152,11 @@ function drawOrders() {
     const [no, vendor, ordered, due, place, status, got, total] = o, name = orders.group && o[FILTERABLE[orders.group]];
     const head = name && name !== last ? `<tr class="po-band"><th scope="colgroup" colspan="10">${esc(name)} <small>${list.filter((x) => x[FILTERABLE[orders.group]] === name).length}</small></th></tr>` : "";
     last = name;
-    return `${head}<tr class="${orders.picked.has(no) ? "po-picked" : ""}${freshOrder?.no === no && Date.now() < freshOrder.until ? " po-fresh" : ""}" data-po="${no}"><td>${tick(orders.picked.has(no), `Select ${no}`, "data-po-pick")}</td><th scope="row">${no}</th><td>${esc(vendor)}</td><td>${shortDate(ordered)}</td><td>${shortDate(due)}</td><td>${esc(place)}</td><td><span class="po-status" style="--dot:${ORDER_DOT[status]}">${status}</span></td><td><span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span></td><td>${taka(total)}</td><td><span class="po-do"><button type="button" class="po-view" aria-label="View ${no}">View</button><button type="button" class="po-dots" aria-label="More actions for ${no}">${icon("more-vertical")}</button></span></td></tr>`;
+    return `${head}<tr${orders.picked.has(no) ? ' class="po-picked"' : ""} data-po="${no}"><td>${tick(orders.picked.has(no), `Select ${no}`, "data-po-pick")}</td><th scope="row">${no}</th><td>${esc(vendor)}</td><td>${shortDate(ordered)}</td><td>${shortDate(due)}</td><td>${esc(place)}</td><td><span class="po-status" style="--dot:${ORDER_DOT[status]}">${status}</span></td><td><span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span></td><td>${taka(total)}</td><td><span class="po-do"><button type="button" class="po-view" aria-label="View ${no}">View</button><button type="button" class="po-dots" aria-label="More actions for ${no}">${icon("more-vertical")}</button></span></td></tr>`;
   }).join("") || '<tr class="po-none"><td colspan="10">No orders match these filters.</td></tr>';
   document.querySelector("[data-po-all]").indeterminate = picked > 0 && picked < list.length;
-  $("po-count").textContent = (all ? `Showing 1–${list.length} of ${count} orders` : `Showing ${list.length} of the ${ORDERS.length} sample orders`) + (picked ? ` · ${picked} selected` : "");
-  $("po-page").textContent = all ? `Page 1 of ${Math.ceil(count / PAGE_SIZE)}` : "Page 1 of 1";
+  $("po-count").textContent = (all ? `Showing 1–${list.length} of ${ORDER_TOTAL} orders` : `Showing ${list.length} of the ${ORDERS.length} sample orders`) + (picked ? ` · ${picked} selected` : "");
+  $("po-page").textContent = all ? `Page 1 of ${Math.ceil(ORDER_TOTAL / PAGE_SIZE)}` : "Page 1 of 1";
   $("po-next").disabled = !all;
   $("po-next").querySelector("img").src = `assets/page-next${all ? "" : "-off"}.svg`;
 }
