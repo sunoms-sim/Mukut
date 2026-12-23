@@ -1,7 +1,9 @@
 // SIM AI conversations: shows questions, a thinking state, then the answer as it is written.
 const chats = {}; // id -> { el, title }
-let chat = null, openPage = null, reply = null, chatCount = 0, noteTimer;
+let chat = null, openPage = null, chatCount = 0, noteTimer;
 const scroller = document.querySelector(".body");
+// Where a conversation is shown. The order page has a second one in its side panel.
+const mainChat = { scroller, form: $("chat"), input: $("prompt"), reply: null, shown: () => chat };
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const DISCLAIMER = "SIM AI can make mistakes. Check important figures before you act.";
 const clock = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
@@ -52,12 +54,10 @@ const addAnswer = (a, time, to) => {
   return el;
 };
 const setMeta = (el, text) => { el.querySelector(".ai-head span").textContent = `${el.answer.agent} · ${text}`; };
-const toBottom = () => { scroller.scrollTop = scroller.scrollHeight; };
+const toBottom = (at = mainChat) => { at.scroller.scrollTop = at.scroller.scrollHeight; };
+const nearBottom = ({ scroller: s }) => s.scrollHeight - s.scrollTop - s.clientHeight < 60;
 
 /* ---------- Answering ---------- */
-function setBusy(on) {
-  $("chat").classList.toggle("busy", on);
-}
 // Resolves after ms, or at once if the person presses Stop.
 const pause = (ms, job) => new Promise((done) => {
   if (job.stopped) return done();
@@ -65,13 +65,13 @@ const pause = (ms, job) => new Promise((done) => {
   job.wake = () => { clearTimeout(t); done(); };
 });
 
-async function write(el) {
+async function write(el, at = mainChat) {
   const a = el.answer, box = el.querySelector(".ai-body"), job = { stopped: false };
-  reply = job;
-  setBusy(true);
+  at.reply = job;
+  at.form.classList.add("busy");
   setMeta(el, "thinking…");
   box.innerHTML = `<div class="thinking"><i></i><i></i><i></i>${esc(a.thinking || "Thinking…")}</div>`;
-  toBottom();
+  toBottom(at);
   await pause(a.secs * 1000, job);
 
   setMeta(el, el.time);
@@ -81,26 +81,26 @@ async function write(el) {
     box.innerHTML = '<p class="ai-text"></p>';
     const p = box.firstElementChild, words = a.text.match(/\s*\S+/g);
     for (let i = calm.matches ? words.length : 1; !job.stopped && i <= words.length; i += 1) {
-      const follow = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 60;
+      const follow = nearBottom(at);
       p.textContent = words.slice(0, i).join("");
-      if (follow) toBottom();
+      if (follow) toBottom(at);
       if (i < words.length) await pause(28, job);
     }
     if (!p.textContent) p.textContent = a.text;
-    const follow = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 60;
+    const follow = nearBottom(at);
     box.insertAdjacentHTML("beforeend", job.stopped ? footer("Stopped") : afterText(a));
-    if (follow) toBottom();
+    if (follow) toBottom(at);
   }
-  if (reply === job) {
-    reply = null;
-    setBusy(false);
-    if (chat && !openOverlay && window.matchMedia("(hover: hover)").matches) $("prompt").focus({ preventScroll: true });
+  if (at.reply === job) {
+    at.reply = null;
+    at.form.classList.remove("busy");
+    if (at.shown() && !openOverlay && window.matchMedia("(hover: hover)").matches) at.input.focus({ preventScroll: true });
   }
 }
-function stopReply() {
-  if (!reply) return;
-  reply.stopped = true;
-  if (reply.wake) reply.wake();
+function stopReply(at = mainChat) {
+  if (!at.reply) return;
+  at.reply.stopped = true;
+  if (at.reply.wake) at.reply.wake();
 }
 
 /* ---------- Chats ---------- */
@@ -170,7 +170,7 @@ function setPromptQuietly(text) {
 
 function sendMessage(text) {
   const question = text.trim();
-  if (!question || (chat && reply)) return;
+  if (!question || (chat && mainChat.reply)) return;
   if (!chat) {
     const id = `chat-${++chatCount}`;
     makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`);
@@ -191,14 +191,19 @@ function showNote(text) {
 }
 
 $("chat").addEventListener("submit", (e) => { e.preventDefault(); sendMessage($("prompt").value); });
-$("stop").addEventListener("click", stopReply);
-$("threads").addEventListener("click", (e) => {
-  const el = e.target.closest("[data-say], [data-demo], [data-rate], [data-redo]");
+$("stop").addEventListener("click", () => stopReply());
+// The buttons under an answer: helpful, not helpful, regenerate
+function answerTool(e, at) {
+  const el = e.target.closest("[data-rate], [data-redo]");
   if (!el) return;
-  if (el.dataset.say) sendMessage(el.dataset.say);
-  else if (el.dataset.demo) showNote(`“${el.dataset.demo}” isn't connected in this demo, so nothing was changed or sent.`);
-  else if ("rate" in el.dataset) {
+  if ("rate" in el.dataset) {
     const on = el.getAttribute("aria-pressed") !== "true";
     el.parentElement.querySelectorAll("[data-rate]").forEach((b) => b.setAttribute("aria-pressed", String(on && b === el)));
-  } else if (!reply) write(el.closest(".ai"));
+  } else if (!at.reply) write(el.closest(".ai"), at);
+}
+$("threads").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-say], [data-demo]");
+  if (!el) return answerTool(e, mainChat);
+  if (el.dataset.say) sendMessage(el.dataset.say);
+  else showNote(`“${el.dataset.demo}” isn't connected in this demo, so nothing was changed or sent.`);
 });

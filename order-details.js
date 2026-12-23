@@ -71,12 +71,12 @@ function showOrderTab(at) {
 $("od-page").innerHTML = `
   <div class="od-tools">${[["Edit", "od-edit"], ["Print", "od-print"], ["Activity", "history"], ["More", "more-vertical"]].map(([label, img]) => `<button type="button">${icon(img)}${label}</button>`).join("")}
     <span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span></div>
-  <div class="od-card" id="od-card">
+  <div class="od-split" id="od-split"><div class="od-card" id="od-card">
     <div class="od-bar"><h2>General Information</h2>${foldButton("General Information")}</div>
     <div class="od-info"><div class="od-vendor"><span>Vendor <i>*</i></span><p><b>P</b><button type="button">Padma Packaging Ltd.</button></p></div><div class="od-rest"><div>${fieldRows(ORDER_FIELDS)}</div></div></div>
     <div class="od-tabs" id="od-tabs" role="tablist" aria-label="Order sections">${ORDER_TABS.map(([name]) => `<button type="button" role="tab" aria-controls="od-panel">${esc(name)}</button>`).join("")}</div>
     <div id="od-panel" role="tabpanel"></div>
-  </div>`;
+  </div></div>`;
 
 function foldOrderBox(button, open) {
   button.setAttribute("aria-expanded", open);
@@ -99,6 +99,7 @@ $("od-tabs").addEventListener("keydown", (e) => {
   tabs[at].focus();
 });
 $("od-page").addEventListener("change", (e) => {
+  if (!e.target.matches(".po-tick")) return;
   const [all, ...ticks] = e.target.closest("table").querySelectorAll(".po-tick");
   if (e.target === all) ticks.forEach((t) => { t.checked = all.checked; });
   const on = ticks.filter((t) => t.checked).length;
@@ -127,6 +128,7 @@ function openOrder(id) {
     $("po-rows").querySelector(`[data-po="${orderFrom.no}"] .po-view`)?.focus({ preventScroll: true });
   }
   if (!orderOpen) orderFrom = null;
+  if (was && !orderOpen) resetOrderAi();
 }
 $("po-rows").addEventListener("click", (e) => {
   const row = e.target.closest("[data-po]");
