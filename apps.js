@@ -1,4 +1,4 @@
-// Apps page, opened from the grid icon in the left rail: every app in the sidebar, and the Purchase orders list.
+// Apps page, opened from the grid icon in the left rail: every app in the sidebar, and one sample list shared by all pages.
 // Sample data from the design. Nothing is saved.
 const APPS = [
   [["Accounting", "journal", ["Chart of accounts", "Journal entries", "Bank reconciliation", "Financial statements"]], ["Expenses", "expense", ["Expense claims", "Reimbursements", "Advances", "Expense categories"]],
@@ -38,10 +38,11 @@ const orders = { filters: {}, find: "", group: "", sort: 2, up: false, picked: n
 const taka = (n) => `৳ ${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
 const shortDate = (d) => { const [y, m, day] = d.split("-"); return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
 
-// Sidebar: any number of apps can be open. It is drawn once, so opening and closing can animate.
+// Sidebar: the app of the current page is open, plus one more while browsing. Choosing a page there closes the older app.
+// It is drawn once, so opening and closing can animate.
 const pageSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const APP_PAGES = Object.fromEntries(APPS.flat().flatMap(([app, , pages]) => pages.map((name) => [pageSlug(name), { app, name }])));
-const FIRST_PAGE = "purchase-orders";
+const FIRST_PAGE = "chart-of-accounts";
 const openApps = new Set(), starred = new Set();
 $("app-list").innerHTML = APPS.map((apps) => `<div class="ap-group">${apps.map(([name, img, pages]) => `
   <div class="ap-app" data-app-box="${esc(name)}">
@@ -65,6 +66,11 @@ function updateApps() {
   $("app-none").hidden = Boolean(document.querySelector("[data-app-box]:not([hidden])"));
   $("app-none").textContent = $("app-none").hidden ? "" : `No app or page matches “${$("app-find").value.trim()}”.`;
 }
+function openOnly(app) {
+  openApps.clear();
+  openApps.add(app);
+  updateApps();
+}
 $("app-find").addEventListener("input", updateApps);
 $("app-list").addEventListener("click", (e) => {
   const { star, app, appPage } = e.target.closest("button")?.dataset ?? {};
@@ -74,10 +80,14 @@ $("app-list").addEventListener("click", (e) => {
     button.setAttribute("aria-pressed", on);
     button.querySelector("img").src = `assets/${on ? "star" : "star-line"}.svg`;
   } else if (app) {
-    if (!openApps.delete(app)) openApps.add(app);
+    if (!openApps.delete(app)) {
+      openApps.add(app);
+      if (openApps.size > 2) openApps.delete([...openApps].find((a) => a !== APP_PAGES[shownPage]?.app));
+    }
     updateApps();
   } else if (appPage) {
     if (window.matchMedia("(max-width: 760px)").matches) setSidebar(false, false); // it covers the page on phones
+    openOnly(APP_PAGES[appPage].app);
     goTo("Apps", appPage === FIRST_PAGE ? "" : appPage);
   }
 });
@@ -87,7 +97,7 @@ let shownPage = "", loadTimer = 0;
 function openAppPage(slug) {
   if (currentView !== "Apps") { shownPage = ""; clearTimeout(loadTimer); return; }
   const id = APP_PAGES[slug] ? slug : FIRST_PAGE, { app, name } = APP_PAGES[id], before = shownPage;
-  $("page-title").textContent = id === FIRST_PAGE ? VIEWS.Apps.title : name;
+  $("page-title").textContent = id === "purchase-orders" ? "Purchase Order" : name; // as in the design
   document.title = `${$("page-title").textContent} · Mukut`;
   for (const p of document.querySelectorAll("[data-app-page]")) {
     const on = p.dataset.appPage === id;
@@ -96,7 +106,8 @@ function openAppPage(slug) {
   }
   if (id === before) return;
   shownPage = id;
-  if (slug && !openApps.has(app)) { openApps.add(app); updateApps(); }
+  openOnly(app);
+  setTimeout(() => document.querySelector("[data-app-page].active").scrollIntoView({ block: "nearest" }), 300); // once the older app has folded
   resetOrders();
   if (before) showSkeleton();
 }
@@ -189,7 +200,7 @@ $("po-page-view").addEventListener("change", (e) => {
 });
 
 // Other places that lead here
-[...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps"));
-$("access-body").querySelector('[data-open="Purchase order"]').addEventListener("click", () => goTo("Apps"));
+[...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps", "purchase-orders"));
+$("access-body").querySelector('[data-open="Purchase order"]').addEventListener("click", () => goTo("Apps", "purchase-orders"));
 
 { const [page, sub] = location.hash.split("/"); openAppPage(page === "#apps" ? sub : ""); }

@@ -3,7 +3,7 @@ const railButton = (label) => document.querySelector(`.rail button[aria-label="$
 const VIEWS = {
   Home: { hash: "", title: "Overview", action: "Customize", icon: "nav-home-default", activeIcon: "nav-home" },
   "SIM AI": { hash: "#ai", title: "New chat", action: "New chat", icon: "nav-ai", activeIcon: "nav-ai-active" },
-  Apps: { hash: "#apps", title: "Purchase Order", action: "Add", icon: "nav-apps", activeIcon: "nav-apps-active" },
+  Apps: { hash: "#apps", title: "Chart of accounts", action: "Add", icon: "nav-apps", activeIcon: "nav-apps-active" },
   Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
   Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
 };
