@@ -1,12 +1,28 @@
 // Purchase order details, opened by the View buttons in the Apps table: #apps/<page>/po-00332.
-// One sample order from the design, whichever row was opened. Nothing is saved.
+// One sample order from the design, whichever row was opened. Editing is in order-edit.js, the side panels in order-panels.js, printing in order-print.js.
 const ORDER_PAGE = "po-00332", ORDER_NAME = "PO 00332";
 const ORDER_ADDRESS = "10 North Lake Avenue\nUS, Atlanta\nUS-GA 31772";
-const ORDER_FIELDS = [ // one line per row on the page, two fields side by side
-  [[["PO date", "11 Nov 2026"]], [["Expected delivery", "20 Nov 2026"]]],
-  [[["Payment Terms", "Due on Receipt"]], [["Category", "Office supplies"]]],
-  [[["Billing Address", ORDER_ADDRESS]], [["Delivery Address", ORDER_ADDRESS]]],
+const VENDORS = [...new Set(ORDERS.map((o) => o[1]))].sort();
+const ORDER_CHOICES = { terms: ["Due on Receipt", "Net 15", "Net 30", "Net 45", "Net 60"], category: ["Office supplies", "Packaging", "Raw materials", "Equipment", "Services"] };
+const ITEMS = [ // price: this order's; last: the previous order's; buy, sell, stock, reserved and reorder: shown in the item panel
+  { name: "Corrugated box, 5-ply", unit: "pcs", spec: "18×12×10 in", code: "PKG-BX-512", sku: "CODE-0001", material: "Corrugated board", onHand: 50, price: 42.5, last: 38, buy: 35, sell: 45, stock: 2500, reserved: 700, reorder: 500 },
+  { name: "Packing tape, 48 mm", unit: "rolls", spec: "Clear, 100 m", code: "PKG-TP-048", sku: "CODE-0002", material: "BOPP film", onHand: 320, price: 53, last: 51, buy: 50, sell: 60, stock: 320, reserved: 120, reorder: 200 },
+  { name: "Stretch film, 500 mm", unit: "rolls", spec: "23 micron, 300 m", code: "PKG-SF-500", sku: "CODE-0003", material: "LLDPE film", onHand: 85, price: 640, last: 615, buy: 610, sell: 720, stock: 85, reserved: 25, reorder: 40 },
+  { name: "Shipping label, 4×6 in", unit: "pcs", spec: "Thermal, white", code: "PKG-LB-406", sku: "CODE-0004", material: "Thermal paper", onHand: 6000, price: 1.2, last: 1.15, buy: 1.1, sell: 1.6, stock: 6000, reserved: 1500, reorder: 2000 },
 ];
+// The order as it is saved. The second line is the one on the design's print page; with it the lines add up to the subtotal.
+let order = { vendor: "Padma Packaging Ltd.", date: "2026-11-11", delivery: "2026-11-20", terms: "Due on Receipt", category: "Office supplies", billing: ORDER_ADDRESS, shipping: ORDER_ADDRESS,
+  lines: [{ item: "Corrugated box, 5-ply", qty: 2000, price: 42.5 }, { item: "Packing tape, 48 mm", qty: 1000, price: 53 }] };
+const orderFields = (o) => [ // one line per row on the page, two fields side by side
+  [[["PO date", shortDate(o.date)]], [["Expected delivery", shortDate(o.delivery)]]],
+  [[["Payment Terms", o.terms]], [["Category", o.category]]],
+  [[["Billing Address", o.billing]], [["Delivery Address", o.shipping]]],
+];
+const qtyText = ({ item, qty }) => `${qty.toLocaleString("en-IN")} ${ITEMS.find((i) => i.name === item)?.unit ?? ""}`.trim().replace(/^1 rolls$/, "1 roll");
+function orderSum(o) {
+  const sub = Math.round(o.lines.reduce((n, l) => n + l.qty * l.price, 0) * 100) / 100, vat = Math.round(sub * 15) / 100;
+  return { sub, vat, total: Math.round((sub + vat) * 100) / 100 };
+}
 const RECURRENCE = [
   [[["Frequency", "Monthly · 11th of every month"]], [["Next run", "11 Dec 2026"]]],
   [[["Start date", "11 Nov 2026"]], [["Ends", "After 12 orders · 11 Oct 2027"]]],
@@ -52,29 +68,44 @@ function orderTable({ title, kind, sorted, heads, rows }) {
     <div class="od-scroll"><table class="od-table od-${kind}"><thead><tr><th scope="col"><input type="checkbox" class="po-tick" data-od-all aria-label="Select all" /></th>${heads.map((h) => `<th scope="col"${h === sorted ? ' class="od-sorted"' : ""}>${h}${h === sorted ? icon("sort-down") : ""}</th>`).join("")}<th scope="col">Action</th></tr></thead>
     <tbody>${rows.map((r) => `<tr><td><input type="checkbox" class="po-tick" aria-label="Select ${r[0]}" /></td>${r.map(cell).join("")}<td><span class="po-do"><button type="button" class="po-view" aria-label="View ${r[0]}">View</button><button type="button" class="po-dots" aria-label="More actions for ${r[0]}">${icon("more-vertical")}</button></span></td></tr>`).join("")}</tbody></table></div></section>`;
 }
-// The figures are the design's own; its subtotal is not the sum of the one line shown.
-const orderItems = () => `<div class="od-scroll"><table class="od-items"><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
-    <tbody><tr><td><button type="button">Corrugated box, 5-ply</button></td><td>2,000 pcs</td><td>৳ 42.50</td><td>৳ 85,000.00</td></tr></tbody></table></div>
-  <div class="od-totals"><p>Subtotal<b>৳ 1,38,000.00</b></p><p>VAT (15%)<b>৳ 20,700.00</b></p><p class="od-total">Total<b>৳ 1,58,700.00</b></p><small>${icon("od-info")}Needs Finance Manager approval (over ৳ 1,00,000)</small></div>`;
+const orderTotals = (o) => {
+  const { sub, vat, total } = orderSum(o);
+  return `<div class="od-totals"><p>Subtotal<b>${taka(sub)}</b></p><p>VAT (15%)<b>${taka(vat)}</b></p><p class="od-total">Total<b>${taka(total)}</b></p>${total > 100000 ? `<small>${icon("od-info")}Needs Finance Manager approval (over ৳ 1,00,000)</small>` : ""}</div>`;
+};
+const orderItems = () => (orderDraft ? editItems(orderDraft) : `<div class="od-scroll"><table class="od-items"><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
+    <tbody>${order.lines.map((l) => `<tr><td><button type="button" data-os="item" data-name="${esc(l.item)}">${esc(l.item)}</button></td><td>${qtyText(l)}</td><td>${taka(l.price)}</td><td>${taka(l.qty * l.price)}</td></tr>`).join("")}</tbody></table></div>${orderTotals(order)}`);
 const ORDER_TABS = [
   ["Item details", orderItems],
   ["Payment details", () => `<div class="od-pad">${orderTable(PAYMENT_SCHEDULE)}${orderTable(PAYMENTS_MADE)}</div>`],
   ["Recurring", () => `<div class="od-pad"><section class="od-box"><div class="od-bar"><h3>Recurrence details</h3>${foldButton("Recurrence details")}</div><div class="od-recurrence">${fieldRows(RECURRENCE)}</div></section>${orderTable(RECURRING_ORDERS)}</div>`],
   ["Terms & conditions", () => `<div class="od-pad">${fieldRows(ORDER_TERMS)}</div>`],
 ];
+let orderTab = 0;
 function showOrderTab(at) {
+  orderTab = at;
   $("od-tabs").querySelectorAll("button").forEach((b, i) => { b.setAttribute("aria-selected", i === at); b.tabIndex = i === at ? 0 : -1; });
   $("od-panel").setAttribute("aria-label", ORDER_TABS[at][0]);
   $("od-panel").innerHTML = ORDER_TABS[at][1]();
+  markPanelButtons();
+}
+const toolButton = (act, label, img, more = "") => `<button type="button" data-od="${act}"${more}>${icon(img)}${label}</button>`;
+function drawOrderInfo() {
+  $("od-info").innerHTML = orderDraft ? editInfo(orderDraft) : `<div class="od-vendor"><span>Vendor <i>*</i></span><p><b>${esc(order.vendor[0])}</b><button type="button" data-os="vendor" data-name="${esc(order.vendor)}">${esc(order.vendor)}</button></p></div><div class="od-rest"><div>${fieldRows(orderFields(order))}</div></div>`;
+}
+function drawOrder() {
+  $("od-tools").innerHTML = orderDraft ? '<button type="button" class="od-convert oe-save" data-od="save">Save</button><button type="button" class="od-convert oe-drop" data-od="discard">Discard</button>'
+    : `${toolButton("edit", "Edit", "od-edit")}${toolButton("print", "Print", "od-print")}${toolButton("activity", "Activity", "history", ' data-os="activity"')}${toolButton("more", "More", "more-vertical")}<span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span>`;
+  $("od-gear").hidden = !orderDraft;
+  drawOrderInfo();
+  showOrderTab(orderTab);
 }
 
 $("od-page").innerHTML = `
-  <div class="od-tools">${[["Edit", "od-edit"], ["Print", "od-print"], ["Activity", "history"], ["More", "more-vertical"]].map(([label, img]) => `<button type="button">${icon(img)}${label}</button>`).join("")}
-    <span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span></div>
+  <div class="od-tools" id="od-tools"></div>
   <div class="od-split" id="od-split"><div class="od-card" id="od-card">
     <div class="od-bar"><h2>General Information</h2>${foldButton("General Information")}</div>
-    <div class="od-info"><div class="od-vendor"><span>Vendor <i>*</i></span><p><b>P</b><button type="button">Padma Packaging Ltd.</button></p></div><div class="od-rest"><div>${fieldRows(ORDER_FIELDS)}</div></div></div>
-    <div class="od-tabs" id="od-tabs" role="tablist" aria-label="Order sections">${ORDER_TABS.map(([name]) => `<button type="button" role="tab" aria-controls="od-panel">${esc(name)}</button>`).join("")}</div>
+    <div class="od-info" id="od-info"></div>
+    <div class="oe-tabs"><div class="od-tabs" id="od-tabs" role="tablist" aria-label="Order sections">${ORDER_TABS.map(([name]) => `<button type="button" role="tab" aria-controls="od-panel">${esc(name)}</button>`).join("")}</div><button type="button" id="od-gear" aria-label="Item settings" hidden>${icon("oe-gear")}</button></div>
     <div id="od-panel" role="tabpanel"></div>
   </div></div>`;
 
@@ -85,7 +116,7 @@ function foldOrderBox(button, open) {
   else box.hidden = !open;
 }
 $("od-page").addEventListener("click", (e) => {
-  const tab = e.target.closest("[role=tab]"), bar = e.target.closest(".od-bar"), button = e.target.closest("button");
+  const tab = e.target.closest("#od-tabs [role=tab]"), bar = e.target.closest(".od-bar"), button = e.target.closest("button");
   if (tab) return showOrderTab([...$("od-tabs").children].indexOf(tab));
   if (!bar || (button && !button.matches(".od-fold"))) return; // the whole bar folds its box, except its own buttons
   const fold = bar.querySelector(".od-fold");
@@ -121,14 +152,22 @@ function openOrder(id) {
     for (const el of ["po-page-view", "po-view", "po-more", "page-primary"]) $(el).hidden = true;
     if (was) return;
     foldOrderBox($("od-card").querySelector(".od-fold"), true);
-    showOrderTab(0);
+    orderTab = 0;
+    drawOrder();
     $("od-card").scrollTo(0, 0);
   } else if (was && orderFrom?.page === shownPage && currentView === "Apps") {
     $("po-scroll").scrollTo(orderFrom.left, orderFrom.top);
     $("po-rows").querySelector(`[data-po="${orderFrom.no}"] .po-view`)?.focus({ preventScroll: true });
   }
-  if (!orderOpen) orderFrom = null;
-  if (window.syncAppAi) syncAppAi(); // loads later and starts itself the first time
+  if (!orderOpen) {
+    orderFrom = null;
+    if (was) { // start clean next time
+      editOrder(false);
+      openOrderPanel(null);
+      if ($("op").open) $("op").close();
+    }
+  }
+  syncAppAi();
 }
 $("po-rows").addEventListener("click", (e) => {
   const row = e.target.closest("[data-po]");
@@ -139,5 +178,3 @@ $("po-rows").addEventListener("click", (e) => {
 const closeOrder = () => goTo("Apps", shownPage === FIRST_PAGE ? "" : shownPage);
 $("od-back").addEventListener("click", closeOrder);
 $("od-close").addEventListener("click", closeOrder);
-
-{ const [page, , id] = location.hash.split("/"); openOrder(page === "#apps" ? id : ""); }

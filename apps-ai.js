@@ -27,6 +27,7 @@ let aiPlace = { key: "", chat: null, tagged: true }, panelNoteTimer;
 const aiPanel = { scroller: $("oa-talk"), form: $("oa-form"), input: $("oa-input"), reply: null, shown: () => $("oa").parentElement.classList.contains("oa-open") };
 
 function setAppAi(open) {
+  if (open && orderPanel) openOrderPanel(null);
   $("oa").parentElement.classList.toggle("oa-open", open);
   aiButton.classList.toggle("oa-on", open);
   if (currentView === "Apps") aiButton.setAttribute("aria-expanded", open); else aiButton.removeAttribute("aria-expanded");
@@ -92,7 +93,6 @@ function askAppAi(text) {
   addQuestion(question, to);
   write(addAnswer(answerFor(to), clock(), to), aiPanel);
 }
-syncAppAi();
 
 // In Apps the header's AI button opens this panel; on other pages it still starts a new chat.
 aiButton.addEventListener("click", (e) => {
