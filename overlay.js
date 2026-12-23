@@ -1,4 +1,4 @@
-// Panels that open from the left rail (Search, Quick Add, profile, alerts). Only one is open at a time.
+// Panels that open from the left rail (Search, Quick Add, Quick Access, profile, alerts). Only one is open at a time.
 const overlays = {}; // name -> { el, icon, ext, light, onOpen }
 let openOverlay = null;
 
