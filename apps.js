@@ -1,0 +1,160 @@
+// Apps page, opened from the grid icon in the left rail: every app in the sidebar, and the Purchase orders list.
+// Sample data from the design. Nothing is saved.
+const APPS = [
+  [["Accounting", "journal", ["Chart of accounts", "Journal entries", "Bank reconciliation", "Financial statements"]], ["Expenses", "expense", ["Expense claims", "Reimbursements", "Advances", "Expense categories"]],
+    ["Tax", "app-tax", ["VAT returns", "Withholding tax", "Tax rates", "Challans"]], ["Fixed assets", "rep-assets", ["Asset register", "Depreciation", "Asset transfers", "Disposals"]]],
+  [["Purchase", "purchase", ["Requests for quote", "Purchase orders", "Vendors", "Bills"]], ["Sales", "qa-sales", ["Quotations", "Sales orders", "Invoices", "Customers"]],
+    ["Inventory", "qa-inventory", ["Stock overview", "Transfers", "Adjustments", "Warehouses"]], ["Manufacturing", "qa-manufacturing", ["Work orders", "Bill of materials", "Production plans", "Quality checks"]]],
+  [["Employees", "set-hr", ["Directory", "Departments", "Onboarding", "Documents"]], ["Payroll", "app-payroll", ["Pay runs", "Salary structures", "Payslips", "Loans & advances"]],
+    ["Attendance", "history", ["Timesheets", "Leave requests", "Shifts", "Holidays"]], ["Recruitment", "set-users", ["Job openings", "Candidates", "Interviews", "Offers"]]],
+  [["Projects", "app-projects", ["All projects", "Milestones", "Project budgets", "Resources"]], ["Tasks", "app-tasks", ["My tasks", "Team board", "Recurring", "Completed"]]],
+];
+// [number, vendor, order date, delivery date, warehouse, status, received %, total in taka]
+const ORDERS = [
+  ["PO-2026-0452", "Padma Packaging Ltd.", "2026-11-11", "2026-11-20", "Gazipur WH", "Pending approval", 0, 158700],
+  ["PO-2026-0451", "Dhaka Steel Ltd.", "2026-11-10", "2026-11-18", "Tongi Plant", "Approved", 0, 421450],
+  ["PO-2026-0450", "Karnaphuli Paper Mills", "2026-11-09", "2026-11-16", "Chattogram WH", "Partially received", 40, 286000],
+  ["PO-2026-0449", "Meghna Logistics", "2026-11-08", "2026-11-12", "Gazipur WH", "Late", 0, 62400],
+  ["PO-2026-0448", "Bengal Plastics Ltd.", "2026-11-07", "2026-11-14", "Tongi Plant", "Draft", 0, 98250],
+  ["PO-2026-0447", "Rupsha Chemicals", "2026-11-06", "2026-11-15", "Gazipur WH", "Received", 100, 312800],
+  ["PO-2026-0446", "Jamuna Electricals", "2026-11-05", "2026-11-13", "Chattogram WH", "Partially received", 75, 174500],
+  ["PO-2026-0445", "Padma Packaging Ltd.", "2026-11-04", "2026-11-11", "Gazipur WH", "Received", 100, 85000],
+  ["PO-2026-0444", "Teesta Textiles", "2026-11-03", "2026-11-10", "Tongi Plant", "Late", 20, 205300],
+  ["PO-2026-0443", "Surma Hardware", "2026-11-02", "2026-11-09", "Gazipur WH", "Received", 100, 46900],
+  ["PO-2026-0442", "Dhaka Steel Ltd.", "2026-11-01", "2026-11-12", "Tongi Plant", "Partially received", 50, 564000],
+  ["PO-2026-0441", "Karnaphuli Paper Mills", "2026-10-31", "2026-11-08", "Chattogram WH", "Late", 0, 132600],
+  ["PO-2026-0440", "Buriganga Polymers", "2026-10-30", "2026-11-06", "Gazipur WH", "Received", 100, 248750],
+  ["PO-2026-0439", "Meghna Logistics", "2026-10-29", "2026-11-04", "Tongi Plant", "Cancelled", null, 38000],
+  ["PO-2026-0438", "Bengal Plastics Ltd.", "2026-10-28", "2026-11-05", "Gazipur WH", "Received", 100, 116400],
+  ["PO-2026-0437", "Rupsha Chemicals", "2026-10-27", "2026-11-03", "Chattogram WH", "Received", 100, 72300],
+];
+const ORDER_TOTAL = 248, PAGE_SIZE = 16; // the design shows page 1 of 16; only its 16 orders exist
+const ORDER_DOT = { "Pending approval": "#c97f0a", Approved: "#304858", "Partially received": "#2f6feb", Late: "#d93b3b", Draft: "#c9cbcd", Received: "#1f9d55", Cancelled: "#c9cbcd" };
+// Column heading -> its place in an order
+const ORDER_COLUMNS = [["PO no.", 0], ["Vendor", 1], ["Order date", 2], ["Delivery", 3], ["Warehouse", 4], ["Status", 5], ["Received", 6], ["Total", 7]];
+const FILTERABLE = { Status: 5, Vendor: 1, Warehouse: 4 };
+const orders = { filters: {}, find: "", group: "", sort: 2, up: false, picked: new Set() };
+
+const poNote = (text) => { $("po-note").textContent = text; };
+const notBuilt = (name) => poNote(`“${name}” doesn't have a page yet. This is a design preview.`);
+const taka = (n) => `৳ ${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
+const shortDate = (d) => { const [y, m, day] = d.split("-"); return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
+
+// Sidebar
+let openApp = "";
+const starred = new Set();
+function drawApps() {
+  const find = $("app-find").value.trim().toLowerCase();
+  $("app-list").innerHTML = APPS.map((apps) => {
+    const shown = apps.map(([name, img, pages]) => [name, img, pages, name.toLowerCase().includes(find) ? pages : pages.filter((p) => p.toLowerCase().includes(find))]).filter(([, , , hits]) => hits.length);
+    return shown.length ? `<div class="ap-group">${shown.map(([name, img, pages, hits]) => {
+      const open = find ? hits.length < pages.length : name === openApp;
+      return `<div class="ap-app"><button type="button" class="side-item" data-app="${esc(name)}" aria-expanded="${open}"><i class="ap-icon" style="--icon:url(assets/${img}.svg)"></i><span class="row-label">${esc(name)}</span>${icon(open ? "chevron-down" : "chevron-right")}</button>${open ? `<button type="button" class="ap-star" data-star="${esc(name)}" aria-pressed="${starred.has(name)}" aria-label="Favorite ${esc(name)}">${icon(starred.has(name) ? "star" : "star-line")}</button>` : ""}${open ? `<div class="ap-pages">${hits.map((p) => `<button type="button" class="side-item${p === "Purchase orders" ? " active" : ""}" data-app-page="${esc(p)}"${p === "Purchase orders" ? ' aria-current="page"' : ""}><span class="row-label">${esc(p)}</span></button>`).join("")}</div>` : ""}</div>`;
+    }).join("")}</div>` : "";
+  }).join("") || `<p class="ap-none">No app or page matches “${esc($("app-find").value.trim())}”.</p>`;
+}
+drawApps();
+$("app-find").addEventListener("input", drawApps);
+$("app-list").addEventListener("click", (e) => {
+  const star = e.target.closest("[data-star]")?.dataset.star;
+  if (star) {
+    if (!starred.delete(star)) starred.add(star);
+    drawApps();
+    return $("app-list").querySelector(`[data-star="${star}"]`).focus({ preventScroll: true });
+  }
+  const app = e.target.closest("[data-app]"), page = e.target.closest("[data-app-page]");
+  if (page) return page.dataset.appPage === "Purchase orders" ? resetOrders() : notBuilt(page.dataset.appPage);
+  if (!app || $("app-find").value.trim()) return;
+  openApp = openApp === app.dataset.app ? "" : app.dataset.app;
+  drawApps();
+  $("app-list").querySelector(`[data-app="${app.dataset.app}"]`).focus({ preventScroll: true });
+});
+
+// Toolbar: real menus laid over the designed buttons
+function menu(label, choices, value, attr, all) {
+  return `<label class="po-drop${value ? " on" : ""}"><span>${esc(value ? `${label}: ${value}` : label)}</span>${icon("select-chevron")}<select aria-label="${label}" ${attr}><option value="">${all}</option>${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+}
+function drawOrderTools() {
+  $("po-filters").innerHTML = Object.entries(FILTERABLE).map(([label, at]) => menu(label, [...new Set(ORDERS.map((o) => o[at]))].sort(), orders.filters[label], `data-po-filter="${label}"`, label === "Status" ? "All statuses" : `All ${label.toLowerCase()}s`)).join("")
+    + `<button type="button" class="po-add" data-po-soon="More filters">${icon("add-filter")}Add filter</button>`
+    + (Object.values(orders.filters).some(Boolean) || orders.find ? '<button type="button" class="po-add" data-po-clear>Clear</button>' : "");
+  $("po-group").innerHTML = menu("Group by", Object.keys(FILTERABLE), orders.group, "data-po-group", "No grouping");
+}
+
+const visibleOrders = () => {
+  const find = orders.find.trim().toLowerCase();
+  const list = ORDERS.filter((o) => Object.entries(orders.filters).every(([label, v]) => !v || o[FILTERABLE[label]] === v) && (!find || `${o[0]} ${o[1]} ${o[4]} ${o[5]}`.toLowerCase().includes(find)));
+  const compare = (a, b) => (typeof a === "string" ? a.localeCompare(b) : (a ?? -1) - (b ?? -1));
+  list.sort((a, b) => compare(a[orders.sort], b[orders.sort]) * (orders.up ? 1 : -1));
+  return orders.group ? list.sort((a, b) => compare(a[FILTERABLE[orders.group]], b[FILTERABLE[orders.group]])) : list;
+};
+const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
+
+function drawOrders() {
+  const list = visibleOrders(), all = list.length === ORDERS.length, picked = list.filter((o) => orders.picked.has(o[0])).length;
+  $("po-head").innerHTML = `<tr><th scope="col">${tick(list.length && picked === list.length, "Select all orders", "data-po-all")}</th>${ORDER_COLUMNS.map(([name, at]) => {
+    const on = at === orders.sort;
+    return `<th scope="col"${on ? ` aria-sort="${orders.up ? "ascending" : "descending"}"` : ""}><button type="button" data-po-sort="${at}">${name}${on ? icon("sort-down") : ""}</button></th>`;
+  }).join("")}<th scope="col">Action</th></tr>`;
+  let last = null;
+  $("po-rows").innerHTML = list.map((o) => {
+    const [no, vendor, ordered, due, place, status, got, total] = o, name = orders.group && o[FILTERABLE[orders.group]];
+    const head = name && name !== last ? `<tr class="po-band"><th scope="colgroup" colspan="10">${esc(name)} <small>${list.filter((x) => x[FILTERABLE[orders.group]] === name).length}</small></th></tr>` : "";
+    last = name;
+    return `${head}<tr${orders.picked.has(no) ? ' class="po-picked"' : ""} data-po="${no}"><td>${tick(orders.picked.has(no), `Select ${no}`, "data-po-pick")}</td><th scope="row">${no}</th><td>${esc(vendor)}</td><td>${shortDate(ordered)}</td><td>${shortDate(due)}</td><td>${esc(place)}</td><td><span class="po-status" style="--dot:${ORDER_DOT[status]}">${status}</span></td><td><span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span></td><td>${taka(total)}</td><td><span class="po-do"><button type="button" class="po-view" aria-label="View ${no}">View</button><button type="button" data-po-soon="More actions" aria-label="More actions for ${no}">${icon("more-vertical")}</button></span></td></tr>`;
+  }).join("") || '<tr class="po-none"><td colspan="10">No orders match these filters.</td></tr>';
+  document.querySelector("[data-po-all]").indeterminate = picked > 0 && picked < list.length;
+  $("po-count").textContent = (all ? `Showing 1–${list.length} of ${ORDER_TOTAL} orders` : `Showing ${list.length} of the ${ORDERS.length} sample orders`) + (picked ? ` · ${picked} selected` : "");
+  $("po-page").textContent = all ? `Page 1 of ${Math.ceil(ORDER_TOTAL / PAGE_SIZE)}` : "Page 1 of 1";
+  $("po-next").disabled = !all;
+  $("po-next").querySelector("img").src = `assets/page-next${all ? "" : "-off"}.svg`;
+}
+function drawAllOrders() { drawOrderTools(); drawOrders(); poNote(""); }
+function resetOrders() {
+  Object.assign(orders, { filters: {}, find: "", group: "", sort: 2, up: false });
+  orders.picked.clear();
+  $("po-search").value = "";
+  drawAllOrders();
+  $("po-scroll").scrollTo(0, 0);
+}
+drawAllOrders();
+
+$("po-bar").addEventListener("change", (e) => {
+  const { poFilter } = e.target.dataset;
+  if (poFilter) orders.filters[poFilter] = e.target.value;
+  else if ("poGroup" in e.target.dataset) orders.group = e.target.value;
+  else return;
+  drawAllOrders();
+  $("po-scroll").scrollTop = 0;
+  $("po-bar").querySelector(poFilter ? `[data-po-filter="${poFilter}"]` : "[data-po-group]").focus({ preventScroll: true });
+});
+$("po-search").addEventListener("input", (e) => { orders.find = e.target.value; drawAllOrders(); $("po-scroll").scrollTop = 0; });
+$("po-page-view").addEventListener("click", (e) => {
+  const soon = e.target.closest("[data-po-soon]"), sort = e.target.closest("[data-po-sort]"), row = e.target.closest("[data-po]");
+  if (e.target.closest(".po-tick")) return;
+  if (soon) return poNote(`${soon.dataset.poSoon} aren't built yet. This is a design preview.`);
+  if (e.target.closest("[data-po-clear]")) return resetOrders();
+  if (sort) {
+    const at = +sort.dataset.poSort;
+    orders.up = at === orders.sort ? !orders.up : at === 1 || at === 4 || at === 5; // names start A to Z, dates and numbers highest first
+    orders.sort = at;
+    drawOrders();
+    $("po-head").querySelector(`[data-po-sort="${at}"]`).focus({ preventScroll: true });
+  } else if (row && !e.target.closest("td:first-child")) notBuilt(row.dataset.po);
+});
+$("po-page-view").addEventListener("change", (e) => {
+  if (!e.target.matches(".po-tick")) return;
+  const row = e.target.closest("[data-po]"), numbers = row ? [row.dataset.po] : visibleOrders().map((o) => o[0]);
+  for (const no of numbers) if (e.target.checked) orders.picked.add(no); else orders.picked.delete(no);
+  drawOrders();
+  (row ? $("po-rows").querySelector(`[data-po="${row.dataset.po}"] .po-tick`) : $("po-head").querySelector(".po-tick")).focus({ preventScroll: true });
+});
+$("po-next").addEventListener("click", () => poNote(`Only the first ${ORDERS.length} orders have sample data, so there is no page 2 yet.`));
+$("po-size").addEventListener("change", (e) => { e.target.selectedIndex = 0; poNote(`Only ${ORDERS.length} sample orders exist, so the page size stays at ${PAGE_SIZE}.`); });
+$("po-more").addEventListener("click", () => poNote("More options aren't built yet. This is a design preview."));
+$("po-view").addEventListener("click", () => poNote("List is the only view for now. This is a design preview."));
+$("page-primary").addEventListener("click", () => { if (currentView === "Apps") notBuilt("New purchase order"); });
+
+// Other places that lead here
+[...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps"));
+$("access-body").querySelector('[data-open="Purchase order"]').addEventListener("click", () => goTo("Apps"));

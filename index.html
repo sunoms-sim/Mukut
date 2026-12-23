@@ -58,6 +58,10 @@
       <h2 class="group">Recent chats</h2>
       <div id="ai-recent"></div>
       </div>
+      <div data-view="Apps" hidden>
+      <label class="ap-find"><input id="app-find" type="search" autocomplete="off" aria-label="Find app or page" placeholder="Find app/docs…" /><img src="assets/app-filter.svg" alt="" /></label>
+      <div id="app-list"></div>
+      </div>
       <div data-view="Report" hidden>
       <h2 class="group">Report</h2>
       <div id="rep-nav"></div>
@@ -78,12 +82,14 @@
         <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side" hidden><img class="expand-logo" src="assets/logo.png" alt="" /><img class="expand-icon" src="assets/sidebar.svg" alt="" /></button>
         <div class="crumb" id="crumb" hidden><button type="button" data-all-reports>Standard reports</button><span>/</span></div>
         <h1 id="page-title">Overview</h1>
-        <button class="set-ai" type="button" data-view="Setting,Report" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/ai-14.svg" alt="" />AI</button>
+        <button class="po-switch" id="po-view" type="button" data-view="Apps" aria-label="View: list" hidden><img src="assets/list-view.svg" alt="" /></button>
+        <button class="set-ai" type="button" data-view="Setting,Report,Apps" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/ai-14.svg" alt="" />AI</button>
         <div class="set-actions" data-view="Setting" hidden>
           <button class="set-apply" id="set-apply" type="button">Apply</button>
           <button class="set-close" id="set-close" type="button" aria-label="Close settings"><img src="assets/close-red.svg" alt="" /></button>
         </div>
         <button class="primary" id="page-primary" type="button"><img src="assets/plus-inverse.svg" alt="" /><span id="page-action">Customize</span></button>
+        <button class="set-close po-more" id="po-more" type="button" data-view="Apps" aria-label="More options" hidden><img src="assets/more-dark.svg" alt="" /></button>
         <div class="set-actions pl-actions" id="pl-actions" hidden>
           <button class="set-close" id="pl-more" type="button" aria-label="More options"><img src="assets/more-dark.svg" alt="" /></button>
           <button class="set-close" type="button" data-all-reports aria-label="Close report"><img src="assets/close-red.svg" alt="" /></button>
@@ -119,6 +125,20 @@
         <div class="threads" id="threads" hidden></div>
         <section class="ai-page" id="ai-scheduled" aria-label="Scheduled tasks" hidden></section>
         <section class="ai-page" id="ai-prompts" aria-label="Prompt library" hidden></section>
+        <section class="po" id="po-page-view" data-view="Apps" aria-label="Purchase orders" hidden>
+          <div class="po-bar" id="po-bar">
+            <div id="po-filters"></div>
+            <div class="po-tools"><div id="po-group"></div>
+              <label class="po-find"><input id="po-search" type="search" autocomplete="off" aria-label="Search purchase orders" placeholder="Search" /><img src="assets/search-line.svg" alt="" /></label>
+              <button type="button" class="po-cols" data-po-soon="Column settings" aria-label="Columns"><img src="assets/columns.svg" alt="" /></button></div>
+          </div>
+          <div class="po-box">
+            <div class="po-scroll" id="po-scroll"><table><colgroup><col /><col /><col /><col /><col /><col /><col /><col /><col /><col /></colgroup><thead id="po-head"></thead><tbody id="po-rows"></tbody></table></div>
+            <div class="po-foot"><span id="po-count" role="status"></span><span class="po-rows-per">Rows per page<label>16<img src="assets/select-chevron-12.svg" alt="" /><select id="po-size" aria-label="Rows per page"><option>16</option><option>32</option><option>64</option></select></label></span>
+              <span class="po-pages"><span id="po-page"></span><button type="button" aria-label="Previous page" disabled><img src="assets/page-prev-off.svg" alt="" /></button><button type="button" id="po-next" aria-label="Next page"><img src="assets/page-next.svg" alt="" /></button></span></div>
+          </div>
+          <p class="rep-note" id="po-note" role="status"></p>
+        </section>
         <section class="rep" id="rep-page" data-view="Report" aria-label="Standard reports" hidden>
           <div class="rep-head">
             <h2>Standard reports</h2><span id="rep-count">24</span>
@@ -198,6 +218,7 @@
     <script src="alerts.js"></script>
     <script src="quick-access.js"></script>
     <script src="settings.js"></script>
+    <script src="apps.js"></script>
     <script src="profit-loss.js"></script>
     <script src="reports.js"></script>
   </body>
