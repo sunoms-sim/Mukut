@@ -3,6 +3,7 @@ const railButton = (label) => document.querySelector(`.rail button[aria-label="$
 const VIEWS = {
   Home: { hash: "", title: "Overview", action: "Customize", icon: "nav-home-default", activeIcon: "nav-home" },
   "SIM AI": { hash: "#ai", title: "New chat", action: "New chat", icon: "nav-ai", activeIcon: "nav-ai-active" },
+  Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
   Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
 };
 let currentView = "Home";
@@ -49,9 +50,10 @@ function paintRail(panel) {
 function showView(label) {
   const view = VIEWS[label], changed = label !== currentView;
   currentView = label;
-  document.querySelectorAll("[data-view]").forEach((el) => { el.hidden = el.dataset.view !== label; });
+  document.querySelectorAll("[data-view]").forEach((el) => { el.hidden = !el.dataset.view.split(",").includes(label); });
   document.body.classList.toggle("view-ai", label === "SIM AI");
   document.body.classList.toggle("view-setting", label === "Setting");
+  document.body.classList.toggle("view-report", label === "Report");
   document.title = `${label === "SIM AI" ? "SIM AI" : view.title} · Mukut`;
   $("page-title").textContent = view.title;
   $("page-action").textContent = view.action;

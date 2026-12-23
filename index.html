@@ -58,6 +58,14 @@
       <h2 class="group">Recent chats</h2>
       <div id="ai-recent"></div>
       </div>
+      <div data-view="Report" hidden>
+      <h2 class="group">Report</h2>
+      <div id="rep-nav"></div>
+      <h2 class="group rep-gap">Pinned</h2>
+      <div id="rep-pinned"></div>
+      <h2 class="group rep-gap">Recent</h2>
+      <div id="rep-recent"></div>
+      </div>
       <div data-view="Setting" hidden>
       <h2 class="group">Company setting</h2>
       <div id="set-nav"></div>
@@ -69,7 +77,7 @@
       <header class="page-head">
         <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side" hidden><img class="expand-logo" src="assets/logo.png" alt="" /><img class="expand-icon" src="assets/sidebar.svg" alt="" /></button>
         <h1 id="page-title">Overview</h1>
-        <button class="set-ai" type="button" data-view="Setting" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/ai-14.svg" alt="" />AI</button>
+        <button class="set-ai" type="button" data-view="Setting,Report" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/ai-14.svg" alt="" />AI</button>
         <div class="set-actions" data-view="Setting" hidden>
           <button class="set-apply" id="set-apply" type="button">Apply</button>
           <button class="set-close" id="set-close" type="button" aria-label="Close settings"><img src="assets/close-red.svg" alt="" /></button>
@@ -106,6 +114,14 @@
         <div class="threads" id="threads" hidden></div>
         <section class="ai-page" id="ai-scheduled" aria-label="Scheduled tasks" hidden></section>
         <section class="ai-page" id="ai-prompts" aria-label="Prompt library" hidden></section>
+        <section class="rep" id="rep-page" data-view="Report" aria-label="Standard reports" hidden>
+          <div class="rep-head">
+            <h2>Standard reports</h2><span id="rep-count">24</span>
+            <label><img src="assets/search.svg" width="16" height="16" alt="" /><input id="rep-search" type="search" autocomplete="off" aria-label="Search reports" placeholder="Search reports" /></label>
+          </div>
+          <div class="rep-list" id="rep-list"></div>
+          <p class="rep-note" id="rep-note" role="status"></p>
+        </section>
         <section class="set" id="settings-page" data-view="Setting" aria-label="General Settings" hidden></section>
       </div>
       <div class="composer" id="composer" hidden><p id="composer-note" role="status"></p></div>
@@ -172,5 +188,6 @@
     <script src="alerts.js"></script>
     <script src="quick-access.js"></script>
     <script src="settings.js"></script>
+    <script src="reports.js"></script>
   </body>
 </html>
