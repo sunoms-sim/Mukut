@@ -899,6 +899,9 @@ textarea.oe-box { display: block; height: 82px; padding: 10px 11px; resize: vert
 .dragging { opacity: .6; } .dragging, .dragging * { cursor: grabbing !important; }
 .oe-items label { max-width: 380px; }
 .oe-items small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+/* Item details (code, stock, last price) show on the last item only. Other rows keep the space and show them on hover or while editing. */
+.oe-items small { transition: opacity .15s; }
+.oe-items tr:has(~ tr small):not(:hover, :focus-within, .dragging) small { opacity: 0; }
 .oe-plain { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 44px; color: var(--text-3); }
 .oe-plain.full { font-weight: 500; color: var(--text); }
 .oe-items [data-oe-remove] { display: grid; place-items: center; width: 28px; height: 28px; margin: 8px 6px 0 10px; border-radius: 4px; }
