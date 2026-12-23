@@ -337,13 +337,6 @@ img { display: block; flex-shrink: 0; }
   .body { padding: 16px; }
   .composer { padding: 0 16px 8px; }
   .ai-body { padding-left: 0; }
-  .tasks > div { min-width: 0; }
-  .task { flex-wrap: wrap; gap: 4px 12px; }
-  .task.cols { display: none; }
-  .task > :first-child { flex: 1 1 calc(100% - 100px); }
-  .task .controls { order: 1; width: 76px; }
-  .task > span:not(.controls) { order: 2; width: auto; font-size: 12px; line-height: 16px; }
-  .task span small { display: inline; margin-left: 4px; }
   .greeting { font-size: 26px; }
 }
 @media (max-width: 760px) { .insights { grid-template-columns: 1fr; } }
@@ -355,3 +348,12 @@ img { display: block; flex-shrink: 0; }
   .kbd { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .tip, .kpi, .insight, .chat-box { transition: none; } .search, .quick, .fade, .thinking i { animation: none; } .switch, .switch::before { transition: none; } }
+@media (max-width: 1160px) {
+  .tasks > div { min-width: 0; }
+  .task { flex-wrap: wrap; gap: 4px 12px; }
+  .task.cols { display: none; }
+  .task > :first-child { flex: 1 1 calc(100% - 100px); }
+  .task .controls { order: 1; width: 76px; }
+  .task > span:not(.controls) { order: 2; width: auto; font-size: 12px; line-height: 16px; }
+  .task span small { display: inline; margin-left: 4px; }
+}
