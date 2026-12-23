@@ -4,7 +4,7 @@ const RAIL_TOP = [
   ["SIM AI", "nav-ai"], ["Apps", "nav-apps"], ["Report", "nav-report"], ["Quick Access", "nav-quick-access"],
 ];
 const RAIL_BOTTOM = [["Setting", "nav-settings"], ["Alerts", "nav-alerts", { badge: 2 }]];
-const SIDE_HOME = [["Overview", "overview", true], ["Dashboard", "dashboard"], ["My approvals", "my-approvals"], ["My portal", "my-portal"]];
+const SIDE_HOME = [["Overview", "overview", true], ["Dashboard", "dashboard"], ["My approvals", "my-approvals"]];
 const SHORTCUTS = ["Requests for quote", "Purchase orders", "Vendors", "Sales orders", "Customers"];
 const AS_OF = "As of 13/12/2026, 12:18 PM";
 const KPIS = [
