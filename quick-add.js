@@ -10,15 +10,9 @@ const QUICK_ADD = [
 $("quick-body").innerHTML = QUICK_ADD.map(([title, items]) => `
   <section><h3>${esc(title)}</h3>${items.map((item) => `<button type="button" class="quick-link">${esc(item)}</button>`).join("")}</section>`).join("");
 
-$("quick-body").addEventListener("click", (e) => {
-  const link = e.target.closest(".quick-link");
-  if (link) $("quick-note").textContent = `“${link.textContent}” doesn't have a form yet. This is a design preview.`;
-});
-
 addOverlay("Quick Add", {
   el: $("quick"), icon: "nav-quick-add", light: true,
   onOpen() {
-    $("quick-note").textContent = "";
     $("quick-body").scrollTop = 0;
     $("quick").focus({ preventScroll: true });
   },

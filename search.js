@@ -36,7 +36,7 @@ const saveRecent = (list) => {
 };
 const remember = (q) => q && saveRecent([q, ...recent.filter((r) => r.toLowerCase() !== q.toLowerCase())]);
 
-const box = $("search"), input = $("search-input"), body = $("search-body"), note = $("search-note");
+const box = $("search"), input = $("search-input"), body = $("search-body");
 let selected = 0;
 
 const wordsOf = (q) => {
@@ -59,7 +59,6 @@ const find = (words) => {
 
 function render() {
   const q = input.value.trim();
-  note.textContent = "";
   body.removeAttribute("role");
   input.setAttribute("aria-expanded", "false");
   input.removeAttribute("aria-activedescendant");
@@ -106,11 +105,6 @@ function select(i, scroll = true) {
   if (scroll) rows[selected].scrollIntoView({ block: "nearest" });
 }
 
-function choose(rowEl) {
-  remember(input.value.trim());
-  note.textContent = `“${rowEl.querySelector(".result-text span").textContent}” doesn't have a page yet. This is a design preview.`;
-}
-
 // Hand a question over to SIM AI, in a new chat.
 function ask(question) {
   goTo("SIM AI");
@@ -123,7 +117,7 @@ input.addEventListener("keydown", (e) => {
   if (e.isComposing) return;
   const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], row = body.querySelector(".result.on");
   if (step && row) { e.preventDefault(); select(selected + step); }
-  if (e.key === "Enter" && row) choose(row);
+  if (e.key === "Enter" && row) remember(input.value.trim());
 });
 body.addEventListener("pointermove", (e) => {
   const row = e.target.closest(".result");
@@ -135,7 +129,7 @@ body.addEventListener("click", (e) => {
   if (el.dataset.ask) return ask(el.dataset.ask);
   if (el.dataset.remove) { saveRecent(recent.filter((_, i) => i !== +el.dataset.remove)); render(); }
   else if (el.dataset.again) { input.value = recent[+el.dataset.again]; render(); }
-  else choose(el);
+  else remember(input.value.trim());
   input.focus();
 });
 document.addEventListener("keydown", (e) => {

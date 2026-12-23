@@ -61,9 +61,7 @@ $("set-nav").innerHTML = SETTINGS_NAV.map(([label, img], i) => `
 $("set-nav").addEventListener("click", (e) => {
   const item = e.target.closest(".side-item");
   if (!item) return;
-  const open = item.hasAttribute("aria-current");
-  $("set-note").textContent = open ? "" : `“${item.textContent.trim()}” doesn't have a page yet. This is a design preview.`;
-  if (open) document.querySelector(".body").scrollTop = 0;
+  if (item.hasAttribute("aria-current")) document.querySelector(".body").scrollTop = 0;
 });
 
 $("settings-page").addEventListener("click", (e) => {

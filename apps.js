@@ -35,8 +35,6 @@ const ORDER_COLUMNS = [["PO no.", 0], ["Vendor", 1], ["Order date", 2], ["Delive
 const FILTERABLE = { Status: 5, Vendor: 1, Warehouse: 4 };
 const orders = { filters: {}, find: "", group: "", sort: 2, up: false, picked: new Set() };
 
-const poNote = (text) => { $("po-note").textContent = text; };
-const notBuilt = (name) => poNote(`“${name}” doesn't have a page yet. This is a design preview.`);
 const taka = (n) => `৳ ${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
 const shortDate = (d) => { const [y, m, day] = d.split("-"); return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
 
@@ -63,7 +61,7 @@ $("app-list").addEventListener("click", (e) => {
     return $("app-list").querySelector(`[data-star="${star}"]`).focus({ preventScroll: true });
   }
   const app = e.target.closest("[data-app]"), page = e.target.closest("[data-app-page]");
-  if (page) return page.dataset.appPage === "Purchase orders" ? resetOrders() : notBuilt(page.dataset.appPage);
+  if (page) { if (page.dataset.appPage === "Purchase orders") resetOrders(); return; }
   if (!app || $("app-find").value.trim()) return;
   openApp = openApp === app.dataset.app ? "" : app.dataset.app;
   drawApps();
@@ -76,7 +74,7 @@ function menu(label, choices, value, attr, all) {
 }
 function drawOrderTools() {
   $("po-filters").innerHTML = Object.entries(FILTERABLE).map(([label, at]) => menu(label, [...new Set(ORDERS.map((o) => o[at]))].sort(), orders.filters[label], `data-po-filter="${label}"`, label === "Status" ? "All statuses" : `All ${label.toLowerCase()}s`)).join("")
-    + `<button type="button" class="po-add" data-po-soon="More filters">${icon("add-filter")}Add filter</button>`
+    + `<button type="button" class="po-add">${icon("add-filter")}Add filter</button>`
     + (Object.values(orders.filters).some(Boolean) || orders.find ? '<button type="button" class="po-add" data-po-clear>Clear</button>' : "");
   $("po-group").innerHTML = menu("Group by", Object.keys(FILTERABLE), orders.group, "data-po-group", "No grouping");
 }
@@ -101,7 +99,7 @@ function drawOrders() {
     const [no, vendor, ordered, due, place, status, got, total] = o, name = orders.group && o[FILTERABLE[orders.group]];
     const head = name && name !== last ? `<tr class="po-band"><th scope="colgroup" colspan="10">${esc(name)} <small>${list.filter((x) => x[FILTERABLE[orders.group]] === name).length}</small></th></tr>` : "";
     last = name;
-    return `${head}<tr${orders.picked.has(no) ? ' class="po-picked"' : ""} data-po="${no}"><td>${tick(orders.picked.has(no), `Select ${no}`, "data-po-pick")}</td><th scope="row">${no}</th><td>${esc(vendor)}</td><td>${shortDate(ordered)}</td><td>${shortDate(due)}</td><td>${esc(place)}</td><td><span class="po-status" style="--dot:${ORDER_DOT[status]}">${status}</span></td><td><span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span></td><td>${taka(total)}</td><td><span class="po-do"><button type="button" class="po-view" aria-label="View ${no}">View</button><button type="button" data-po-soon="More actions" aria-label="More actions for ${no}">${icon("more-vertical")}</button></span></td></tr>`;
+    return `${head}<tr${orders.picked.has(no) ? ' class="po-picked"' : ""} data-po="${no}"><td>${tick(orders.picked.has(no), `Select ${no}`, "data-po-pick")}</td><th scope="row">${no}</th><td>${esc(vendor)}</td><td>${shortDate(ordered)}</td><td>${shortDate(due)}</td><td>${esc(place)}</td><td><span class="po-status" style="--dot:${ORDER_DOT[status]}">${status}</span></td><td><span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span></td><td>${taka(total)}</td><td><span class="po-do"><button type="button" class="po-view" aria-label="View ${no}">View</button><button type="button" class="po-dots" aria-label="More actions for ${no}">${icon("more-vertical")}</button></span></td></tr>`;
   }).join("") || '<tr class="po-none"><td colspan="10">No orders match these filters.</td></tr>';
   document.querySelector("[data-po-all]").indeterminate = picked > 0 && picked < list.length;
   $("po-count").textContent = (all ? `Showing 1–${list.length} of ${ORDER_TOTAL} orders` : `Showing ${list.length} of the ${ORDERS.length} sample orders`) + (picked ? ` · ${picked} selected` : "");
@@ -109,7 +107,7 @@ function drawOrders() {
   $("po-next").disabled = !all;
   $("po-next").querySelector("img").src = `assets/page-next${all ? "" : "-off"}.svg`;
 }
-function drawAllOrders() { drawOrderTools(); drawOrders(); poNote(""); }
+function drawAllOrders() { drawOrderTools(); drawOrders(); }
 function resetOrders() {
   Object.assign(orders, { filters: {}, find: "", group: "", sort: 2, up: false });
   orders.picked.clear();
@@ -130,9 +128,7 @@ $("po-bar").addEventListener("change", (e) => {
 });
 $("po-search").addEventListener("input", (e) => { orders.find = e.target.value; drawAllOrders(); $("po-scroll").scrollTop = 0; });
 $("po-page-view").addEventListener("click", (e) => {
-  const soon = e.target.closest("[data-po-soon]"), sort = e.target.closest("[data-po-sort]"), row = e.target.closest("[data-po]");
-  if (e.target.closest(".po-tick")) return;
-  if (soon) return poNote(`${soon.dataset.poSoon} aren't built yet. This is a design preview.`);
+  const sort = e.target.closest("[data-po-sort]");
   if (e.target.closest("[data-po-clear]")) return resetOrders();
   if (sort) {
     const at = +sort.dataset.poSort;
@@ -140,7 +136,7 @@ $("po-page-view").addEventListener("click", (e) => {
     orders.sort = at;
     drawOrders();
     $("po-head").querySelector(`[data-po-sort="${at}"]`).focus({ preventScroll: true });
-  } else if (row && !e.target.closest("td:first-child")) notBuilt(row.dataset.po);
+  }
 });
 $("po-page-view").addEventListener("change", (e) => {
   if (!e.target.matches(".po-tick")) return;
@@ -149,11 +145,6 @@ $("po-page-view").addEventListener("change", (e) => {
   drawOrders();
   (row ? $("po-rows").querySelector(`[data-po="${row.dataset.po}"] .po-tick`) : $("po-head").querySelector(".po-tick")).focus({ preventScroll: true });
 });
-$("po-next").addEventListener("click", () => poNote(`Only the first ${ORDERS.length} orders have sample data, so there is no page 2 yet.`));
-$("po-size").addEventListener("change", (e) => { e.target.selectedIndex = 0; poNote(`Only ${ORDERS.length} sample orders exist, so the page size stays at ${PAGE_SIZE}.`); });
-$("po-more").addEventListener("click", () => poNote("More options aren't built yet. This is a design preview."));
-$("po-view").addEventListener("click", () => poNote("List is the only view for now. This is a design preview."));
-$("page-primary").addEventListener("click", () => { if (currentView === "Apps") notBuilt("New purchase order"); });
 
 // Other places that lead here
 [...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps"));

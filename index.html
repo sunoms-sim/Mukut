@@ -73,7 +73,6 @@
       <div data-view="Setting" hidden>
       <h2 class="group">Company setting</h2>
       <div id="set-nav"></div>
-      <p class="set-note" id="set-note" role="status"></p>
       </div>
     </aside>
 
@@ -130,14 +129,13 @@
             <div id="po-filters"></div>
             <div class="po-tools"><div id="po-group"></div>
               <label class="po-find"><input id="po-search" type="search" autocomplete="off" aria-label="Search purchase orders" placeholder="Search" /><img src="assets/search-line.svg" alt="" /></label>
-              <button type="button" class="po-cols" data-po-soon="Column settings" aria-label="Columns"><img src="assets/columns.svg" alt="" /></button></div>
+              <button type="button" class="po-cols" aria-label="Columns"><img src="assets/columns.svg" alt="" /></button></div>
           </div>
           <div class="po-box">
             <div class="po-scroll" id="po-scroll"><table><colgroup><col /><col /><col /><col /><col /><col /><col /><col /><col /><col /></colgroup><thead id="po-head"></thead><tbody id="po-rows"></tbody></table></div>
-            <div class="po-foot"><span id="po-count" role="status"></span><span class="po-rows-per">Rows per page<label>16<img src="assets/select-chevron-12.svg" alt="" /><select id="po-size" aria-label="Rows per page"><option>16</option><option>32</option><option>64</option></select></label></span>
+            <div class="po-foot"><span id="po-count" role="status"></span><span class="po-rows-per">Rows per page<label>16<img src="assets/select-chevron-12.svg" alt="" /><select id="po-size" aria-label="Rows per page"><option>16</option><option disabled>32</option><option disabled>64</option></select></label></span>
               <span class="po-pages"><span id="po-page"></span><button type="button" aria-label="Previous page" disabled><img src="assets/page-prev-off.svg" alt="" /></button><button type="button" id="po-next" aria-label="Next page"><img src="assets/page-next.svg" alt="" /></button></span></div>
           </div>
-          <p class="rep-note" id="po-note" role="status"></p>
         </section>
         <section class="rep" id="rep-page" data-view="Report" aria-label="Standard reports" hidden>
           <div class="rep-head">
@@ -145,12 +143,10 @@
             <label><img src="assets/search.svg" width="16" height="16" alt="" /><input id="rep-search" type="search" autocomplete="off" aria-label="Search reports" placeholder="Search reports" /></label>
           </div>
           <div class="rep-list" id="rep-list"></div>
-          <p class="rep-note" id="rep-note" role="status"></p>
         </section>
         <section class="pl" id="pl-page" aria-label="Profit and loss" hidden>
           <div class="pl-bar" id="pl-bar"></div>
           <div class="pl-box" id="pl-box" tabindex="0" role="region" aria-label="Profit and loss table"><table><thead id="pl-head"></thead><tbody id="pl-rows"></tbody></table></div>
-          <p class="rep-note" id="pl-note" role="status"></p>
         </section>
         <section class="set" id="settings-page" data-view="Setting" aria-label="General Settings" hidden></section>
       </div>
@@ -164,7 +160,6 @@
         <button type="button" class="search-close" data-close aria-label="Close search"><img src="assets/close.svg" alt="" /></button>
       </div>
       <div class="search-body" id="search-body"></div>
-      <p class="search-note" id="search-note" role="status"></p>
     </div>
     <div class="quick" id="quick" role="dialog" aria-labelledby="quick-title" tabindex="-1" hidden>
       <div class="quick-head">
@@ -172,7 +167,6 @@
         <button type="button" data-close aria-label="Close quick add"><img src="assets/close.svg" alt="" /></button>
       </div>
       <div class="quick-body" id="quick-body"></div>
-      <p class="search-note quick-note" id="quick-note" role="status"></p>
     </div>
     <div class="drawer" id="me" role="dialog" aria-label="Profile menu" tabindex="-1" hidden>
       <div class="me-head">
@@ -186,7 +180,6 @@
         <h3>XYZ builder</h3>
         <div id="me-spaces" role="radiogroup" aria-label="Workspace"></div>
       </div>
-      <p class="search-note me-note" id="me-note" role="status"></p>
       <div class="me-foot"><button type="button" class="me-item" data-me="Log out"><img src="assets/me-logout.svg" alt="" /><span>Log out</span></button></div>
     </div>
     <div class="drawer" id="alerts" role="dialog" aria-labelledby="alerts-title" tabindex="-1" hidden>
@@ -196,7 +189,6 @@
       </div>
       <div class="al-tabs" id="alerts-tabs" role="tablist" aria-label="Alerts"></div>
       <div class="al-body" id="alerts-body" role="tabpanel"></div>
-      <p class="search-note al-note" id="alerts-note" role="status"></p>
     </div>
     <div class="drawer" id="access" role="dialog" aria-labelledby="access-title" tabindex="-1" hidden>
       <div class="qa-head">
@@ -204,7 +196,6 @@
         <button type="button" data-close aria-label="Close quick access"><img src="assets/close.svg" alt="" /></button>
       </div>
       <div class="qa-body" id="access-body"></div>
-      <p class="search-note" id="access-note" role="status"></p>
     </div>
     <script src="app.js"></script>
     <script src="overlay.js"></script>

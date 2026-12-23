@@ -14,21 +14,16 @@ function drawWorkspaces() {
 drawWorkspaces();
 
 $("me").addEventListener("click", (e) => {
-  const el = e.target.closest("[data-me], [data-space]");
+  const el = e.target.closest("[data-space]");
   if (!el) return;
-  if (el.dataset.space) {
-    workspace = +el.dataset.space;
-    drawWorkspaces();
-    $("me-spaces").children[workspace].focus();
-    $("me-note").textContent = `Switched to ${WORKSPACES[workspace][0]}. The sample data stays the same in this demo.`;
-  } else if (el.dataset.me === "Log out") $("me-note").textContent = "There's no real account in this demo, so you stay signed in.";
-  else $("me-note").textContent = `“${el.dataset.me}” doesn't have a page yet. This is a design preview.`;
+  workspace = +el.dataset.space;
+  drawWorkspaces();
+  $("me-spaces").children[workspace].focus();
 });
 
 addOverlay("Your profile", {
   el: $("me"), icon: "avatar", ext: "png", light: true,
   onOpen() {
-    $("me-note").textContent = "";
     $("me").scrollTop = 0;
     $("me").focus({ preventScroll: true });
   },

@@ -12,18 +12,9 @@ $("access-body").innerHTML = QUICK_ACCESS.map(([title, img, items]) => `
   <section><h3>${icon(img)}${esc(title)}</h3>${items.map((item) => `
     <div class="qa-item"><button type="button" class="qa-open" data-open="${esc(item)}">${esc(item)}</button><button type="button" class="qa-new" data-new="${esc(item)}" aria-label="New ${esc(item.toLowerCase())}">${icon("qa-plus")}</button></div>`).join("")}</section>`).join("");
 
-$("access-body").addEventListener("click", (e) => {
-  const el = e.target.closest("[data-open], [data-new]");
-  if (!el) return;
-  $("access-note").textContent = el.dataset.new
-    ? `“New ${el.dataset.new.toLowerCase()}” doesn't have a form yet. This is a design preview.`
-    : `“${el.dataset.open}” doesn't have a page yet. This is a design preview.`;
-});
-
 addOverlay("Quick Access", {
   el: $("access"), icon: "nav-quick-access", light: true,
   onOpen() {
-    $("access-note").textContent = "";
     $("access-body").scrollTop = 0;
     $("access").focus({ preventScroll: true });
   },

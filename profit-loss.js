@@ -21,7 +21,7 @@ const PL_ROWS = [
   ["section", ["Operating expenses"]], ...plLines(PL.expenses), ["total", plExpenses], ["key", plOperating],
   ["line", PL.finance], ["total", plBeforeTax], ["line", PL.tax], ["net", plNet],
 ];
-// Filters: the first choice is the one with figures. Compare also has Q1, because its column is in the table.
+// Filters: only the first choice has figures, so the others can't be picked. Compare also has Q1, because its column is in the table.
 const PL_FILTERS = [
   ["Period", ["Q3 2026 (Jul – Sep)", "Q2 2026 (Apr – Jun)", "Q1 2026 (Jan – Mar)"], 1],
   ["Compare", ["Q2 2026", "Q1 2026"], 2],
@@ -29,7 +29,6 @@ const PL_FILTERS = [
 ];
 let plCompare = 0; // 0 = Q2 2026, 1 = Q1 2026
 
-const plNote = (text) => { $("pl-note").textContent = text; };
 const round = (n, d) => Number(n.toFixed(d)) + 0; // no "-0"
 const signed = (n, text) => (n > 0 ? "+" : n < 0 ? "−" : "") + text;
 function plFigures([, now, previous, prior, budget]) {
@@ -39,10 +38,10 @@ function plFigures([, now, previous, prior, budget]) {
 const plHeads = () => ["Account", "Q3 2026", "Q2 2026", "Q1 2026", "Change", "Budget", "vs Budget", "% of revenue"];
 
 function drawProfitLoss() {
-  $("pl-bar").innerHTML = PL_FILTERS.map(([label, choices], i) => {
+  $("pl-bar").innerHTML = PL_FILTERS.map(([label, choices, ready], i) => {
     const at = label === "Compare" ? plCompare : 0;
-    return `<label class="pl-filter"><span>${label}:</span>${esc(choices[at])}${icon("rep-chevron")}<select aria-label="${label}" data-filter="${i}">${choices.map((c, n) => `<option${n === at ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
-  }).join("") + `<div class="pl-basis" role="radiogroup" aria-label="Accounting basis"><button type="button" role="radio" aria-checked="true">Accrual</button><button type="button" role="radio" aria-checked="false" data-cash>Cash</button></div><time>Updated today, 10:42 AM</time>`;
+    return `<label class="pl-filter"><span>${label}:</span>${esc(choices[at])}${icon("rep-chevron")}<select aria-label="${label}" data-filter="${i}">${choices.map((c, n) => `<option${n === at ? " selected" : ""}${n >= ready ? " disabled" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+  }).join("") + `<div class="pl-basis" role="radiogroup" aria-label="Accounting basis"><button type="button" role="radio" aria-checked="true">Accrual</button><button type="button" role="radio" aria-checked="false">Cash</button></div><time>Updated today, 10:42 AM</time>`;
   $("pl-head").innerHTML = `<tr>${plHeads().map((h) => `<th scope="col"${h === "Change" ? ' class="pl-change"' : /^(vs|%)/.test(h) ? ' class="pl-narrow"' : ""}>${h}</th>`).join("")}</tr>`;
   const money = (n) => `৳ ${n.toFixed(2)} Cr`;
   $("pl-rows").innerHTML = PL_ROWS.map(([kind, row]) => {
@@ -54,16 +53,11 @@ function drawProfitLoss() {
 drawProfitLoss();
 
 $("pl-bar").addEventListener("change", (e) => {
-  const [label, choices, ready] = PL_FILTERS[+e.target.dataset.filter], at = e.target.selectedIndex;
-  if (at < ready) {
-    if (label === "Compare") plCompare = at;
-    plNote(label === "Compare" ? `The Change column now compares Q3 2026 with ${choices[at]}.` : "");
-  } else plNote(`There are no sample figures for “${choices[at]}” yet, so the report still shows ${choices[0]}.`);
+  const [label] = PL_FILTERS[+e.target.dataset.filter];
+  if (label === "Compare") plCompare = e.target.selectedIndex;
   drawProfitLoss();
   $("pl-bar").querySelector(`[aria-label="${label}"]`).focus({ preventScroll: true });
 });
-$("pl-bar").addEventListener("click", (e) => { if (e.target.closest("[data-cash]")) plNote("There are no sample figures for the Cash view yet, so the report still shows Accrual."); });
-$("pl-more").addEventListener("click", () => plNote("More options aren't built yet. This is a design preview."));
 
 // Downloads the table as a file that opens in Excel or Google Sheets.
 function exportReport() {
@@ -78,5 +72,4 @@ function exportReport() {
   link.download = "Profit and loss Q3 2026.csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  plNote("Downloaded “Profit and loss Q3 2026.csv” with the sample figures.");
 }

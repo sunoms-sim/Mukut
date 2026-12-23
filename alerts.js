@@ -36,22 +36,19 @@ $("alerts").addEventListener("click", (e) => {
   const el = e.target.closest("[data-tab], [data-read-all], [data-alert], [data-approve], [data-view]");
   if (!el) return;
   const list = alertsIn(alertTab), d = el.dataset;
-  let note = "", focus = "";
+  let focus = "";
   if (d.tab) { alertTab = d.tab; focus = `[data-tab="${d.tab}"]`; $("alerts").scrollTop = 0; }
   else if ("readAll" in d) { list.forEach((a) => { a[2] = false; }); focus = `[data-tab="${alertTab}"]`; }
   else if (d.approve) {
     const a = list[+d.approve];
     a[1] = "Approved by you · Just now"; a[2] = a[3] = false;
-    note = "Marked as approved here only. No real order was changed.";
     focus = `[data-alert="${d.approve}"]`;
   } else {
     const n = d.alert || d.view;
     list[+n][2] = false;
-    note = `“${list[+n][0].replace(/\s*\.+$/, "")}” doesn't have a page yet. This is a design preview.`;
     focus = `[data-${d.alert ? "alert" : "view"}="${n}"]`;
   }
   drawAlerts();
-  $("alerts-note").textContent = note;
   $("alerts").querySelector(focus).focus({ preventScroll: true });
 });
 $("alerts-tabs").addEventListener("keydown", (e) => {
@@ -65,7 +62,6 @@ addOverlay("Alerts", {
   onOpen() {
     alertTab = "All";
     drawAlerts();
-    $("alerts-note").textContent = "";
     $("alerts").scrollTop = 0;
     $("alerts").focus({ preventScroll: true });
   },
