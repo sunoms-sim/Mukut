@@ -128,7 +128,7 @@ function openOrder(id) {
     $("po-rows").querySelector(`[data-po="${orderFrom.no}"] .po-view`)?.focus({ preventScroll: true });
   }
   if (!orderOpen) orderFrom = null;
-  if (was && !orderOpen) resetOrderAi();
+  if (window.syncAppAi) syncAppAi(); // loads later and starts itself the first time
 }
 $("po-rows").addEventListener("click", (e) => {
   const row = e.target.closest("[data-po]");

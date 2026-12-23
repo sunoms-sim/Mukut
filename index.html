@@ -137,10 +137,12 @@
               <label class="po-find"><input id="po-search" type="search" autocomplete="off" aria-label="Search purchase orders" placeholder="Search" /><img src="assets/search-line.svg" alt="" /></label>
               <button type="button" class="po-cols" aria-label="Columns"><img src="assets/columns.svg" alt="" /></button></div>
           </div>
+          <div class="od-split" id="po-split">
           <div class="po-box">
             <div class="po-scroll" id="po-scroll"><table><colgroup><col /><col /><col /><col /><col /><col /><col /><col /><col /><col /></colgroup><thead id="po-head"></thead><tbody id="po-rows"></tbody></table></div>
             <div class="po-foot"><span id="po-count" role="status"></span><span class="po-rows-per">Rows per page<label>16<img src="assets/select-chevron-12.svg" alt="" /><select id="po-size" aria-label="Rows per page"><option>16</option><option disabled>32</option><option disabled>64</option></select></label></span>
               <span class="po-pages"><span id="po-page"></span><button type="button" aria-label="Previous page" disabled><img src="assets/page-prev-off.svg" alt="" /></button><button type="button" id="po-next" aria-label="Next page"><img src="assets/page-next.svg" alt="" /></button></span></div>
+          </div>
           </div>
         </section>
         <section class="od" id="od-page" aria-label="Purchase order details" hidden></section>
@@ -218,7 +220,7 @@
     <script src="settings.js"></script>
     <script src="apps.js"></script>
     <script src="order-details.js"></script>
-    <script src="order-ai.js"></script>
+    <script src="apps-ai.js"></script>
     <script src="profit-loss.js"></script>
     <script src="reports.js"></script>
   </body>

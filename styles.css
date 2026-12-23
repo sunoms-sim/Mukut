@@ -773,9 +773,10 @@ tr[data-po]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 @media (max-width: 560px) { .od-convert { display: none; } }
 @media (prefers-reduced-motion: reduce) { .od-fold img, .od-rest, .od-rest > div { transition: none; } }
 
-/* SIM AI panel beside the order: slides in from the right edge and the order makes room */
+/* SIM AI panel beside a list or an order: slides in from the right edge and the page makes room */
 .od-split { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
 .od-split .od-card { min-width: 0; }
+.od-split .po-box { flex: 1; min-width: 0; align-self: flex-start; max-height: 100%; } /* a short list stays short */
 .oa { flex: 0 0 360px; display: flex; flex-direction: column; margin: 0 -376px 0 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); overflow: hidden; opacity: 0; visibility: hidden; transition: margin .28s cubic-bezier(.3, .7, .2, 1), transform .28s cubic-bezier(.3, .7, .2, 1), opacity .2s, visibility 0s .28s; }
 .oa-open .oa { margin-right: 0; opacity: 1; visibility: visible; transition-delay: 0s; }
 .oa > header { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 45px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--bg-icon); background: var(--bg-2); }
@@ -796,12 +797,15 @@ tr[data-po]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 .oa-tag { padding: 4px; border-radius: 99px; background: var(--bg-2); font-size: 13px; line-height: 16px; color: var(--link); }
 .oa-foot small { width: 100%; font-size: 11px; line-height: 13px; text-align: center; color: var(--text-3); }
 .set-ai.oa-on { opacity: .4; }
-@media (max-width: 1100px) { /* no room beside the order, so it covers it */
-  .oa { position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 100%); margin: 0; transform: translateX(100%); }
+@media (min-width: 1101px) and (max-width: 1640px) { /* the table scrolls sideways here: set its fixed Action column apart */
+  #po-split.oa-open .po-scroll tr:not(.po-none, .po-band) > :last-child { padding-left: 10px; box-shadow: -8px 0 8px -6px #0f172914; }
+}
+@media (max-width: 1100px) { /* no room beside the page, so it covers it */
+  .oa { position: absolute; z-index: 3; top: 0; right: 0; bottom: 0; width: min(360px, 100%); margin: 0; transform: translateX(100%); }
   .oa-open .oa { transform: none; }
 }
 @media (max-width: 760px) {
-  .in-order .page-head .set-ai { display: flex; flex-shrink: 0; gap: 0; padding: 0 9px; font-size: 0; }
+  .view-apps .page-head .set-ai { display: flex; flex-shrink: 0; gap: 0; padding: 0 9px; font-size: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .oa { transition: none; } }
 
