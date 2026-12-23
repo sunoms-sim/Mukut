@@ -3,7 +3,58 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mukut</title>
+    <title>Overview · Mukut</title>
+    <link rel="icon" href="assets/logo.png" />
+    <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>test</body>
+  <body>
+    <nav class="rail" aria-label="Main">
+      <div class="rail-logo"><span>M</span></div>
+      <div id="rail-top" class="rail-group"></div>
+      <div class="rail-spacer"></div>
+      <div id="rail-bottom" class="rail-group"></div>
+      <button class="avatar" type="button" aria-label="Your profile"><img src="assets/avatar.png" alt="" /></button>
+    </nav>
+
+    <aside class="side" id="side" aria-label="Home">
+      <div class="side-head">
+        <img src="assets/logo.png" width="24" height="24" alt="" />
+        <strong>XYZ builder</strong>
+        <button class="collapse" id="collapse" type="button" aria-label="Collapse sidebar" aria-controls="side"><img src="assets/sidebar.svg" alt="" /></button>
+      </div>
+      <h2 class="group">Home</h2>
+      <div id="side-home"></div>
+      <h2 class="group group-gap">Shortcuts <button type="button" class="edit">Edit</button></h2>
+      <div id="side-shortcuts"></div>
+    </aside>
+
+    <main class="page">
+      <header class="page-head">
+        <button class="collapse" id="expand" type="button" aria-label="Expand sidebar" aria-controls="side" hidden><img src="assets/sidebar.svg" alt="" /></button>
+        <h1>Overview</h1>
+        <button class="primary" type="button"><img src="assets/plus-inverse.svg" alt="" />Customize</button>
+      </header>
+
+      <div class="body">
+        <section class="chat">
+          <p class="greeting">Good afternoon !</p>
+          <form class="chat-box" id="chat">
+            <button class="round" type="button" aria-label="Add attachment"><img src="assets/chat-add.svg" alt="" /></button>
+            <input id="prompt" type="text" autocomplete="off" aria-label="Ask anything" placeholder="Ask anything… Use @ to call a record and / for features." />
+            <button class="round" type="button" aria-label="Use voice"><img src="assets/chat-mic.svg" alt="" /></button>
+            <button class="send" id="send" type="submit" aria-label="Send" disabled><img src="assets/chat-send.svg" alt="" /></button>
+          </form>
+          <p class="chat-note" id="chat-note" role="status"></p>
+        </section>
+
+        <section class="snapshot">
+          <h2><img src="assets/snapshot.svg" width="14" height="14" alt="" />Snapshot</h2>
+          <div class="kpis" id="kpis"></div>
+        </section>
+
+        <section class="cards" id="cards"></section>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
 </html>
