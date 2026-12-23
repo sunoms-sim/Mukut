@@ -20,6 +20,14 @@ const RECORDS = [
   { group: "Reports", icon: "result-report", title: "VAT Return", meta: "Favorite report" },
   { group: "Reports", icon: "result-report", title: "Purchase Analysis by Vendor", meta: "Favorite report", byVendor: true },
 ];
+// What a result opens, as [view, page]: orders and bills open the sample record card, vendors and products their list, reports the sample report.
+const RESULT_PAGES = {
+  Vendors: ["Apps", "vendors"], Customers: ["Apps", "customers"], Products: ["Apps", "stock-overview"], Reports: ["Report", "profit-loss"],
+  "Purchase orders": ["Apps", "purchase-orders/po-00332"], Bills: ["Apps", "bills/po-00332"], Invoices: ["Apps", "invoices/po-00332"],
+};
+// Besides records, a search finds the lists in Apps and the chats in SIM AI by name.
+const searchLists = () => APPS.flat().flatMap(([app, img, pages]) => pages.map((name) => ({ group: "Lists", icon: img, title: name, meta: app, open: ["Apps", pageSlug(name) === FIRST_PAGE ? "" : pageSlug(name)] })));
+const searchChats = () => ["ai-pinned", "ai-recent"].flatMap((from) => [...$(from).querySelectorAll("[data-chat]")].map((b) => ({ group: "SIM AI chats", icon: "ai", title: b.textContent.trim(), meta: from === "ai-pinned" ? "Pinned chat" : "Recent chat", open: ["SIM AI", b.dataset.chat] })));
 const TRY_ASKING = ["Which POs are waiting for approval?", "Show overdue bills", "Low stock items in Gazipur"];
 const FILLER = new Set(["a", "all", "by", "for", "in", "month", "my", "of", "show", "the", "this"]);
 
@@ -37,7 +45,7 @@ const saveRecent = (list) => {
 const remember = (q) => q && saveRecent([q, ...recent.filter((r) => r.toLowerCase() !== q.toLowerCase())]);
 
 const box = $("search"), input = $("search-input"), body = $("search-body");
-let selected = 0;
+let selected = 0, shownResults = [];
 
 const wordsOf = (q) => {
   const all = q.toLowerCase().split(/\s+/).filter(Boolean), useful = all.filter((w) => !FILLER.has(w));
@@ -50,7 +58,9 @@ const mark = (text, words) => {
 const find = (words) => {
   const matches = (text) => words.every((w) => text.toLowerCase().includes(w));
   const vendor = words.join("").length > 2 && RECORDS.find((r) => r.name && matches(r.title));
-  const results = RECORDS.flatMap((r) => {
+  const isReport = (r) => r.group === "Reports";
+  const all = [...RECORDS.filter((r) => !isReport(r)), ...searchLists(), ...RECORDS.filter(isReport), ...searchChats()];
+  const results = all.flatMap((r) => {
     if (r.byVendor && vendor) return [{ ...r, meta: `Filtered to ${vendor.name}` }];
     return matches(`${r.title} ${r.meta} ${r.status || ""} ${r.group}`) ? [r] : [];
   });
@@ -75,6 +85,7 @@ function render() {
   }
 
   const words = wordsOf(q), { results, insight } = find(words);
+  shownResults = results;
   if (!results.length) {
     body.innerHTML = `<div class="none"><i>${icon("search")}</i><strong>No results for “${esc(q)}”</strong>
       <span>Check the spelling, or let SIM AI look for it in another way.</span>
@@ -105,6 +116,12 @@ function select(i, scroll = true) {
   if (scroll) rows[selected].scrollIntoView({ block: "nearest" });
 }
 
+function openResult() {
+  const result = shownResults[selected];
+  remember(input.value.trim());
+  goTo(...(result.open ?? RESULT_PAGES[result.group]));
+}
+
 // Hand a question over to SIM AI, in a new chat.
 function ask(question) {
   goTo("SIM AI");
@@ -117,7 +134,7 @@ input.addEventListener("keydown", (e) => {
   if (e.isComposing) return;
   const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], row = body.querySelector(".result.on");
   if (step && row) { e.preventDefault(); select(selected + step); }
-  if (e.key === "Enter" && row) remember(input.value.trim());
+  if (e.key === "Enter" && row) { e.preventDefault(); openResult(); }
 });
 body.addEventListener("pointermove", (e) => {
   const row = e.target.closest(".result");
@@ -129,7 +146,10 @@ body.addEventListener("click", (e) => {
   if (el.dataset.ask) return ask(el.dataset.ask);
   if (el.dataset.remove) { saveRecent(recent.filter((_, i) => i !== +el.dataset.remove)); render(); }
   else if (el.dataset.again) { input.value = recent[+el.dataset.again]; render(); }
-  else remember(input.value.trim());
+  else {
+    select([...body.querySelectorAll(".result")].indexOf(el), false);
+    return openResult();
+  }
   input.focus();
 });
 document.addEventListener("keydown", (e) => {
