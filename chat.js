@@ -32,7 +32,7 @@ const reportPanel = (r) => `<div class="panel fade">
 // Everything below the answer's text
 const afterText = (a, { next = true } = {}) =>
   (a.list ? listPanel(a.list) : "") + (a.record ? recordPanel(a.record) : "") + (a.report ? reportPanel(a.report) : "") +
-  (a.actions ? `<div class="actions">${a.actions.map((b, i) => `<button type="button" data-demo="${esc(b)}"${i ? "" : ' class="main"'}>${esc(b)}</button>`).join("")}</div>` : "") +
+  (a.actions ? `<div class="msg-actions">${a.actions.map((b, i) => `<button type="button" data-demo="${esc(b)}"${i ? "" : ' class="main"'}>${esc(b)}</button>`).join("")}</div>` : "") +
   footer(`Done in ${a.secs.toFixed(1)}s${a.used ? ` · Used ${a.used}` : ""}`, a.open) +
   (a.next && next ? `<div class="follow">${a.next.map((q) => `<button type="button" class="chip" data-say="${esc(q)}">${icon("ai-small")}${esc(q)}</button>`).join("")}</div>` : "");
 const footer = (text, open) => `<div class="ai-foot"><span>${esc(text)}</span>

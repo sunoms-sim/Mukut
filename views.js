@@ -9,7 +9,7 @@ let currentView = "Home";
 // SIM AI page content (sample data from the design)
 const AI_NAV = [["New Chat", "ai-new-chat", ""], ["Scheduled tasks", "ai-scheduled", "scheduled"], ["Prompt library", "ai-prompts", "prompts"]];
 const AI_PINNED = ["reorder", "quotes"];
-const AI_RECENT = ["check-in", "shipping", "label", "delivery", "quotes", "vat"];
+const AI_RECENT = ["check-in", "shipping", "label", "delivery", "vat"];
 const INSIGHTS = [
   { tone: "critical", agent: "Sales agent", title: "17 orders are late this week", detail: "৳ 6,12,400 at risk across 9 customers", action: "Review orders", prompt: "Review the 17 orders that are late this week" },
   { tone: "warning", agent: "Inventory agent", title: "Low stock in Gazipur", detail: "12 items below reorder level", action: "Create reorder", prompt: "Create a reorder for the 12 low stock items in Gazipur" },

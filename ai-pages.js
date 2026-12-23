@@ -1,6 +1,6 @@
 // The Scheduled tasks and Prompt library pages. Changes last until the page is refreshed.
 const pageForm = (title, fields, save) => `<form class="panel fade"><div class="panel-head">${esc(title)}</div><div class="form">${fields}
-  <div class="actions wide"><button type="submit" class="main">${esc(save)}</button><button type="button" data-cancel>Cancel</button></div></div></form>`;
+  <div class="msg-actions wide"><button type="submit" class="main">${esc(save)}</button><button type="button" data-cancel>Cancel</button></div></div></form>`;
 const options = (list) => list.map((o) => `<option>${esc(o)}</option>`).join("");
 const AGENTS = ["Sales agent", "Purchase agent", "Inventory agent", "Finance agent"];
 

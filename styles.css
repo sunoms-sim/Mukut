@@ -216,11 +216,11 @@ img { display: block; flex-shrink: 0; }
 .bar span { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; }
 .findings { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 4px; background: #eef2f5; font-size: 12px; line-height: 16px; color: var(--text); }
 .findings p { display: flex; gap: 8px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions button { height: 40px; padding: 0 16px; border: 1px solid #c9cbcd; border-radius: 4px; background: var(--bg); font-weight: 600; }
-.actions button:hover { background: var(--bg-2); }
-.actions button.main { border: 0; background: var(--brand); color: #fff; box-shadow: 0 1px 2px #0f12141f; }
-.actions button.main:hover { background: #263a47; }
+.msg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.msg-actions button { height: 40px; padding: 0 16px; border: 1px solid #c9cbcd; border-radius: 4px; background: var(--bg); font-weight: 600; }
+.msg-actions button:hover { background: var(--bg-2); }
+.msg-actions button.main { border: 0; background: var(--brand); color: #fff; box-shadow: 0 1px 2px #0f12141f; }
+.msg-actions button.main:hover { background: #263a47; }
 .ai-foot { width: 100%; display: flex; align-items: center; gap: 4px; padding-top: 4px; font-size: 12px; line-height: 16px; color: var(--text-3); }
 .ai-foot > span { flex: 1; }
 .tool { padding: 6px; border-radius: 6px; }
