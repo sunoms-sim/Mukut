@@ -95,7 +95,7 @@
       <div class="quick-body" id="quick-body"></div>
       <p class="search-note quick-note" id="quick-note" role="status"></p>
     </div>
-    <div class="me" id="me" role="dialog" aria-label="Profile menu" tabindex="-1" hidden>
+    <div class="drawer" id="me" role="dialog" aria-label="Profile menu" tabindex="-1" hidden>
       <div class="me-head">
         <span class="me-photo"><img src="assets/photo.png" width="40" height="40" alt="" /><img class="me-presence" src="assets/presence.svg" alt="Online" /></span>
         <div class="me-id"><strong>Mustak Hossain</strong><small>mustak@xyzbuilders.com</small></div>
@@ -110,6 +110,15 @@
       <p class="search-note me-note" id="me-note" role="status"></p>
       <div class="me-foot"><button type="button" class="me-item" data-me="Log out"><img src="assets/me-logout.svg" alt="" /><span>Log out</span></button></div>
     </div>
+    <div class="drawer" id="alerts" role="dialog" aria-labelledby="alerts-title" tabindex="-1" hidden>
+      <div class="al-head">
+        <h2 id="alerts-title">Alerts</h2>
+        <button type="button" data-close aria-label="Close alerts"><img src="assets/close-18.svg" alt="" /></button>
+      </div>
+      <div class="al-tabs" id="alerts-tabs" role="tablist" aria-label="Alerts"></div>
+      <div class="al-body" id="alerts-body" role="tabpanel"></div>
+      <p class="search-note al-note" id="alerts-note" role="status"></p>
+    </div>
     <script src="app.js"></script>
     <script src="overlay.js"></script>
     <script src="chat-demo.js"></script>
@@ -119,5 +128,6 @@
     <script src="search.js"></script>
     <script src="quick-add.js"></script>
     <script src="profile.js"></script>
+    <script src="alerts.js"></script>
   </body>
 </html>
