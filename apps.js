@@ -38,35 +38,74 @@ const orders = { filters: {}, find: "", group: "", sort: 2, up: false, picked: n
 const taka = (n) => `৳ ${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
 const shortDate = (d) => { const [y, m, day] = d.split("-"); return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
 
-// Sidebar
-let openApp = "";
-const starred = new Set();
-function drawApps() {
+// Sidebar: any number of apps can be open. It is drawn once, so opening and closing can animate.
+const pageSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const APP_PAGES = Object.fromEntries(APPS.flat().flatMap(([app, , pages]) => pages.map((name) => [pageSlug(name), { app, name }])));
+const FIRST_PAGE = "purchase-orders";
+const openApps = new Set(), starred = new Set();
+$("app-list").innerHTML = APPS.map((apps) => `<div class="ap-group">${apps.map(([name, img, pages]) => `
+  <div class="ap-app" data-app-box="${esc(name)}">
+    <button type="button" class="side-item" data-app="${esc(name)}" aria-expanded="false"><i class="ap-icon" style="--icon:url(assets/${img}.svg)"></i><span class="row-label">${esc(name)}</span>${icon("chevron-right")}</button>
+    <button type="button" class="ap-star" data-star="${esc(name)}" aria-pressed="false" aria-label="Favorite ${esc(name)}">${icon("star-line")}</button>
+    <div class="ap-pages"><div>${pages.map((p) => `<button type="button" class="side-item" data-app-page="${pageSlug(p)}"><span class="row-label">${esc(p)}</span></button>`).join("")}</div></div>
+  </div>`).join("")}</div>`).join("") + '<p class="ap-none" id="app-none" role="status" hidden></p>';
+
+// Applies the search box and the open apps to the list. While searching, apps with a matching page open by themselves.
+function updateApps() {
   const find = $("app-find").value.trim().toLowerCase();
-  $("app-list").innerHTML = APPS.map((apps) => {
-    const shown = apps.map(([name, img, pages]) => [name, img, pages, name.toLowerCase().includes(find) ? pages : pages.filter((p) => p.toLowerCase().includes(find))]).filter(([, , , hits]) => hits.length);
-    return shown.length ? `<div class="ap-group">${shown.map(([name, img, pages, hits]) => {
-      const open = find ? hits.length < pages.length : name === openApp;
-      return `<div class="ap-app"><button type="button" class="side-item" data-app="${esc(name)}" aria-expanded="${open}"><i class="ap-icon" style="--icon:url(assets/${img}.svg)"></i><span class="row-label">${esc(name)}</span>${icon(open ? "chevron-down" : "chevron-right")}</button>${open ? `<button type="button" class="ap-star" data-star="${esc(name)}" aria-pressed="${starred.has(name)}" aria-label="Favorite ${esc(name)}">${icon(starred.has(name) ? "star" : "star-line")}</button>` : ""}${open ? `<div class="ap-pages">${hits.map((p) => `<button type="button" class="side-item${p === "Purchase orders" ? " active" : ""}" data-app-page="${esc(p)}"${p === "Purchase orders" ? ' aria-current="page"' : ""}><span class="row-label">${esc(p)}</span></button>`).join("")}</div>` : ""}</div>`;
-    }).join("")}</div>` : "";
-  }).join("") || `<p class="ap-none">No app or page matches “${esc($("app-find").value.trim())}”.</p>`;
-}
-drawApps();
-$("app-find").addEventListener("input", drawApps);
-$("app-list").addEventListener("click", (e) => {
-  const star = e.target.closest("[data-star]")?.dataset.star;
-  if (star) {
-    if (!starred.delete(star)) starred.add(star);
-    drawApps();
-    return $("app-list").querySelector(`[data-star="${star}"]`).focus({ preventScroll: true });
+  for (const box of document.querySelectorAll("[data-app-box]")) {
+    const name = box.dataset.appBox, whole = name.toLowerCase().includes(find), pages = [...box.querySelectorAll("[data-app-page]")];
+    for (const p of pages) p.hidden = !whole && !p.textContent.toLowerCase().includes(find);
+    const hits = pages.some((p) => !p.hidden), open = openApps.has(name) || (!whole && hits);
+    box.hidden = !hits;
+    box.classList.toggle("open", open);
+    box.querySelector("[data-app]").setAttribute("aria-expanded", open);
   }
-  const app = e.target.closest("[data-app]"), page = e.target.closest("[data-app-page]");
-  if (page) { if (page.dataset.appPage === "Purchase orders") resetOrders(); return; }
-  if (!app || $("app-find").value.trim()) return;
-  openApp = openApp === app.dataset.app ? "" : app.dataset.app;
-  drawApps();
-  $("app-list").querySelector(`[data-app="${app.dataset.app}"]`).focus({ preventScroll: true });
+  for (const group of document.querySelectorAll(".ap-group")) group.hidden = !group.querySelector("[data-app-box]:not([hidden])");
+  $("app-none").hidden = Boolean(document.querySelector("[data-app-box]:not([hidden])"));
+  $("app-none").textContent = $("app-none").hidden ? "" : `No app or page matches “${$("app-find").value.trim()}”.`;
+}
+$("app-find").addEventListener("input", updateApps);
+$("app-list").addEventListener("click", (e) => {
+  const { star, app, appPage } = e.target.closest("button")?.dataset ?? {};
+  if (star) {
+    const on = !starred.delete(star), button = e.target.closest("button");
+    if (on) starred.add(star);
+    button.setAttribute("aria-pressed", on);
+    button.querySelector("img").src = `assets/${on ? "star" : "star-line"}.svg`;
+  } else if (app) {
+    if (!openApps.delete(app)) openApps.add(app);
+    updateApps();
+  } else if (appPage) {
+    if (window.matchMedia("(max-width: 760px)").matches) setSidebar(false, false); // it covers the page on phones
+    goTo("Apps", appPage === FIRST_PAGE ? "" : appPage);
+  }
 });
+
+// Every page shows the same sample table for now: only the title changes, after a short loading state.
+let shownPage = "", loadTimer = 0;
+function openAppPage(slug) {
+  if (currentView !== "Apps") { shownPage = ""; clearTimeout(loadTimer); return; }
+  const id = APP_PAGES[slug] ? slug : FIRST_PAGE, { app, name } = APP_PAGES[id], before = shownPage;
+  $("page-title").textContent = id === FIRST_PAGE ? VIEWS.Apps.title : name;
+  document.title = `${$("page-title").textContent} · Mukut`;
+  for (const p of document.querySelectorAll("[data-app-page]")) {
+    const on = p.dataset.appPage === id;
+    p.classList.toggle("active", on);
+    if (on) p.setAttribute("aria-current", "page"); else p.removeAttribute("aria-current");
+  }
+  if (id === before) return;
+  shownPage = id;
+  if (slug && !openApps.has(app)) { openApps.add(app); updateApps(); }
+  resetOrders();
+  if (before) showSkeleton();
+}
+function showSkeleton() {
+  $("po-scroll").setAttribute("aria-busy", "true");
+  const bar = (w) => `<i class="po-bone" style="width:${w}px"></i>`;
+  $("po-rows").innerHTML = Array.from({ length: PAGE_SIZE }, (_, i) => `<tr class="po-loading" aria-hidden="true">${[16, 88, 96 + ((i * 37) % 48), 72, 72, 64 + ((i * 23) % 28), 72 + ((i * 29) % 32), 72, 76, 64].map((w) => `<td>${bar(w)}</td>`).join("")}</tr>`).join("");
+  loadTimer = setTimeout(() => { drawOrders(); $("po-rows").classList.add("po-ready"); }, 700);
+}
 
 // Toolbar: real menus laid over the designed buttons
 function menu(label, choices, value, attr, all) {
@@ -89,6 +128,9 @@ const visibleOrders = () => {
 const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
 
 function drawOrders() {
+  clearTimeout(loadTimer);
+  $("po-scroll").removeAttribute("aria-busy");
+  $("po-rows").classList.remove("po-ready");
   const list = visibleOrders(), all = list.length === ORDERS.length, picked = list.filter((o) => orders.picked.has(o[0])).length;
   $("po-head").innerHTML = `<tr><th scope="col">${tick(list.length && picked === list.length, "Select all orders", "data-po-all")}</th>${ORDER_COLUMNS.map(([name, at]) => {
     const on = at === orders.sort;
@@ -149,3 +191,5 @@ $("po-page-view").addEventListener("change", (e) => {
 // Other places that lead here
 [...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps"));
 $("access-body").querySelector('[data-open="Purchase order"]').addEventListener("click", () => goTo("Apps"));
+
+{ const [page, sub] = location.hash.split("/"); openAppPage(page === "#apps" ? sub : ""); }

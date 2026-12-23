@@ -553,17 +553,24 @@ img { display: block; flex-shrink: 0; }
 .ap-find:focus-within { outline: 2px solid var(--link); outline-offset: -1px; }
 .ap-find input { flex: 1; min-width: 0; outline: 0; }
 .ap-find input::placeholder { color: var(--text-3); opacity: 1; }
-.ap-group + .ap-group { margin-top: 17px; }
-.ap-app > .side-item { gap: 8px; }
-.ap-app > .side-item img { opacity: 0; }
-.ap-app > .side-item:hover img, .ap-app > .side-item:focus-visible img, .ap-app > [aria-expanded="true"] img { opacity: 1; }
-.ap-app > [aria-expanded="true"] { font-weight: 500; color: var(--text); }
-.ap-icon { width: 16px; height: 16px; flex-shrink: 0; background: var(--text-3); -webkit-mask: var(--icon) center / 16px no-repeat; mask: var(--icon) center / 16px no-repeat; }
-.side-item:hover .ap-icon, [aria-expanded="true"] > .ap-icon { background: var(--brand); }
+.ap-group + .ap-group { margin-top: 15px; }
 .ap-app { position: relative; }
-.ap-star { position: absolute; top: 6px; right: 28px; padding: 4px; border-radius: 4px; }
+.ap-app > .side-item { gap: 8px; }
+.ap-app > .side-item img { opacity: 0; transition: transform .28s cubic-bezier(.3, .7, .2, 1), opacity .15s; }
+.ap-app > .side-item:hover img, .ap-app > .side-item:focus-visible img, .ap-app.open > .side-item img { opacity: 1; }
+.ap-app.open > .side-item img { transform: rotate(90deg); }
+.ap-app.open > .side-item { font-weight: 500; color: var(--text); }
+.ap-icon { width: 16px; height: 16px; flex-shrink: 0; background: var(--text-3); -webkit-mask: var(--icon) center / 16px no-repeat; mask: var(--icon) center / 16px no-repeat; transition: background .15s; }
+.side-item:hover > .ap-icon, .ap-app.open > .side-item > .ap-icon { background: var(--brand); }
+.ap-star { position: absolute; top: 6px; right: 28px; padding: 4px; border-radius: 4px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+.ap-app.open > .ap-star { opacity: 1; visibility: visible; }
 .ap-star:hover { background: var(--bg-3); }
-.ap-pages { padding-left: 24px; }
+/* The pages unfold by growing from no height to their own height */
+.ap-pages { display: grid; grid-template-rows: 0fr; padding-left: 24px; visibility: hidden; transition: grid-template-rows .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
+.ap-pages > div { min-height: 0; overflow: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .2s, transform .28s cubic-bezier(.3, .7, .2, 1); }
+.ap-app.open > .ap-pages { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.ap-app.open > .ap-pages > div { opacity: 1; transform: none; }
+.ap-pages .side-item:focus-visible { outline-offset: -2px; }
 .ap-none { padding: 8px; font-size: 12px; line-height: 16px; color: var(--text-3); }
 
 /* Apps page: purchase orders */
@@ -624,6 +631,16 @@ tr[data-po]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 /* The Action column stays in view when the table scrolls sideways */
 .po td:last-child { position: sticky; right: 0; background: inherit; }
 .po thead th:last-child { right: 0; z-index: 2; }
+/* Loading state while switching pages */
+.po-loading td:first-child .po-bone { height: 16px; border-radius: 4px; }
+.po-bone { display: block; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--bg-3) 25%, var(--bg-2) 45%, var(--bg-3) 65%) 0 0 / 300% 100%; animation: po-shine 1.2s linear infinite; }
+@keyframes po-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.po-ready { animation: po-in .2s ease-out; }
+@keyframes po-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ap-app *, .ap-app > .side-item img { transition: none !important; }
+  .po-bone, .po-ready { animation: none; }
+}
 .po-none td { text-align: center; color: var(--text-3); }
 .po-scroll tbody tr:last-child > * { border-bottom: 0; }
 .po-foot { flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 45px; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 12px; line-height: 16px; color: var(--text-2); }
