@@ -83,6 +83,7 @@
         <div class="crumb" id="od-crumb" hidden><button type="button" id="od-back"></button><span>/</span></div>
         <h1 id="page-title">Overview</h1>
         <button class="po-switch" id="po-view" type="button" data-view="Apps" aria-label="View: list" hidden><img src="assets/list-view.svg" alt="" /></button>
+        <span class="en-chip" id="en-chip" hidden></span>
         <button class="set-ai" type="button" data-view="Setting,Report,Apps" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/ai-14.svg" alt="" />AI</button>
         <div class="set-actions" data-view="Setting" hidden>
           <button class="set-apply" id="set-apply" type="button">Apply</button>
@@ -94,6 +95,11 @@
           <button class="set-apply" type="button">Receive</button>
           <button class="od-convert" type="button">Convert to Bill</button>
           <button class="set-close" id="od-close" type="button" aria-label="Close order"><img src="assets/close-red.svg" alt="" /></button>
+        </div>
+        <div class="set-actions" id="en-actions" hidden>
+          <button class="set-apply" id="en-send" type="button"><img src="assets/en-send.svg" alt="" /><span>Send<span class="en-long"> for Approval</span></span></button>
+          <button class="od-convert" id="en-draft" type="button">Save<span class="en-long"> as Draft</span></button>
+          <button class="set-close" id="en-close" type="button" aria-label="Close entry"><img src="assets/close-red.svg" alt="" /></button>
         </div>
         <div class="set-actions pl-actions" id="pl-actions" hidden>
           <button class="set-close" id="pl-more" type="button" aria-label="More options"><img src="assets/more-dark.svg" alt="" /></button>
@@ -223,6 +229,7 @@
     <script src="apps-ai.js"></script>
     <script src="order-panels.js"></script>
     <script src="order-edit.js"></script>
+    <script src="order-entry.js"></script>
     <script src="order-print.js"></script>
     <script src="profit-loss.js"></script>
     <script src="reports.js"></script>

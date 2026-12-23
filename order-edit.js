@@ -3,27 +3,58 @@ let orderDraft = null;
 const plainNumber = (text) => Number(String(text).replace(/[^\d.]/g, "")) || 0;
 
 const editBox = (label, content, more = "") => `<div class="oe-field ${more}"><span>${label}</span>${content}</div>`;
-const editSelect = (key, choices, value, lead = "") => `<label class="oe-box">${lead}<span>${esc(value)}</span>${icon("oe-chevron")}<select data-oe="${key}" aria-label="${key[0].toUpperCase() + key.slice(1)}">${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
-const editDate = (key, label, value) => editBox(label, `<label class="oe-box"><span>${shortDate(value)}</span>${icon("oe-date")}<input type="date" data-oe="${key}" value="${value}" aria-label="${label}" required /></label>`);
+const editSelect = (key, choices, value, lead = "", none = "") => `<label class="oe-box${value ? "" : " oe-empty"}">${lead}<span>${esc(value || none)}</span>${icon("oe-chevron")}<select data-oe="${key}" aria-label="${{ shipTo: "Ship to" }[key] ?? key[0].toUpperCase() + key.slice(1)}">${none ? `<option value="">${none}</option>` : ""}${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+const dateBox = (key, label, value) => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${value ? shortDate(value) : "Select date"}</span>${icon("oe-date")}<input type="date" data-oe="${key}" value="${value}" aria-label="${label}" /></label>`;
+const editDate = (key, label, value) => editBox(label, dateBox(key, label, value));
 const editText = (key, label, value) => editBox(label, `<textarea class="oe-box" data-oe="${key}" rows="3" aria-label="${label}">${esc(value)}</textarea>`);
 const editInfo = (o) => `<div class="oe-vendor">${editBox("Vendor <i>*</i>", editSelect("vendor", VENDORS, o.vendor, `<b>${esc(o.vendor[0])}</b>`))}</div>
   <div class="od-rest"><div class="oe-rest"><div class="oe-row">${editDate("date", "PO date", o.date)}${editDate("delivery", "Expected delivery", o.delivery)}</div>
     <div class="oe-row">${editBox("Payment Terms", editSelect("terms", ORDER_CHOICES.terms, o.terms))}${editBox("Category", editSelect("category", ORDER_CHOICES.category, o.category))}</div>
     <div class="oe-row">${editText("billing", "Billing Address", o.billing)}${editText("shipping", "Delivery Address", o.shipping)}</div></div></div>`;
 
-const editLine = (line, at, lines) => {
-  const i = ITEMS.find((x) => x.name === line.item), name = i ? i.name : "Select item";
-  return `<tr data-line="${at}"><td><span class="oe-grip">${icon("oe-grip")}</span><label class="oe-box${i ? "" : " empty"}"><span>${esc(name)}</span>${icon("oe-chevron")}<select data-oe-line="item" aria-label="Item ${at + 1}">${i ? "" : '<option value="" selected>Select item</option>'}${ITEMS.map((x) => `<option${x === i ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><small>${i ? `${esc(i.spec)} · ${i.code}` : "&nbsp;"}</small></td>
-    <td><input class="oe-box" data-oe-line="qty" inputmode="numeric" autocomplete="off" aria-label="Quantity ${at + 1}" placeholder="Qty" value="${line.qty ? qtyText(line) : ""}" /><small>${i ? `On hand: ${i.onHand}` : "&nbsp;"}</small></td>
-    <td><input class="oe-box" data-oe-line="price" inputmode="decimal" autocomplete="off" aria-label="Unit price ${at + 1}" placeholder="0.00" value="${line.price ? taka(line.price) : ""}" /><small>${i ? `Last PO ${taka(i.last)}` : "&nbsp;"}</small></td>
-    <td><span data-oe-amount>${taka(line.qty * line.price)}</span></td><td><button type="button" data-oe-remove aria-label="Remove ${esc(name)}"${lines.length === 1 ? " disabled" : ""}>${icon("oe-trash")}</button></td></tr>`;
+// Columns the item table can show. Which ones, and in what order, is set in the Customization panel.
+const lineInput = (key, label, at, value, hint, text = false) => `<input class="oe-box" data-oe-line="${key}"${text ? "" : ' inputmode="decimal"'} autocomplete="off" aria-label="${label} ${at + 1}" placeholder="${hint}" value="${esc(value)}" />`;
+const LINE_COLUMNS = {
+  no: { name: "No.", width: 56, cell: (l, i, at) => `<span class="oe-plain">${at + 1}</span>` },
+  category: { name: "Category", width: 120, cell: (l, i) => `<span class="oe-plain">${i ? "Packaging" : "—"}</span>` },
+  item: { name: "Item", locked: true, width: 300, cell: (l, i, at) => `<label class="oe-box${i ? "" : " oe-empty"}"><span>${esc(i ? i.name : "Select item")}</span>${icon("oe-chevron")}<select data-oe-line="item" aria-label="Item ${at + 1}">${i ? "" : '<option value="" selected>Select item</option>'}${ITEMS.map((x) => `<option${x === i ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>${i ? `<small>${esc(i.spec)} · ${i.code}</small>` : at === 0 && entryErrors.has("lines") ? '<small class="wrong">Add at least one item with a quantity.</small>' : ""}` },
+  qty: { name: "Quantity", head: "Qty", width: 146, right: true, cell: (l, i, at) => lineInput("qty", "Quantity", at, l.qty ? qtyText(l) : "", "Qty") + (i ? `<small>On hand: ${i.onHand}</small>` : "") },
+  unit: { name: "Unit", width: 72, cell: (l, i) => `<span class="oe-plain">${i ? i.unit : "—"}</span>` },
+  price: { name: "Rate", head: "Unit price", width: 156, right: true, cell: (l, i, at) => lineInput("price", "Unit price", at, l.price ? taka(l.price) : "", "0.00") + (i ? `<small>Last PO ${taka(i.last)}</small>` : "") },
+  tax: { name: "Tax", head: "VAT %", width: 96, right: true, cell: (l, i, at) => lineInput("tax", "VAT", at, l.tax || "", "0") },
+  disc: { name: "Discount", width: 116, right: true, cell: (l, i, at) => lineInput("disc", "Discount", at, l.disc || "", "0") },
+  amount: { name: "Amount", locked: true, width: 166, right: true, cell: (l) => `<span class="oe-plain${l.qty * l.price ? " full" : ""}" data-oe-amount>${taka(l.qty * l.price)}</span>` },
+  desc: { name: "Description", width: 236, cell: (l, i, at) => lineInput("desc", "Description", at, l.desc || "", "Description", true) },
 };
-const editItems = (o) => `<div class="od-scroll"><table class="od-items oe-items"><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th><th><span class="sr">Remove</span></th></tr></thead><tbody>${o.lines.map(editLine).join("")}</tbody></table></div>
-  <div class="oe-add"><button type="button" data-oe-add>${icon("add-filter")}Add Line</button></div><div id="od-totals">${orderTotals(o)}</div>`;
+const editItems = (o) => {
+  const columns = o.setup.columns.filter((c) => c.on).map(({ key }) => [key, LINE_COLUMNS[key]]);
+  const head = ([key, c]) => (key === "disc" ? `Discount ${o.discount.type}` : c.head ?? c.name);
+  return `<div class="od-scroll"><table class="od-items oe-items" style="min-width:${columns.reduce((n, [, c]) => n + c.width, 88)}px"><thead><tr><th><span class="sr">Move</span></th>${columns.map(([key, c]) => `<th scope="col"${c.right ? ' class="right"' : ""}${key === "item" ? "" : ` style="width:${c.width}px"`}>${head([key, c])}</th>`).join("")}<th><span class="sr">Remove</span></th></tr></thead>
+    <tbody>${o.lines.map((l, at) => {
+      const i = ITEMS.find((x) => x.name === l.item);
+      return `<tr data-line="${at}"><td><button type="button" class="oe-grip" aria-label="Move line ${at + 1}: use the up and down arrow keys">${icon("oe-grip")}</button></td>${columns.map(([, c]) => `<td${c.right ? ' class="right"' : ""}>${c.cell(l, i, at)}</td>`).join("")}<td><button type="button" data-oe-remove aria-label="Remove ${esc(l.item || `line ${at + 1}`)}"${o.lines.length === 1 ? " disabled" : ""}>${icon("oe-trash")}</button></td></tr>`;
+    }).join("")}</tbody></table></div>
+    <div class="oe-add"><button type="button" data-oe-add>${icon("add-filter")}Add Line</button></div><div id="od-totals">${editTotals(o)}</div>`;
+};
+// Totals with a discount and VAT that can be a percentage or an amount
+const editTotals = (o) => {
+  const sum = orderSum(o), money = (n) => (n ? taka(n) : "৳ 0"), line = { discount: o.setup.discountOn === "line", vat: o.setup.vatOn === "line" };
+  const row = (key, label, text, tone = "") => `<p${tone}><span>${label}</span>${line[key] ? "" : `<input class="oe-box" data-oe-sum="${key}" inputmode="decimal" autocomplete="off" aria-label="${label}" value="${o[key].value}" /><i role="radiogroup" aria-label="${label} type">${["%", "৳"].map((t) => `<button type="button" role="radio" data-oe-type="${key}" data-value="${t}" aria-checked="${t === o[key].type}">${t}</button>`).join("")}</i>`}<b data-sum="${key}">${text}</b></p>`;
+  return `<div class="od-totals oe-sums"><p><span>Subtotal</span><b data-sum="sub">${money(sum.sub)}</b></p>${row("discount", "Discount", `− ${money(sum.discount)}`, ' class="less"')}${row("vat", o.setup.prices === "inclusive" ? "VAT incl." : "VAT", money(sum.vat))}<p class="od-total">Total<b data-sum="total">${money(sum.total)}</b></p>${!inEntry && sum.total > 100000 ? `<small>${icon("od-info")}Needs Finance Manager approval (over ৳ 1,00,000)</small>` : ""}</div>`;
+};
+// While typing only the figures change, so the cursor stays where it is
+function refreshTotals() {
+  const next = document.createElement("div");
+  next.innerHTML = editTotals(orderDraft);
+  for (const b of $("od-totals").querySelectorAll("[data-sum]")) b.textContent = next.querySelector(`[data-sum="${b.dataset.sum}"]`).textContent;
+  const note = $("od-totals").querySelector("small"), now = next.querySelector("small");
+  if (note && !now) note.remove(); else if (!note && now) $("od-totals").firstElementChild.append(now);
+}
 
 function editOrder(on) {
   orderDraft = on ? structuredClone(order) : null;
   document.body.classList.toggle("edit-order", on);
+  openCustomize(false);
   if (on) {
     openOrderPanel(null);
     if (aiPanel.shown()) setAppAi(false);
@@ -54,30 +85,52 @@ $("od-tools").addEventListener("click", (e) => {
 $("od-page").addEventListener("change", (e) => {
   const { oe, oeLine } = e.target.dataset, value = e.target.value;
   if (oe) {
-    if (value) orderDraft[oe] = value; // a cleared date keeps the old one
-    if (e.target.tagName !== "TEXTAREA") {
+    if (value || inEntry) orderDraft[oe] = value; // on a saved order a cleared date keeps the old one
+    if (inEntry) {
+      entryErrors.delete(oe);
+      if (oe === "vendor" && value) {
+        orderDraft.currency ||= "BDT";
+        if (orderPanel) openOrderPanel({ kind: "vendor", name: value });
+      } else if (oe === "vendor") openOrderPanel(null);
+    }
+    if (e.target.matches("select, [type=date]")) {
       drawOrderInfo();
       $("od-info").querySelector(`[data-oe="${oe}"]`).focus({ preventScroll: true });
+      markPanelButtons();
     }
   } else if (oeLine === "item") {
     const at = +e.target.closest("tr").dataset.line, line = orderDraft.lines[at];
     Object.assign(line, { item: value, price: ITEMS.find((x) => x.name === value).price, qty: line.qty || 1 });
+    entryErrors.delete("lines");
     showOrderTab(orderTab);
-    $("od-panel").querySelector(`[data-line="${at}"] [data-oe-line="qty"]`).focus({ preventScroll: true });
+    const next = $("od-panel").querySelector(`[data-line="${at}"] [data-oe-line="qty"]`) ?? $("od-panel").querySelector(`[data-line="${at}"] [data-oe-line]`);
+    next.focus({ preventScroll: true });
   }
 });
 $("od-page").addEventListener("input", (e) => {
   const { oe, oeLine } = e.target.dataset;
-  if (oe && e.target.tagName === "TEXTAREA") orderDraft[oe] = e.target.value;
-  if (oeLine !== "qty" && oeLine !== "price") return;
+  if (oe && !e.target.matches("select, [type=date]")) orderDraft[oe] = e.target.value;
+  const { oeSum } = e.target.dataset;
+  if (oeSum) {
+    const n = plainNumber(e.target.value);
+    orderDraft[oeSum].value = orderDraft[oeSum].type === "%" ? Math.min(100, n) : n;
+    return refreshTotals();
+  }
+  if (oeLine === "desc") orderDraft.lines[+e.target.closest("tr").dataset.line].desc = e.target.value;
+  if (!["qty", "price", "tax", "disc"].includes(oeLine)) return;
   const row = e.target.closest("tr"), line = orderDraft.lines[+row.dataset.line], n = plainNumber(e.target.value);
-  line[oeLine] = oeLine === "qty" ? Math.floor(n) : Math.round(n * 100) / 100;
-  row.querySelector("[data-oe-amount]").textContent = taka(line.qty * line.price);
-  $("od-totals").innerHTML = orderTotals(orderDraft);
+  line[oeLine] = oeLine === "qty" ? Math.floor(n) : oeLine === "tax" || (oeLine === "disc" && orderDraft.discount.type === "%") ? Math.min(100, n) : Math.round(n * 100) / 100;
+  const amount = row.querySelector("[data-oe-amount]");
+  amount.textContent = taka(line.qty * line.price);
+  amount.classList.toggle("full", line.qty * line.price > 0);
+  refreshTotals();
 });
 // Quantity and price show a plain number while typing, and "2,000 pcs" or "৳ 42.50" after
 for (const type of ["focusin", "focusout"]) $("od-page").addEventListener(type, (e) => {
-  const key = e.target.dataset.oeLine;
+  const key = e.target.dataset.oeLine, { oeSum } = e.target.dataset;
+  if (oeSum && orderDraft) { // shows what is counted, such as 100 for 250 %
+    if (type === "focusin") e.target.select(); else e.target.value = orderDraft[oeSum].value;
+  }
   if (key !== "qty" && key !== "price") return;
   const line = orderDraft?.lines[+e.target.closest("tr").dataset.line];
   if (!line) return;
@@ -85,6 +138,13 @@ for (const type of ["focusin", "focusout"]) $("od-page").addEventListener(type, 
   if (type === "focusin") e.target.select();
 });
 $("od-page").addEventListener("click", (e) => {
+  const kind = e.target.closest("[data-oe-type]");
+  if (kind) {
+    const { oeType, value } = kind.dataset;
+    if (orderDraft[oeType].type !== value) orderDraft[oeType] = { value: 0, type: value }; // 5 % and ৳ 5 are not the same
+    $("od-totals").innerHTML = editTotals(orderDraft);
+    return $("od-totals").querySelector(`[data-oe-type="${oeType}"][data-value="${value}"]`).focus({ preventScroll: true });
+  }
   const date = e.target.closest('input[type="date"]'), remove = e.target.closest("[data-oe-remove]");
   if (date) { try { date.showPicker(); } catch { /* typing the date still works */ } }
   else if (remove) orderDraft.lines.splice(+remove.closest("tr").dataset.line, 1);

@@ -51,6 +51,7 @@ function openOrderPanel(next, tab = 0) {
     $("os").innerHTML = next.kind === "activity" ? activityHtml() : cardHtml(next.kind === "vendor" ? vendorCard(next.name) : itemCard(next.name), tab);
     $("os").setAttribute("aria-label", next.kind === "activity" ? "Activity" : next.name);
     if (aiPanel.shown()) setAppAi(false);
+    openCustomize(false);
   }
   orderPanel = next;
   $("od-split").classList.toggle("os-open", Boolean(next));

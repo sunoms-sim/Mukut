@@ -33,7 +33,7 @@ function sheetHtml(o) {
       const i = ITEMS.find((x) => x.name === l.item);
       return `<tr><td>${n + 1}</td><td>${esc(l.item)}<small>${i.code} · ${esc(i.spec)}</small></td><td>${qtyText(l)}</td><td>${bare(l.price)}</td><td>${bare(l.qty * l.price)}</td></tr>`;
     }).join("")}</tbody></table>
-    <div class="op-sum"><div><h4>Amount in words</h4><p>${amountInWords(sum.total)}</p></div><div class="op-pairs">${pairs([["Subtotal", taka(sum.sub)], ["VAT (15%)", taka(sum.vat)], ["Total", taka(sum.total)]])}</div></div>
+    <div class="op-sum"><div><h4>Amount in words</h4><p>${amountInWords(sum.total)}</p></div><div class="op-pairs">${pairs([["Subtotal", taka(sum.sub)], ...(sum.discount ? [["Discount", `− ${taka(sum.discount)}`]] : []), [vatLabel(o), taka(sum.vat)], ["Total", taka(sum.total)]])}</div></div>
     <div class="op-terms"><h4>Terms &amp; conditions</h4><ol><li>Deliver to the address above between 9 AM and 5 PM, Sunday–Thursday.</li><li>Quote this PO number on all invoices, delivery challans and packages.</li><li>Goods are subject to inspection; rejected items will be returned at the vendor’s cost.</li><li>${pay}</li></ol></div>
     <div class="op-signs"><p><b>Prepared by</b>Mustak Hossain · Procurement</p><p><b>Approved by</b>Karim Rahman · Finance Manager</p><p><b>Vendor acceptance</b>Signature &amp; date</p></div>
     <div class="op-end"><span>This is a system-generated purchase order · SIM Industries ERP</span><span id="op-pages"></span></div>`;

@@ -27,13 +27,16 @@ let aiPlace = { key: "", chat: null, tagged: true }, panelNoteTimer;
 const aiPanel = { scroller: $("oa-talk"), form: $("oa-form"), input: $("oa-input"), reply: null, shown: () => $("oa").parentElement.classList.contains("oa-open") };
 
 function setAppAi(open) {
-  if (open && orderPanel) openOrderPanel(null);
+  if (open) {
+    if (orderPanel) openOrderPanel(null);
+    openCustomize(false);
+  }
   $("oa").parentElement.classList.toggle("oa-open", open);
   aiButton.classList.toggle("oa-on", open);
   if (currentView === "Apps") aiButton.setAttribute("aria-expanded", open); else aiButton.removeAttribute("aria-expanded");
 }
 // What the panel shows: the greeting or a conversation
-const orderRecord = () => (orderOpen ? `${shownPage}/${ORDER_PAGE}` : null);
+const orderRecord = () => (orderOpen && !inEntry ? `${shownPage}/${ORDER_PAGE}` : null);
 function showAiChat(next) {
   if (next !== aiPlace.chat) stopReply(aiPanel);
   aiPlace.chat = next;
@@ -67,12 +70,12 @@ function syncAppAi() {
     setAppAi(false);
     return;
   }
-  const key = orderOpen ? ORDER_PAGE : shownPage, was = aiPlace;
+  const key = orderAt || shownPage, was = aiPlace;
   if (key === was.key) return setAppAi(aiPanel.shown());
   stopReply(aiPanel);
   const open = aiPanel.shown(), name = orderOpen ? "" : APP_PAGES[shownPage].name;
   aiPlace = aiPlaces[key] ??= { key, chat: null, tagged: true, ...(orderOpen
-    ? { tag: ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
+    ? { tag: inEntry ? entries[orderAt]?.no ?? "New PO" : ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
     : { tag: name, ask: "Ask SIM AI about this list…", hello: `How can I help with ${/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}?`, prompts: LIST_PROMPTS }) };
   setAppAi(false);
   $(orderOpen ? "od-split" : "po-split").append($("oa"));
