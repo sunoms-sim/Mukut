@@ -83,6 +83,7 @@ function syncView() {
   if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these load later and open themselves the first time
   if (window.openPrint) openOrder(page === "#apps" ? detail : "");
   if (window.openReport) openReport(page === "#report" ? sub : "");
+  if (window.showLoading) showLoading();
 }
 window.addEventListener("popstate", syncView);
 // A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.

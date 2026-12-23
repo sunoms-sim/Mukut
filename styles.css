@@ -977,6 +977,21 @@ textarea.oe-box { display: block; height: 82px; padding: 10px 11px; resize: vert
 .toast button:hover { background: var(--bg-2); }
 @media (max-width: 760px) { .toasts { top: 72px; right: 16px; } }
 
+/* Skeleton loaders (skeleton.js) */
+.boot body { visibility: hidden; }
+.sk { pointer-events: none; }
+.sk, .sk * { color: transparent !important; transition: none !important; }
+.sk ::placeholder { color: transparent !important; }
+.sk .sk-hide { opacity: 0 !important; }
+.sk :is(.side-item, .active) { background: none !important; }
+.sk ::before, .sk ::after { opacity: 0 !important; }
+.sk select { background-image: none !important; }
+.sk-sheet { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.sk-first { z-index: 3; } /* over the rail */
+.sk-sheet i { position: absolute; }
+.sk-out { opacity: 0; transition: opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .sk-out { transition: none; } }
+
 /* Print preview */
 .op { width: min(1040px, calc(100vw - 64px - 32px)); height: calc(100dvh - 60px); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 24px 64px #0f121440; }
 .op[open] { display: flex; flex-direction: column; animation: search-in .18s ease-out; }

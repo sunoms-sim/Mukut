@@ -26,6 +26,11 @@
           .catch(() => {});
       })();
     </script>
+    <script>
+      // The page stays hidden until its skeleton is ready, or for 4 seconds if something goes wrong.
+      document.documentElement.classList.add("boot");
+      setTimeout(() => document.documentElement.classList.remove("boot"), 4000);
+    </script>
     <link rel="icon" href="assets/logo.png" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -235,5 +240,6 @@
     <script src="order-print.js"></script>
     <script src="profit-loss.js"></script>
     <script src="reports.js"></script>
+    <script src="skeleton.js"></script>
   </body>
 </html>
