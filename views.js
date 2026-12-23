@@ -76,11 +76,12 @@ function goTo(label, sub = "") {
   syncView();
 }
 function syncView() {
-  const [page, sub] = location.hash.split("/");
+  const [page, sub, detail] = location.hash.split("/");
   showOverlay(null);
   showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
   openChat(page === "#ai" ? sub : null);
-  if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these two load later and open themselves the first time
+  if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these three load later and open themselves the first time
+  if (window.openOrder) openOrder(page === "#apps" ? detail : "");
   if (window.openReport) openReport(page === "#report" ? sub : "");
 }
 window.addEventListener("popstate", syncView);
