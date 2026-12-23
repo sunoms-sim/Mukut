@@ -155,11 +155,14 @@ function openChat(id) {
   if (page) scroller.scrollTop = 0;
   if (chat) {
     toBottom(); // open at the newest message
-    const opened = chat, at = scroller.scrollTop;
-    // Fonts that load late change the height, so settle once more unless the person has scrolled.
-    document.fonts.ready.then(() => { if (chat === opened && Math.abs(scroller.scrollTop - at) < 2) toBottom(); });
+    settle = true;
   }
 }
+// Late-loading fonts can change a chat's height. Stay at the newest message until the person scrolls.
+let settle = false;
+new ResizeObserver(() => { if (settle && chat) toBottom(); }).observe($("threads"));
+for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) document.addEventListener(type, () => { settle = false; }, { passive: true, capture: true });
+
 function setPromptQuietly(text) {
   $("prompt").value = text;
   $("prompt").dispatchEvent(new Event("input"));
