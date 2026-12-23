@@ -55,6 +55,17 @@
         <section class="cards" id="cards"></section>
       </div>
     </main>
+    <div class="scrim" id="scrim" hidden></div>
+    <div class="search" id="search" role="dialog" aria-label="Search" hidden>
+      <div class="search-bar">
+        <img src="assets/search.svg" width="18" height="18" alt="" />
+        <input id="search-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-body" aria-autocomplete="list" aria-label="Search" placeholder="Search records, reports, people… or ask AI" />
+        <button type="button" class="search-close" id="search-close" aria-label="Close search"><img src="assets/close.svg" alt="" /></button>
+      </div>
+      <div class="search-body" id="search-body"></div>
+      <p class="search-note" id="search-note" role="status"></p>
+    </div>
     <script src="app.js"></script>
+    <script src="search.js"></script>
   </body>
 </html>
