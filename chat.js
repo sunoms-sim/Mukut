@@ -1,7 +1,7 @@
 // SIM AI conversations: shows questions, a thinking state, then the answer as it is written.
 const chats = {}; // id -> { el, title }
-// nextRecord: the order that the next new chat is about, after coming here from its side panel
-let nextRecord = null, chat = null, openPage = null, chatCount = 0, noteTimer;
+// nextAbout: what the next new chat is about, after coming here from the side panel in Apps: its @ tag and the order to link to
+let nextAbout = {}, chat = null, openPage = null, chatCount = 0, noteTimer;
 const scroller = document.querySelector(".body");
 // Where a conversation is shown. The order page has a second one in its side panel.
 const mainChat = { scroller, form: $("chat"), input: $("prompt"), reply: null, shown: () => chat };
@@ -138,10 +138,16 @@ for (const [id, [title, day, turns]] of Object.entries(SAMPLE_CHATS)) {
   });
 }
 
+// The @ tag above the chat box, as in the side panel
+function showChatTag() {
+  const tag = chat ? chat.tag : nextAbout.tag;
+  $("chat-tag").hidden = !tag;
+  $("chat-tag").textContent = `@${tag}`;
+}
 // Called whenever the address changes. The id is a chat or an AI page such as "scheduled".
 // Anything else shows the New chat page.
 function openChat(id) {
-  nextRecord = null;
+  nextAbout = {};
   const next = (id && chats[id]) || null, changed = next !== chat || (id && AI_PAGES[id] ? id : null) !== openPage;
   if (next !== chat) stopReply();
   chat = next;
@@ -155,8 +161,9 @@ function openChat(id) {
     $("page-title").textContent = page ? page.title : VIEWS["SIM AI"].title;
     $("page-action").textContent = page ? page.action : VIEWS["SIM AI"].action;
   }
-  if (chat) $("composer").prepend($("chat"));
-  else $("chat-start").insertBefore($("chat"), $("chat-note"));
+  if (chat) $("composer").prepend($("chat-wrap"));
+  else $("chat-start").insertBefore($("chat-wrap"), $("chat-note"));
+  showChatTag();
   $("composer-note").textContent = DISCLAIMER;
   if (chat && chat.el.parentElement !== $("threads")) $("threads").append(chat.el); // it was in the side panel in Apps
   for (const c of Object.values(chats)) if (c.el.parentElement === $("threads")) c.el.hidden = c !== chat;
@@ -187,10 +194,10 @@ function setPromptQuietly(text) {
 }
 
 // A new conversation, listed first under Recent chats
-function startChat(question, record = null) {
+function startChat(question, { record = null, tag = "" } = {}) {
   const id = `chat-${++chatCount}`;
   $("ai-recent").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(question)}</span></button>`);
-  return Object.assign(makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`), { record });
+  return Object.assign(makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`), { record, tag });
 }
 // The demo answer, with a link to the order when the chat started from one
 const answerFor = (c) => ({ ...demoReply, open: c.record });
@@ -198,7 +205,7 @@ function sendMessage(text) {
   const question = text.trim();
   if (!question || (chat && mainChat.reply)) return;
   if (!chat) {
-    goTo("SIM AI", startChat(question, nextRecord).id);
+    goTo("SIM AI", startChat(question, nextAbout).id);
   }
   setPromptQuietly("");
   addQuestion(question);

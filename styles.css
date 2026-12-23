@@ -245,7 +245,8 @@ img { display: block; flex-shrink: 0; }
 .follow { display: flex; flex-wrap: wrap; gap: 8px; }
 .follow .chip { border-color: #c9cbcd; border-radius: 99px; color: var(--text); }
 .composer { flex-shrink: 0; padding: 0 32px 8px; }
-.composer .chat-box { max-width: 776px; margin: 0 auto; }
+.chat-wrap { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.composer .chat-wrap { max-width: 776px; margin: 0 auto; }
 .composer p { margin-top: 8px; text-align: center; font-size: 11px; line-height: 13px; color: var(--text-3); }
 
 /* Scheduled tasks and Prompt library */
