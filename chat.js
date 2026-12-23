@@ -1,6 +1,7 @@
 // SIM AI conversations: shows questions, a thinking state, then the answer as it is written.
 const chats = {}; // id -> { el, title }
-let chat = null, openPage = null, chatCount = 0, noteTimer;
+// nextRecord: the order that the next new chat is about, after coming here from its side panel
+let nextRecord = null, chat = null, openPage = null, chatCount = 0, noteTimer;
 const scroller = document.querySelector(".body");
 // Where a conversation is shown. The order page has a second one in its side panel.
 const mainChat = { scroller, form: $("chat"), input: $("prompt"), reply: null, shown: () => chat };
@@ -40,7 +41,7 @@ const afterText = (a) =>
 const footer = (text, open) => `<div class="ai-foot"><span>${esc(text)}</span>
   <button type="button" class="tool" data-rate aria-pressed="false" aria-label="Helpful">${icon("helpful")}</button>
   <button type="button" class="tool" data-rate aria-pressed="false" aria-label="Not helpful">${icon("not-helpful")}</button>
-  <button type="button" class="tool" data-redo aria-label="Regenerate">${icon("regenerate")}</button>${open ? moreLink("Open in record") : ""}</div>`;
+  <button type="button" class="tool" data-redo aria-label="Regenerate">${icon("regenerate")}</button>${open ? `<button type="button" class="more" data-record="${open === true ? DEMO_RECORD : open}">Open in record${icon("open-link")}</button>` : ""}</div>`;
 
 function add(html, to = chat) {
   to.el.insertAdjacentHTML("beforeend", html);
@@ -140,6 +141,7 @@ for (const [id, [title, day, turns]] of Object.entries(SAMPLE_CHATS)) {
 // Called whenever the address changes. The id is a chat or an AI page such as "scheduled".
 // Anything else shows the New chat page.
 function openChat(id) {
+  nextRecord = null;
   const next = (id && chats[id]) || null, changed = next !== chat || (id && AI_PAGES[id] ? id : null) !== openPage;
   if (next !== chat) stopReply();
   chat = next;
@@ -185,20 +187,22 @@ function setPromptQuietly(text) {
 }
 
 // A new conversation, listed first under Recent chats
-function startChat(question) {
+function startChat(question, record = null) {
   const id = `chat-${++chatCount}`;
   $("ai-recent").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(question)}</span></button>`);
-  return makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`);
+  return Object.assign(makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`), { record });
 }
+// The demo answer, with a link to the order when the chat started from one
+const answerFor = (c) => ({ ...demoReply, open: c.record });
 function sendMessage(text) {
   const question = text.trim();
   if (!question || (chat && mainChat.reply)) return;
   if (!chat) {
-    goTo("SIM AI", startChat(question).id);
+    goTo("SIM AI", startChat(question, nextRecord).id);
   }
   setPromptQuietly("");
   addQuestion(question);
-  write(addAnswer(demoReply, clock()));
+  write(addAnswer(answerFor(chat), clock()));
 }
 
 // A short message near the chat box
@@ -211,6 +215,10 @@ function showNote(text) {
 
 $("chat").addEventListener("submit", (e) => { e.preventDefault(); sendMessage($("prompt").value); });
 $("stop").addEventListener("click", () => stopReply());
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("[data-record]");
+  if (link) goTo("Apps", link.dataset.record);
+});
 // The buttons under an answer: helpful, not helpful, regenerate
 function answerTool(e, at) {
   const el = e.target.closest("[data-rate], [data-redo]");

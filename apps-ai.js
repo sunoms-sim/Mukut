@@ -32,6 +32,7 @@ function setAppAi(open) {
   if (currentView === "Apps") aiButton.setAttribute("aria-expanded", open); else aiButton.removeAttribute("aria-expanded");
 }
 // What the panel shows: the greeting or a conversation
+const orderRecord = () => (orderOpen ? `${shownPage}/${ORDER_PAGE}` : null);
 function showAiChat(next) {
   if (next !== aiPlace.chat) stopReply(aiPanel);
   aiPlace.chat = next;
@@ -85,11 +86,11 @@ function setAiQuestion(text) {
 function askAppAi(text) {
   const question = text.trim();
   if (!question || aiPanel.reply) return;
-  const to = aiPlace.chat ?? Object.assign(startChat(question), { tag: aiPlace.tagged && aiPlace.tag });
+  const to = aiPlace.chat ?? Object.assign(startChat(question, orderRecord()), { tag: aiPlace.tagged && aiPlace.tag });
   showAiChat(to);
   setAiQuestion("");
   addQuestion(question, to);
-  write(addAnswer(demoReply, clock(), to), aiPanel);
+  write(addAnswer(answerFor(to), clock(), to), aiPanel);
 }
 syncAppAi();
 
@@ -105,9 +106,10 @@ aiButton.addEventListener("click", (e) => {
 $("oa-close").addEventListener("click", () => { setAppAi(false); aiButton.focus({ preventScroll: true }); });
 // The full SIM AI page, with the same conversation or the question typed so far
 $("oa-full").addEventListener("click", () => {
-  const { chat: current } = aiPlace, typed = $("oa-input").value, job = detachReply(aiPanel);
+  const { chat: current } = aiPlace, typed = $("oa-input").value, job = detachReply(aiPanel), record = orderRecord();
   goTo("SIM AI", current ? current.id : "");
   attachReply(job, mainChat);
+  if (!current) nextRecord = record;
   setPrompt(typed);
   setAiQuestion("");
 });

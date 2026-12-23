@@ -788,6 +788,7 @@ tr[data-po]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 .oa-talk { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 24px 24px 16px; overflow-y: auto; overflow-wrap: anywhere; }
 .oa-talk .thread { gap: 24px; }
 .oa-talk .bar { white-space: nowrap; }
+.in-order .oa [data-record] { display: none; } /* the order is already open */
 .oa-talk .ai-body { padding-left: 0; }
 .oa-start { display: flex; flex-direction: column; gap: 8px; margin: auto 0; }
 .oa-start i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-2); }

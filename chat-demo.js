@@ -3,6 +3,8 @@
 const DEMO_MESSAGE = "This is a demonstration environment designed to showcase the system's interface, features, and overall functionality. Please note that it is not connected to any live APIs, external services, or third-party platforms. All displayed information, records, transactions, and interactions are for demonstration purposes only and may be simulated or preconfigured. Any actions performed within this demo will not trigger real-world operations, update external systems, or affect actual business data.";
 const demoReply = { agent: "Demo", thinking: "Thinking…", secs: 0.9, text: DEMO_MESSAGE };
 
+const DEMO_RECORD = "purchase-orders/po-00332"; // "Open in record" opens this one sample order everywhere
+
 // Ready-made answers used in the sample chats below
 const lateOrders = {
   agent: "Sales agent", thinking: "Checking sales orders…", secs: 1.8, used: "17 records",
