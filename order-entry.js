@@ -19,7 +19,6 @@ $("en-send").addEventListener("click", () => finishEntry("Sent for approval", `T
 $("en-draft").addEventListener("click", () => finishEntry("Saved as draft", `You can finish ${entryName()} later.`));
 $("en-close").addEventListener("click", closeOrder);
 $("page-primary").addEventListener("click", () => { if (currentView === "Apps") goTo("Apps", `${shownPage}/new`); });
-[...document.querySelectorAll(".quick-link")].find((b) => b.textContent === "Purchase order").addEventListener("click", () => goTo("Apps", "purchase-orders/new"));
 
 /* ---------- Customization ---------- */
 $("od-split").insertAdjacentHTML("beforeend", `<aside class="cz" id="cz" aria-label="Customization"><div class="os-title"><h2>Customization</h2><button type="button" class="os-close" data-cz-close aria-label="Close customization">${icon("close")}</button></div>
