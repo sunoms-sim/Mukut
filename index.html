@@ -22,17 +22,27 @@
         <strong>XYZ builder</strong>
         <button class="collapse" id="collapse" type="button" aria-label="Collapse sidebar" aria-controls="side"><img src="assets/sidebar.svg" alt="" /></button>
       </div>
+      <div data-view="Home">
       <h2 class="group">Home</h2>
       <div id="side-home"></div>
       <h2 class="group group-gap">Shortcuts <button type="button" class="edit">Edit</button></h2>
       <div id="side-shortcuts"></div>
+      </div>
+      <div data-view="SIM AI" hidden>
+      <h2 class="group">SIM AI</h2>
+      <div id="ai-nav"></div>
+      <h2 class="group">Pinned</h2>
+      <div id="ai-pinned"></div>
+      <h2 class="group">Recent chats</h2>
+      <div id="ai-recent"></div>
+      </div>
     </aside>
 
     <main class="page">
       <header class="page-head">
         <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side" hidden><img class="expand-logo" src="assets/logo.png" alt="" /><img class="expand-icon" src="assets/sidebar.svg" alt="" /></button>
-        <h1>Overview</h1>
-        <button class="primary" type="button"><img src="assets/plus-inverse.svg" alt="" />Customize</button>
+        <h1 id="page-title">Overview</h1>
+        <button class="primary" type="button"><img src="assets/plus-inverse.svg" alt="" /><span id="page-action">Customize</span></button>
       </header>
 
       <div class="body">
@@ -47,12 +57,17 @@
           <p class="chat-note" id="chat-note" role="status"></p>
         </section>
 
-        <section class="snapshot">
+        <section class="snapshot" data-view="Home">
           <h2><img src="assets/snapshot.svg" width="14" height="14" alt="" />Snapshot</h2>
           <div class="kpis" id="kpis"></div>
         </section>
 
-        <section class="cards" id="cards"></section>
+        <section class="cards" id="cards" data-view="Home"></section>
+
+        <section class="suggested" data-view="SIM AI" hidden>
+          <h2>Suggested for you</h2>
+          <div class="insights" id="insights"></div>
+        </section>
       </div>
     </main>
     <div class="scrim" id="scrim" hidden></div>
@@ -75,6 +90,7 @@
     </div>
     <script src="app.js"></script>
     <script src="overlay.js"></script>
+    <script src="views.js"></script>
     <script src="search.js"></script>
     <script src="quick-add.js"></script>
   </body>

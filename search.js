@@ -111,12 +111,10 @@ function choose(rowEl) {
   note.textContent = `“${rowEl.querySelector(".result-text span").textContent}” doesn't have a page yet. This is a design preview.`;
 }
 
-// Hand a question over to the chat box on the page.
+// Hand a question over to the chat box on the SIM AI page.
 function ask(question) {
-  showOverlay(null);
-  $("prompt").value = question;
-  $("prompt").dispatchEvent(new Event("input"));
-  $("prompt").focus();
+  goTo("SIM AI");
+  setPrompt(question);
 }
 
 addOverlay("Search", { el: box, icon: "nav-search", onOpen() { input.value = ""; render(); input.focus(); } });
@@ -143,3 +141,5 @@ body.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); showOverlay("Search"); }
 });
+
+showView(viewFromAddress());

@@ -1,12 +1,6 @@
 // Panels that open from the left rail (Search, Quick Add). Only one is open at a time.
-const railButton = (label) => document.querySelector(`.rail-item[aria-label="${label}"]`);
 const overlays = {}; // name -> { el, icon, light, onOpen }
 let openOverlay = null;
-
-function setRailItem(label, on, img) {
-  railButton(label).classList.toggle("active", on);
-  railButton(label).querySelector("img").src = `assets/${img}.svg`;
-}
 
 function showOverlay(name) {
   if (name === openOverlay) return;
@@ -14,10 +8,11 @@ function showOverlay(name) {
   for (const [label, o] of Object.entries(overlays)) {
     const on = label === name;
     o.el.hidden = !on;
-    setRailItem(label, on, on ? `${o.icon}-active` : o.icon);
+    railButton(label).classList.toggle("active", on);
+    railButton(label).querySelector("img").src = `assets/${o.icon}${on ? "-active" : ""}.svg`;
     railButton(label).setAttribute("aria-expanded", on);
   }
-  setRailItem("Home", !name, name ? "nav-home-default" : "nav-home");
+  paintRail(name);
   $("scrim").hidden = !name;
   $("scrim").classList.toggle("light", Boolean(name && overlays[name].light));
   $("side").inert = document.querySelector(".page").inert = Boolean(name);
@@ -37,6 +32,5 @@ function addOverlay(label, options) {
   options.el.querySelector("[data-close]").addEventListener("click", closeOverlay);
 }
 
-railButton("Home").addEventListener("click", () => showOverlay(null));
 $("scrim").addEventListener("click", closeOverlay);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openOverlay) closeOverlay(); });

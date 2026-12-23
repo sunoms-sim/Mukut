@@ -121,6 +121,22 @@ img { display: block; flex-shrink: 0; }
 .count { padding: 2px 8px; border-radius: 99px; background: var(--bg-3); font-size: 12px; font-weight: 500; line-height: 16px; }
 .when { font-size: 12px; line-height: 16px; color: var(--text-2); white-space: nowrap; }
 
+/* SIM AI page */
+[data-view="SIM AI"] .side-item + .group, [data-view="SIM AI"] div + .group { margin-top: 17px; }
+.view-ai .page-head { border-bottom-color: transparent; }
+.suggested { width: 100%; max-width: 776px; align-self: center; }
+.suggested h2 { margin-bottom: 12px; font-size: 11px; font-weight: 700; line-height: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.insights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.insight { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); transition: box-shadow .15s; }
+.insight:hover { position: relative; z-index: 1; box-shadow: 0 8px 20px #0f12141a; }
+.insight-from { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.insight-from i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; background: var(--bg-2); }
+.insight-text { width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.insight-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insight-text strong { font-size: 16px; font-weight: 600; line-height: 24px; }
+.insight-text span { font-size: 12px; line-height: 16px; color: var(--text-3); }
+.insight-action { display: flex; align-items: center; gap: 4px; font-weight: 500; color: var(--link); }
+
 /* Search pop-up */
 .scrim { position: fixed; inset: 0 0 0 64px; z-index: 1; background: #0003; }
 .scrim.light { background: #00000014; }
@@ -189,6 +205,7 @@ img { display: block; flex-shrink: 0; }
   .body { padding: 16px; }
   .greeting { font-size: 26px; }
 }
+@media (max-width: 760px) { .insights { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
   .kpis { grid-template-columns: 1fr; }
   .result { flex-wrap: wrap; row-gap: 4px; }
@@ -196,4 +213,4 @@ img { display: block; flex-shrink: 0; }
   .status { margin-left: 44px; }
   .kbd { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { .tip, .kpi, .chat-box { transition: none; } .search, .quick { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tip, .kpi, .insight, .chat-box { transition: none; } .search, .quick { animation: none; } }
