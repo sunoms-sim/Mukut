@@ -1,18 +1,14 @@
 // New purchase order (#apps/<page>/new) and the Customization panel for its lines. A saved order joins the list until the site is reloaded.
-const SHIP_TO = { "Gazipur Warehouse": "Gazipur WH", "Chattogram Warehouse": "Chattogram WH", "Tongi Plant": "Tongi Plant" }; // name -> name in the list
+const PLACES = { Gazipur: "Gazipur WH", Chattogram: "Chattogram WH", Tongi: "Tongi Plant" }; // named in the delivery address -> warehouse in the list
 const entries = {}; // address -> an order made here
 const entryErrors = new Set();
-const blankEntry = () => ({ no: "", status: "Draft", vendor: "", date: "", delivery: "", shipTo: "", currency: "", terms: "", conditions: "", lines: [{ item: "", qty: 0, price: 0 }], discount: { value: 0, type: "%" }, vat: { value: 0, type: "%" }, setup: defaultSetup() });
+const blankEntry = () => ({ no: "", status: "Draft", vendor: "", date: "", delivery: "", terms: "", category: "", billing: "", shipping: "", termsText: "", conditions: "", lines: [{ item: "", qty: 0, price: 0 }], discount: { value: 0, type: "%" }, vat: { value: 15, type: "%" }, setup: defaultSetup() });
 
-const entryBox = (key, label, content, message) => editBox(label, content + (entryErrors.has(key) ? `<em>${message}</em>` : ""), entryErrors.has(key) ? "wrong" : "");
-const entryInfo = (o) => `${o.vendor ? `<button type="button" class="en-vendor" data-os="vendor" data-name="${esc(o.vendor)}" aria-label="Show ${esc(o.vendor)} details"><span>${icon("en-card")}Vendor${icon("en-arrow")}</span>${esc(o.vendor)}</button>` : ""}
-  <div class="oe-vendor">${entryBox("vendor", "Vendor <i>*</i>", editSelect("vendor", VENDORS, o.vendor, o.vendor ? `<b>${esc(o.vendor[0])}</b>` : icon("search-line"), "Select record"), "Select a vendor.")}</div>
-  <div class="oe-rest"><div class="oe-row">${entryBox("date", "PO date", dateBox("date", "PO date", o.date), "Select the PO date.")}${entryBox("delivery", "Expected delivery", dateBox("delivery", "Expected delivery", o.delivery), "This is before the PO date.")}</div>
-    <div class="oe-row">${editBox("Ship to", editSelect("shipTo", Object.keys(SHIP_TO), o.shipTo, "", "Ship to"))}${editBox("Currency", `<input class="oe-box" data-oe="currency" value="${esc(o.currency)}" autocomplete="off" aria-label="Currency" placeholder="Currency" />`)}</div></div>`;
+const entryInfo = (o) => (o.vendor ? `<button type="button" class="en-vendor${$("od-info").querySelector(".en-vendor")?.dataset.name === o.vendor ? "" : " fresh"}" data-os="vendor" data-name="${esc(o.vendor)}" aria-label="Show ${esc(o.vendor)} details"><span>${icon("en-card")}Vendor${icon("en-arrow")}</span>${esc(o.vendor)}</button>` : "") + editInfo(o);
 const entryTabs = {
   "Payment details": () => '<p class="od-empty">No payment schedule yet.</p>',
   Recurring: () => '<p class="od-empty">This order doesn’t repeat.</p>',
-  "Terms & conditions": () => `<div class="od-pad"><div class="oe-row">${editText("terms", "Terms", orderDraft.terms)}${editText("conditions", "Conditions", orderDraft.conditions)}</div></div>`,
+  "Terms & conditions": () => `<div class="od-pad"><div class="oe-row">${editText("termsText", "Terms", orderDraft.termsText)}${editText("conditions", "Conditions", orderDraft.conditions)}</div></div>`,
 };
 
 function saveEntry(status) {
@@ -23,6 +19,7 @@ function saveEntry(status) {
   if (o.date && o.delivery && o.delivery < o.date) entryErrors.add("delivery");
   if (send && !lines.length) entryErrors.add("lines");
   if (entryErrors.size) {
+    foldOrderBox($("od-card").querySelector(".od-fold"), true);
     drawOrderInfo();
     showOrderTab(entryErrors.has("lines") ? 0 : orderTab);
     const first = ["vendor", "date", "delivery"].find((k) => entryErrors.has(k));
@@ -30,7 +27,7 @@ function saveEntry(status) {
     return;
   }
   const no = o.no || `PO-2026-${String(Math.max(...ORDERS.map((x) => +x[0].slice(-4))) + 1).padStart(4, "0")}`;
-  const row = [no, o.vendor, o.date, o.delivery, SHIP_TO[o.shipTo] ?? "—", status, 0, orderSum({ ...o, lines }).total], at = ORDERS.findIndex((x) => x[0] === no);
+  const row = [no, o.vendor, o.date, o.delivery, PLACES[Object.keys(PLACES).find((p) => o.shipping.toLowerCase().includes(p.toLowerCase()))] ?? "—", status, 0, orderSum({ ...o, lines }).total], at = ORDERS.findIndex((x) => x[0] === no);
   if (at < 0) ORDERS.unshift(row); else ORDERS[at] = row;
   entries[no.toLowerCase()] = { ...structuredClone(o), no, status, lines: lines.length ? lines : blankEntry().lines };
   freshOrder = { no, until: Date.now() + 2500 };

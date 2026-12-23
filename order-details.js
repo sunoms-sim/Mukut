@@ -160,7 +160,8 @@ function openOrder(id) {
   document.body.classList.toggle("in-entry", inEntry);
   $("od-page").hidden = $("od-crumb").hidden = !orderOpen;
   $("od-actions").hidden = !orderOpen || inEntry;
-  $("en-actions").hidden = $("en-chip").hidden = !inEntry;
+  $("en-actions").hidden = !inEntry;
+  $("en-chip").hidden = !entries[orderAt]; // the status shows once the order is saved
   if (orderOpen) {
     const name = inEntry ? entries[id]?.no ?? "Entry" : ORDER_NAME, status = entries[id]?.status ?? "Draft";
     $("od-back").textContent = $("page-title").textContent; // the page it was opened from

@@ -3,14 +3,18 @@ let orderDraft = null;
 const plainNumber = (text) => Number(String(text).replace(/[^\d.]/g, "")) || 0;
 
 const editBox = (label, content, more = "") => `<div class="oe-field ${more}"><span>${label}</span>${content}</div>`;
-const editSelect = (key, choices, value, lead = "", none = "") => `<label class="oe-box${value ? "" : " oe-empty"}">${lead}<span>${esc(value || none)}</span>${icon("oe-chevron")}<select data-oe="${key}" aria-label="${{ shipTo: "Ship to" }[key] ?? key[0].toUpperCase() + key.slice(1)}">${none ? `<option value="">${none}</option>` : ""}${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+const editSelect = (key, choices, value, lead = "", none = "") => `<label class="oe-box${value ? "" : " oe-empty"}">${lead}<span>${esc(value || none)}</span>${icon("oe-chevron")}<select data-oe="${key}" aria-label="${key === "terms" ? "Payment Terms" : key[0].toUpperCase() + key.slice(1)}">${none ? `<option value="">${none}</option>` : ""}${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
 const dateBox = (key, label, value) => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${value ? shortDate(value) : "Select date"}</span>${icon("oe-date")}<input type="date" data-oe="${key}" value="${value}" aria-label="${label}" /></label>`;
-const editDate = (key, label, value) => editBox(label, dateBox(key, label, value));
-const editText = (key, label, value) => editBox(label, `<textarea class="oe-box" data-oe="${key}" rows="3" aria-label="${label}">${esc(value)}</textarea>`);
-const editInfo = (o) => `<div class="oe-vendor">${editBox("Vendor <i>*</i>", editSelect("vendor", VENDORS, o.vendor, `<b>${esc(o.vendor[0])}</b>`))}</div>
-  <div class="od-rest"><div class="oe-rest"><div class="oe-row">${editDate("date", "PO date", o.date)}${editDate("delivery", "Expected delivery", o.delivery)}</div>
-    <div class="oe-row">${editBox("Payment Terms", editSelect("terms", ORDER_CHOICES.terms, o.terms))}${editBox("Category", editSelect("category", ORDER_CHOICES.category, o.category))}</div>
+const editText = (key, label, value) => editBox(label, `<textarea class="oe-box" data-oe="${key}" rows="3" aria-label="${label}" placeholder="Enter ${label.toLowerCase()}">${esc(value)}</textarea>`);
+// The same fields as on the details page, in the same places. Used for a new order and for editing one.
+const formBox = (key, label, content, message) => editBox(label, content + (entryErrors.has(key) ? `<em>${message}</em>` : ""), entryErrors.has(key) ? "wrong" : "");
+const editInfo = (o) => {
+  const none = (text) => (inEntry ? text : ""); // a saved order always has a value
+  return `<div class="oe-row">${formBox("vendor", "Vendor <i>*</i>", editSelect("vendor", VENDORS, o.vendor, o.vendor ? `<b>${esc(o.vendor[0])}</b>` : icon("search-line"), none("Select record")), "Select a vendor.")}</div>
+  <div class="od-rest"><div><div class="oe-row">${formBox("date", "PO date", dateBox("date", "PO date", o.date), "Select the PO date.")}${formBox("delivery", "Expected delivery", dateBox("delivery", "Expected delivery", o.delivery), "This is before the PO date.")}</div>
+    <div class="oe-row">${editBox("Payment Terms", editSelect("terms", ORDER_CHOICES.terms, o.terms, "", none("Select terms")))}${editBox("Category", editSelect("category", ORDER_CHOICES.category, o.category, "", none("Select category")))}</div>
     <div class="oe-row">${editText("billing", "Billing Address", o.billing)}${editText("shipping", "Delivery Address", o.shipping)}</div></div></div>`;
+};
 
 // Columns the item table can show. Which ones, and in what order, is set in the Customization panel.
 const lineInput = (key, label, at, value, hint, text = false) => `<input class="oe-box" data-oe-line="${key}"${text ? "" : ' inputmode="decimal"'} autocomplete="off" aria-label="${label} ${at + 1}" placeholder="${hint}" value="${esc(value)}" />`;
@@ -89,7 +93,6 @@ $("od-page").addEventListener("change", (e) => {
     if (inEntry) {
       entryErrors.delete(oe);
       if (oe === "vendor" && value) {
-        orderDraft.currency ||= "BDT";
         if (orderPanel) openOrderPanel({ kind: "vendor", name: value });
       } else if (oe === "vendor") openOrderPanel(null);
     }
