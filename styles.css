@@ -43,6 +43,13 @@ img { display: block; flex-shrink: 0; }
 .side-head strong { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
 .collapse { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; }
 .collapse:hover { background: var(--bg-2); }
+/* Collapsed: show the logo, swap to the sidebar icon on hover */
+.expand { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; }
+.expand-logo { width: 24px; height: 24px; }
+.expand-icon { display: none; }
+.expand:hover, .expand:focus-visible { box-shadow: inset 0 0 0 1px var(--line); }
+.expand:hover .expand-logo, .expand:focus-visible .expand-logo { display: none; }
+.expand:hover .expand-icon, .expand:focus-visible .expand-icon { display: block; }
 .group, .snapshot h2, .kpi h3, .card h2 { font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
 .group { display: flex; justify-content: space-between; padding: 8px; margin-bottom: 2px; }
 .group-gap { margin-top: 20px; }
@@ -78,7 +85,8 @@ img { display: block; flex-shrink: 0; }
 
 .snapshot h2 { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.kpi { height: 222px; display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 4px; }
+.kpi { height: 222px; display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); transition: box-shadow .15s, border-color .15s; }
+.kpi:hover { position: relative; z-index: 1; border-color: var(--bg-icon); box-shadow: 0 1px 2px #0f17290d, 0 6px 16px #0f172914; }
 .kpi-head { display: flex; justify-content: space-between; align-items: center; }
 .kpi-value { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; line-height: 32px; letter-spacing: -.0025em; white-space: nowrap; }
 .kpi-value span { font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: 0; }
@@ -115,4 +123,4 @@ img { display: block; flex-shrink: 0; }
   .greeting { font-size: 26px; }
 }
 @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tip, .kpi { transition: none; } }
