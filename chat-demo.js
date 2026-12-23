@@ -17,7 +17,6 @@ const lateOrders = {
     ],
   },
   actions: ["Notify customers", "Reschedule"], open: true,
-  next: ["Open the biggest one.", "How does this affect December revenue?"],
 };
 const orderLines = { items: [["Corrugated carton, 5-ply", "1,200 pcs", "৳ 1,02,000"], ["Packing tape, 48 mm", "300 rolls", "৳ 36,000"]], subtotal: "৳ 1,38,000", vat: "৳ 20,700", total: "৳ 1,58,700" };
 const biggestOrder = {
@@ -26,7 +25,6 @@ const biggestOrder = {
   record: { type: "Sales order", id: "SO-2026-1184", status: "Late · 4 days", ...orderLines,
     fields: [["Customer", "Meghna Traders"], ["Order date", "2 Dec 2026"], ["Due date", "9 Dec 2026"], ["Warehouse", "Gazipur WH"], ["Sales rep", "Rahim Uddin"]] },
   actions: ["Reschedule", "Notify customer"], open: true,
-  next: ["Draft a polite email to Meghna Traders about the delay.", "How does this affect December revenue?"],
 };
 const decemberRevenue = {
   agent: "Finance agent", thinking: "Forecasting December revenue…", secs: 3.1, used: "42 records",
@@ -38,11 +36,10 @@ const decemberRevenue = {
     findings: ["Dhaka HQ carries 58% of the at-risk value.", "Shipping 11 orders by 24 Dec keeps December within 1% of plan."],
   },
   actions: ["Export", "Schedule weekly"], open: true,
-  next: ["Draft a polite email to Meghna Traders about the delay.", "Now show the Q4 P&L impact if these orders slip to January."],
 };
 const EMAIL_NEXT = ["Make it shorter", "Translate to Bangla", "Send from my account"];
 const delayEmail = {
-  agent: "Sales agent", thinking: "Writing the email…", secs: 2.2, used: "2 records", next: EMAIL_NEXT, keepNext: true,
+  agent: "Sales agent", thinking: "Writing the email…", secs: 2.2, used: "2 records", next: EMAIL_NEXT,
   text: `Subject: Update on your order SO-2026-1184
 
 Dear Mr. Karim,
@@ -53,17 +50,6 @@ We are sorry for the inconvenience.
 
 Best regards,
 Mahmudul Hasan · XYZ builder`,
-};
-const q4Impact = {
-  agent: "Finance agent", thinking: "Building the Q4 P&L scenario…", secs: 3.6, used: "59 records",
-  text: `If all 17 late orders slip to January:
-
-• Q4 revenue drops by ৳ 6.12 L.
-• Q4 gross profit drops by about ৳ 1.92 L, at the current 31.4% gross margin.
-• The sales aren't lost. They move into January, so Q1 2027 goes up by the same amount.
-
-Shipping the largest order, SO-2026-1184, would protect about a quarter of the revenue at risk.`,
-  next: ["Which orders are late this week?", "Draft a polite email to Meghna Traders about the delay."],
 };
 const supplierQuotes = {
   agent: "Purchase agent", secs: 1.6, used: "3 records", text: "I compared the 3 quotes for 2,000 corrugated boxes (5-ply):",
@@ -148,12 +134,10 @@ Ask your accountant to check the figures before you submit.`,
 };
 
 // Sample chats in the side menu: title, day, then [question, time, answer].
-// In the first one, from the design, the last question is answered while you watch.
 const SAMPLE_CHATS = {
-  reorder: ["Reorder packaging materials", "Today · 13 Dec 2026", [
+  reorder: ["Reorder packaging materials", "13 Dec 2026", [
     ["Which orders are late this week?", "9:02 AM", lateOrders], ["Open the biggest one.", "9:04 AM", biggestOrder],
-    ["How does this affect December revenue?", "9:07 AM", decemberRevenue], ["Draft a polite email to Meghna Traders about the delay.", "9:10 AM", delayEmail],
-    ["Now show the Q4 P&L impact if these orders slip to January.", "9:12 AM", q4Impact]]],
+    ["How does this affect December revenue?", "9:07 AM", decemberRevenue], ["Draft a polite email to Meghna Traders about the delay.", "9:10 AM", delayEmail]]],
   quotes: ["Compare supplier quotes", "12 Dec 2026", [["Compare the supplier quotes for corrugated boxes.", "4:15 PM", supplierQuotes], ["Which one should I choose?", "4:18 PM", quoteAdvice]]],
   "check-in": ["Schedule supplier check-in", "12 Dec 2026", [["Plan check-ins with our main suppliers next week.", "2:40 PM", checkIns], ["What should I discuss with Padma Packaging?", "2:43 PM", padmaAgenda]]],
   shipping: ["Review shipping cost estimates", "11 Dec 2026", [["Review our shipping cost estimates for December.", "11:20 AM", shippingCosts]]],

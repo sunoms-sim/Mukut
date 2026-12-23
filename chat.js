@@ -1,5 +1,5 @@
 // SIM AI conversations: shows questions, a thinking state, then the answer as it is written.
-const chats = {}; // id -> { el, title, pending }
+const chats = {}; // id -> { el, title }
 let chat = null, openPage = null, reply = null, chatCount = 0, noteTimer;
 const scroller = document.querySelector(".body");
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -30,11 +30,11 @@ const reportPanel = (r) => `<div class="panel fade">
   <div class="panel-foot"><span class="total">Total<strong>${esc(r.total)}</strong></span></div></div>`;
 
 // Everything below the answer's text
-const afterText = (a, { next = true } = {}) =>
+const afterText = (a) =>
   (a.list ? listPanel(a.list) : "") + (a.record ? recordPanel(a.record) : "") + (a.report ? reportPanel(a.report) : "") +
   (a.actions ? `<div class="msg-actions">${a.actions.map((b, i) => `<button type="button" data-demo="${esc(b)}"${i ? "" : ' class="main"'}>${esc(b)}</button>`).join("")}</div>` : "") +
   footer(`Done in ${a.secs.toFixed(1)}s${a.used ? ` · Used ${a.used}` : ""}`, a.open) +
-  (a.next && next ? `<div class="follow">${a.next.map((q) => `<button type="button" class="chip" data-say="${esc(q)}">${icon("ai-small")}${esc(q)}</button>`).join("")}</div>` : "");
+  (a.next ? `<div class="follow">${a.next.map((q) => `<button type="button" class="chip" data-say="${esc(q)}">${icon("ai-small")}${esc(q)}</button>`).join("")}</div>` : "");
 const footer = (text, open) => `<div class="ai-foot"><span>${esc(text)}</span>
   <button type="button" class="tool" data-rate aria-pressed="false" aria-label="Helpful">${icon("helpful")}</button>
   <button type="button" class="tool" data-rate aria-pressed="false" aria-label="Not helpful">${icon("not-helpful")}</button>
@@ -70,7 +70,7 @@ async function write(el) {
   reply = job;
   setBusy(true);
   setMeta(el, "thinking…");
-  box.innerHTML = `<div class="thinking"><i></i><i></i><i></i>${esc(a.thinking)}</div>`;
+  box.innerHTML = `<div class="thinking"><i></i><i></i><i></i>${esc(a.thinking || "Thinking…")}</div>`;
   toBottom();
   await pause(a.secs * 1000, job);
 
@@ -114,12 +114,11 @@ function makeChat(id, title, day) {
 }
 for (const [id, [title, day, turns]] of Object.entries(SAMPLE_CHATS)) {
   const sample = makeChat(id, title, day);
-  turns.forEach(([question, time, a], i) => {
+  turns.forEach(([question, time, a]) => {
     addQuestion(question, sample);
     const el = addAnswer(a, time, sample);
-    if (id === "reorder" && i === turns.length - 1) { sample.pending = el; return; }
     setMeta(el, time);
-    el.querySelector(".ai-body").innerHTML = `<p class="ai-text">${esc(a.text)}</p>${afterText(a, { next: Boolean(a.keepNext) })}`;
+    el.querySelector(".ai-body").innerHTML = `<p class="ai-text">${esc(a.text)}</p>${afterText(a)}`;
   });
 }
 
@@ -154,11 +153,7 @@ function openChat(id) {
   if (!changed) return;
   setPromptQuietly("");
   if (page) scroller.scrollTop = 0;
-  if (chat) {
-    // Show the live chat at its newest message, and the finished ones from the start.
-    if (chat.pending || chat.live) toBottom(); else scroller.scrollTop = 0;
-    if (chat.pending) { const el = chat.pending; chat.pending = null; chat.live = true; write(el); }
-  }
+  if (chat) toBottom(); // open at the newest message
 }
 function setPromptQuietly(text) {
   $("prompt").value = text;
@@ -176,7 +171,6 @@ function sendMessage(text) {
   }
   setPromptQuietly("");
   addQuestion(question);
-  chat.live = true;
   write(addAnswer(demoReply, clock()));
 }
 
