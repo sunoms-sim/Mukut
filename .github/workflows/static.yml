@@ -31,6 +31,12 @@ jobs:
       - name: Version CSS and JS
         run: sed -i -E "s/(href|src)=\"([a-z-]+\.(css|js))\"/\1=\"\2?v=${GITHUB_SHA::8}\"/" _site/index.html
 
+      # The page compares itself with version.txt and reloads if it is an older saved copy.
+      - name: Record version
+        run: |
+          sed -i "s/name=\"version\" content=\"dev\"/name=\"version\" content=\"${GITHUB_SHA::8}\"/" _site/index.html
+          echo "${GITHUB_SHA::8}" > _site/version.txt
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:

@@ -4,6 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Overview · Mukut</title>
+    <meta name="version" content="dev" />
+    <script>
+      // If the browser opened an older saved copy of this page, fetch the newest one and reload once.
+      (() => {
+        const mine = document.querySelector('meta[name="version"]').content;
+        if (mine === "dev") return;
+        const page = location.href.split("#")[0];
+        fetch(`version.txt?${Date.now()}`, { cache: "no-store" })
+          .then((r) => (r.ok ? r.text() : mine))
+          .then(async (text) => {
+            const newest = text.trim();
+            if (!newest || newest === mine) return;
+            let last = 0;
+            try { last = +sessionStorage.getItem("mukut-updated") || 0; } catch { return; }
+            if (Date.now() - last < 60000) return; // never loop
+            sessionStorage.setItem("mukut-updated", Date.now());
+            await fetch(page, { cache: "reload" });
+            location.reload();
+          })
+          .catch(() => {});
+      })();
+    </script>
     <link rel="icon" href="assets/logo.png" />
     <link rel="stylesheet" href="styles.css" />
   </head>
