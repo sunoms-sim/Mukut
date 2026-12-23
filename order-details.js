@@ -73,14 +73,16 @@ $("od-page").innerHTML = `
     <span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span></div>
   <div class="od-card" id="od-card">
     <div class="od-bar"><h2>General Information</h2>${foldButton("General Information")}</div>
-    <div class="od-info"><div class="od-vendor"><span>Vendor <i>*</i></span><p><b>P</b><button type="button">Padma Packaging Ltd.</button></p></div>${fieldRows(ORDER_FIELDS)}</div>
+    <div class="od-info"><div class="od-vendor"><span>Vendor <i>*</i></span><p><b>P</b><button type="button">Padma Packaging Ltd.</button></p></div><div class="od-rest"><div>${fieldRows(ORDER_FIELDS)}</div></div></div>
     <div class="od-tabs" id="od-tabs" role="tablist" aria-label="Order sections">${ORDER_TABS.map(([name]) => `<button type="button" role="tab" aria-controls="od-panel">${esc(name)}</button>`).join("")}</div>
     <div id="od-panel" role="tabpanel"></div>
   </div>`;
 
 function foldOrderBox(button, open) {
   button.setAttribute("aria-expanded", open);
-  button.closest(".od-bar").nextElementSibling.hidden = !open;
+  const box = button.closest(".od-bar").nextElementSibling;
+  if (box.matches(".od-info")) box.classList.toggle("od-short", !open); // General Information still shows the vendor
+  else box.hidden = !open;
 }
 $("od-page").addEventListener("click", (e) => {
   const tab = e.target.closest("[role=tab]"), bar = e.target.closest(".od-bar"), button = e.target.closest("button");
