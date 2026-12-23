@@ -1,5 +1,5 @@
 // Report page, opened from the chart icon in the left rail. Report names from the design; the reports themselves aren't built yet.
-const REPORT_NAV = [["Standard reports", "rep-payables"], ["Custom reports", "report"], ["AI report builder", "set-ai"]];
+const REPORT_NAV = [["Standard reports", "payables"], ["Custom reports", "report"], ["AI report builder", "set-ai"]];
 const REPORT_PINNED = ["Profit & loss · Nov 2026", "Gross profit · Nov 2026"];
 const REPORT_RECENT = [
   "Profit & loss · Sep 2026", "Revenue · Nov 2026", "Cost of goods sold · Nov 2026", "Gross profit · Oct 2026", "Operating expenses · Nov 2026",
@@ -38,9 +38,36 @@ const reportNote = (name) => { $("rep-note").textContent = `“${name}” doesn'
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-report], [data-all-reports]");
   if (!el) return;
-  if (el.dataset.report) return reportNote(el.dataset.report);
+  const name = el.dataset.report;
+  if (PL_NAMES.includes(name)) return goTo("Report", "profit-loss");
+  if (name && openedReport) return plNote(`“${name}” doesn't have a page yet. This is a design preview.`);
+  if (name) return reportNote(name);
+  if (openedReport) return goTo("Report");
   $("rep-search").value = "";
   drawReports();
 });
-$("page-primary").addEventListener("click", () => { if (currentView === "Report") reportNote("Custom report"); });
+$("page-primary").addEventListener("click", () => { if (currentView === "Report") { if (openedReport) exportReport(); else reportNote("Custom report"); } });
 document.querySelector(".card.reports .link").addEventListener("click", () => goTo("Report")); // "All reports" on Overview
+[...document.querySelectorAll(".card.reports .row")].find((b) => PL_NAMES.includes(b.textContent.trim())).addEventListener("click", () => goTo("Report", "profit-loss"));
+
+// Switches between the list (#report) and the Profit & loss report (#report/profit-loss).
+let openedReport = false;
+function openReport(id) {
+  openedReport = id === "profit-loss";
+  $("pl-page").hidden = $("pl-actions").hidden = $("crumb").hidden = !openedReport;
+  document.body.classList.toggle("in-report", openedReport);
+  $("rep-page").hidden = openedReport || currentView !== "Report";
+  if (openedReport) {
+    $("page-title").textContent = PL_TITLE;
+    $("page-action").textContent = "Export";
+    document.title = `${PL_TITLE} · Mukut`;
+    plNote("");
+    $("pl-box").scrollTo(0, 0);
+  }
+  const mark = (b, on) => { b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
+  const list = $("rep-nav").querySelector("[data-all-reports]");
+  mark(list, !openedReport);
+  list.querySelector("img").src = `assets/${openedReport ? "payables" : "rep-payables"}.svg`;
+  mark($("rep-pinned").firstElementChild, openedReport);
+}
+{ const [page, sub] = location.hash.split("/"); openReport(page === "#report" ? sub : ""); }

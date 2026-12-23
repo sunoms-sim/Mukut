@@ -78,6 +78,7 @@ function syncView() {
   showOverlay(null);
   showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
   openChat(page === "#ai" ? sub : null);
+  if (window.openReport) openReport(page === "#report" ? sub : ""); // reports.js loads last and opens itself the first time
 }
 window.addEventListener("popstate", syncView);
 // A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.
