@@ -1,10 +1,11 @@
 // SIM AI panel beside a list or an order in Apps, opened with the AI button in the page header.
-// Every question gets the demo message, as in the main chat. Each page keeps its own conversations until the site is reloaded.
+// Every question gets the demo message, as in the main chat. The conversations are the same ones as on the SIM AI page; each page remembers which one it was showing.
 const ORDER_PROMPTS = ["Summarise this PO", "Compare prices with last 3 orders", "Draft a follow-up to the vendor"];
+const PANEL_NOTE = "SIM AI can make mistakes. Check important details.";
 const LIST_PROMPTS = ["Summarise this list", "Show what needs attention", "Compare with last month"];
 $("od-split").insertAdjacentHTML("beforeend", `
   <aside class="oa" id="oa" aria-label="SIM AI">
-    <header><h2>SIM AI</h2>
+    <header><h2>SIM AI</h2><button type="button" id="oa-full" aria-label="Open the SIM AI page" title="Open full page">${icon("oa-link")}</button><span></span>
       <button type="button" id="oa-new" aria-label="New chat">${icon("chat-add")}</button>
       <button type="button" id="oa-history" aria-label="Chat history" aria-pressed="false">${icon("history")}</button>
       <button type="button" id="oa-close" aria-label="Close SIM AI">${icon("close")}</button></header>
@@ -17,12 +18,12 @@ $("od-split").insertAdjacentHTML("beforeend", `
         <button class="round mic" type="button" aria-label="Use voice">${icon("chat-mic")}</button>
         <button class="send" id="oa-send" type="submit" aria-label="Send" disabled>${icon("chat-send")}</button>
         <button class="stop" id="oa-stop" type="button" aria-label="Stop response"><i></i></button>
-      </form><small>SIM AI can make mistakes. Check important details.</small></div>
+      </form><small id="oa-note" role="status">${PANEL_NOTE}</small></div>
   </aside>`);
 
 const aiButton = document.querySelector(".page-head .set-ai");
-const aiPlaces = {}; // one per page: its texts, its chats { title, el } and the chat that is showing
-let aiPlace = { key: "", chats: [], chat: null };
+const aiPlaces = {}; // one per page: its texts, the chat that is showing, and whether a next question is about the page (the @ tag)
+let aiPlace = { key: "", chat: null, tagged: true }, panelNoteTimer;
 const aiPanel = { scroller: $("oa-talk"), form: $("oa-form"), input: $("oa-input"), reply: null, shown: () => $("oa").parentElement.classList.contains("oa-open") };
 
 function setAppAi(open) {
@@ -30,22 +31,33 @@ function setAppAi(open) {
   aiButton.classList.toggle("oa-on", open);
   if (currentView === "Apps") aiButton.setAttribute("aria-expanded", open); else aiButton.removeAttribute("aria-expanded");
 }
-// What the panel shows: the greeting, a conversation, or the list of earlier ones
-function showAiChat(next, history = false) {
+// What the panel shows: the greeting or a conversation
+function showAiChat(next) {
   if (next !== aiPlace.chat) stopReply(aiPanel);
   aiPlace.chat = next;
-  $("oa-history").setAttribute("aria-pressed", history);
+  $("oa-history").setAttribute("aria-pressed", "false");
+  const tag = next ? next.tag : aiPlace.tagged && aiPlace.tag;
+  $("oa-tag").hidden = !tag;
+  $("oa-tag").textContent = `@${tag}`;
+  $("oa-input").placeholder = tag ? aiPlace.ask : "Ask SIM AI anything…";
+  $("oa-input").setAttribute("aria-label", $("oa-input").placeholder.replace("…", ""));
   const talk = $("oa-talk");
   if (next) {
+    next.el.hidden = false;
     talk.replaceChildren(next.el);
     toBottom(aiPanel);
-  } else if (history) {
-    talk.innerHTML = `<div class="oa-list"><h3>Chat history</h3>${aiPlace.chats.map((c, i) => `<button type="button" class="side-item" data-oa-chat="${i}"><span class="row-label">${esc(c.title)}</span></button>`).join("") || "<p>No chats on this page yet.</p>"}</div>`;
   } else {
     talk.innerHTML = `<div class="oa-start"><i>${icon("ai")}</i><p>${esc(aiPlace.hello)}</p>${aiPlace.prompts.map((q) => `<button type="button" data-oa-say="${esc(q)}">${icon("ai")}${esc(q)}</button>`).join("")}</div>`;
   }
 }
-// Called whenever the page changes: moves the panel to that page and shows its own conversations.
+// The same Pinned and Recent chats as in the SIM AI sidebar
+function showAiHistory() {
+  $("oa-history").setAttribute("aria-pressed", "true");
+  const list = (from) => [...$(from).querySelectorAll("[data-chat]")].map(({ dataset: { chat: id } }) => `<button type="button" class="side-item${chats[id] === aiPlace.chat ? " active" : ""}" data-oa-chat="${id}"><span class="row-label">${esc(chats[id].title)}</span></button>`).join("");
+  $("oa-talk").innerHTML = `<div class="oa-list"><h3 class="group">Pinned</h3>${list("ai-pinned")}<h3 class="group">Recent chats</h3>${list("ai-recent")}</div>`;
+  $("oa-talk").scrollTop = 0;
+}
+// Called whenever the page changes: moves the panel to that page and shows what it had there.
 // It stays open while moving between a list and its orders, and closes on leaving Apps.
 function syncAppAi() {
   if (currentView !== "Apps") {
@@ -57,15 +69,12 @@ function syncAppAi() {
   if (key === was.key) return setAppAi(aiPanel.shown());
   stopReply(aiPanel);
   const open = aiPanel.shown(), name = orderOpen ? "" : APP_PAGES[shownPage].name;
-  aiPlace = aiPlaces[key] ??= { key, chats: [], chat: null, ...(orderOpen
+  aiPlace = aiPlaces[key] ??= { key, chat: null, tagged: true, ...(orderOpen
     ? { tag: ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
     : { tag: name, ask: "Ask SIM AI about this list…", hello: `How can I help with ${/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}?`, prompts: LIST_PROMPTS }) };
   setAppAi(false);
   $(orderOpen ? "od-split" : "po-split").append($("oa"));
   setAppAi(open);
-  $("oa-tag").textContent = `@${aiPlace.tag}`;
-  $("oa-input").placeholder = aiPlace.ask;
-  $("oa-input").setAttribute("aria-label", aiPlace.ask.replace("…", ""));
   setAiQuestion("");
   showAiChat(aiPlace.chat);
 }
@@ -76,15 +85,11 @@ function setAiQuestion(text) {
 function askAppAi(text) {
   const question = text.trim();
   if (!question || aiPanel.reply) return;
-  if (!aiPlace.chat) {
-    const el = document.createElement("div");
-    el.className = "thread";
-    aiPlace.chats.unshift({ title: question, el });
-    showAiChat(aiPlace.chats[0]);
-  }
+  const to = aiPlace.chat ?? Object.assign(startChat(question), { tag: aiPlace.tagged && aiPlace.tag });
+  showAiChat(to);
   setAiQuestion("");
-  addQuestion(question, aiPlace.chat);
-  write(addAnswer(demoReply, clock(), aiPlace.chat), aiPanel);
+  addQuestion(question, to);
+  write(addAnswer(demoReply, clock(), to), aiPanel);
 }
 syncAppAi();
 
@@ -93,17 +98,32 @@ aiButton.addEventListener("click", (e) => {
   if (currentView !== "Apps") return;
   e.stopPropagation();
   setAppAi(!aiPanel.shown());
+  if (aiPanel.shown() && !aiPlace.chat) aiPlace.tagged = true; // opened afresh: about this page again
+  if (aiPanel.shown()) showAiChat(aiPlace.chat);
   if (aiPanel.shown() && window.matchMedia("(hover: hover)").matches) $("oa-input").focus({ preventScroll: true });
 });
 $("oa-close").addEventListener("click", () => { setAppAi(false); aiButton.focus({ preventScroll: true }); });
-$("oa-new").addEventListener("click", () => { showAiChat(null); setAiQuestion(""); $("oa-input").focus({ preventScroll: true }); });
-$("oa-history").addEventListener("click", () => showAiChat(null, $("oa-history").getAttribute("aria-pressed") !== "true"));
+// The full SIM AI page, with the same conversation or the question typed so far
+$("oa-full").addEventListener("click", () => {
+  const { chat: current } = aiPlace, typed = $("oa-input").value, job = detachReply(aiPanel);
+  goTo("SIM AI", current ? current.id : "");
+  attachReply(job, mainChat);
+  setPrompt(typed);
+  setAiQuestion("");
+});
+$("oa-new").addEventListener("click", () => { aiPlace.tagged = false; showAiChat(null); setAiQuestion(""); $("oa-input").focus({ preventScroll: true }); });
+$("oa-history").addEventListener("click", () => { if ($("oa-history").getAttribute("aria-pressed") === "true") showAiChat(aiPlace.chat); else showAiHistory(); });
 $("oa-input").addEventListener("input", () => setAiQuestion($("oa-input").value));
 $("oa-form").addEventListener("submit", (e) => { e.preventDefault(); askAppAi($("oa-input").value); });
 $("oa-stop").addEventListener("click", () => stopReply(aiPanel));
 $("oa-talk").addEventListener("click", (e) => {
-  const { oaSay, oaChat } = e.target.closest("button")?.dataset ?? {};
-  if (oaSay) askAppAi(oaSay);
-  else if (oaChat) showAiChat(aiPlace.chats[+oaChat]);
+  const { oaSay, oaChat, say, demo } = e.target.closest("button")?.dataset ?? {};
+  if (oaSay || say) askAppAi(oaSay || say);
+  else if (oaChat) showAiChat(chats[oaChat]);
+  else if (demo) { // the same note as in the main chat
+    $("oa-note").textContent = `“${demo}” isn't connected in this demo, so nothing was changed or sent.`;
+    clearTimeout(panelNoteTimer);
+    panelNoteTimer = setTimeout(() => { $("oa-note").textContent = PANEL_NOTE; }, 5000);
+  }
   else answerTool(e, aiPanel);
 });

@@ -66,7 +66,7 @@ const pause = (ms, job) => new Promise((done) => {
 });
 
 async function write(el, at = mainChat) {
-  const a = el.answer, box = el.querySelector(".ai-body"), job = { stopped: false };
+  const a = el.answer, box = el.querySelector(".ai-body"), job = { stopped: false, at };
   at.reply = job;
   at.form.classList.add("busy");
   setMeta(el, "thinking…");
@@ -81,16 +81,17 @@ async function write(el, at = mainChat) {
     box.innerHTML = '<p class="ai-text"></p>';
     const p = box.firstElementChild, words = a.text.match(/\s*\S+/g);
     for (let i = calm.matches ? words.length : 1; !job.stopped && i <= words.length; i += 1) {
-      const follow = nearBottom(at);
+      const follow = el.isConnected && nearBottom(job.at);
       p.textContent = words.slice(0, i).join("");
-      if (follow) toBottom(at);
+      if (follow) toBottom(job.at);
       if (i < words.length) await pause(28, job);
     }
     if (!p.textContent) p.textContent = a.text;
-    const follow = nearBottom(at);
+    const follow = el.isConnected && nearBottom(job.at);
     box.insertAdjacentHTML("beforeend", job.stopped ? footer("Stopped") : afterText(a));
-    if (follow) toBottom(at);
+    if (follow) toBottom(job.at);
   }
+  at = job.at;
   if (at.reply === job) {
     at.reply = null;
     at.form.classList.remove("busy");
@@ -101,6 +102,20 @@ function stopReply(at = mainChat) {
   if (!at.reply) return;
   at.reply.stopped = true;
   if (at.reply.wake) at.reply.wake();
+}
+
+// Hands a running answer to another place, so it carries on there. Detach first, attach once the page has changed.
+function detachReply(at) {
+  const job = at.reply;
+  at.reply = null;
+  at.form.classList.remove("busy");
+  return job;
+}
+function attachReply(job, at) {
+  if (!job || job.stopped) return;
+  job.at = at;
+  at.reply = job;
+  at.form.classList.add("busy");
 }
 
 /* ---------- Chats ---------- */
@@ -141,7 +156,8 @@ function openChat(id) {
   if (chat) $("composer").prepend($("chat"));
   else $("chat-start").insertBefore($("chat"), $("chat-note"));
   $("composer-note").textContent = DISCLAIMER;
-  for (const c of Object.values(chats)) c.el.hidden = c !== chat;
+  if (chat && chat.el.parentElement !== $("threads")) $("threads").append(chat.el); // it was in the side panel in Apps
+  for (const c of Object.values(chats)) if (c.el.parentElement === $("threads")) c.el.hidden = c !== chat;
   for (const [key, p] of Object.entries(AI_PAGES)) p.el.hidden = key !== openPage;
   let found = false; // a chat can be listed twice (pinned and recent): highlight the first
   document.querySelectorAll("#side [data-chat], #side [data-new-chat]").forEach((b) => {
@@ -168,14 +184,17 @@ function setPromptQuietly(text) {
   $("prompt").dispatchEvent(new Event("input"));
 }
 
+// A new conversation, listed first under Recent chats
+function startChat(question) {
+  const id = `chat-${++chatCount}`;
+  $("ai-recent").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(question)}</span></button>`);
+  return makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`);
+}
 function sendMessage(text) {
   const question = text.trim();
   if (!question || (chat && mainChat.reply)) return;
   if (!chat) {
-    const id = `chat-${++chatCount}`;
-    makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`);
-    $("ai-recent").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(question)}</span></button>`);
-    goTo("SIM AI", id);
+    goTo("SIM AI", startChat(question).id);
   }
   setPromptQuietly("");
   addQuestion(question);
