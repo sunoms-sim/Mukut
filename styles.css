@@ -42,6 +42,11 @@ img { display: block; flex-shrink: 0; }
 /* Secondary nav */
 .side { flex: 0 0 240px; padding: 18px 12px 20px; border-right: 1px solid var(--line); overflow-y: auto; }
 .side-closed .side { display: none; }
+@media (min-width: 761px) { /* Settings always shows its sidebar */
+  .view-setting .side { display: block; }
+  .view-setting .collapse { visibility: hidden; } /* keeps the menu in the same place */
+  .view-setting .expand { display: none; }
+}
 .side-head { display: flex; align-items: center; gap: 10px; padding-left: 4px; margin-bottom: 22px; }
 .side-head strong { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
 .collapse { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; }

@@ -51,6 +51,7 @@ function showView(label) {
   currentView = label;
   document.querySelectorAll("[data-view]").forEach((el) => { el.hidden = el.dataset.view !== label; });
   document.body.classList.toggle("view-ai", label === "SIM AI");
+  document.body.classList.toggle("view-setting", label === "Setting");
   document.title = `${label === "SIM AI" ? "SIM AI" : view.title} · Mukut`;
   $("page-title").textContent = view.title;
   $("page-action").textContent = view.action;
@@ -77,7 +78,12 @@ function syncView() {
   openChat(page === "#ai" ? sub : null);
 }
 window.addEventListener("popstate", syncView);
-for (const label of Object.keys(VIEWS)) railButton(label).addEventListener("click", () => goTo(label));
+// A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.
+for (const label of Object.keys(VIEWS)) railButton(label).addEventListener("click", () => {
+  const phone = window.matchMedia("(max-width: 760px)").matches;
+  if (phone ? label === currentView && !openOverlay : label !== "Setting") setSidebar(true, false);
+  goTo(label);
+});
 
 function newChat() {
   goTo("SIM AI");

@@ -116,10 +116,10 @@ document.querySelectorAll(".spark").forEach((el, n) => {
   });
 });
 
-function setSidebar(open) {
+function setSidebar(open, moveFocus = true) {
   document.body.classList.toggle("side-closed", !open);
   $("expand").hidden = open;
-  $(open ? "collapse" : "expand").focus({ preventScroll: true });
+  if (moveFocus) $(open ? "collapse" : "expand").focus({ preventScroll: true });
 }
 $("collapse").addEventListener("click", () => setSidebar(false));
 $("expand").addEventListener("click", () => setSidebar(true));
