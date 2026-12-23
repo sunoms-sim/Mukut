@@ -55,6 +55,7 @@ function refreshTotals() {
   if (note && !now) note.remove(); else if (!note && now) $("od-totals").firstElementChild.append(now);
 }
 
+const BLANK_LINE = { item: "", qty: 0, price: 0 };
 function editOrder(on) {
   orderDraft = on ? structuredClone(order) : null;
   document.body.classList.toggle("edit-order", on);
@@ -101,11 +102,14 @@ $("od-page").addEventListener("change", (e) => {
       markPanelButtons();
     }
   } else if (oeLine === "item") {
-    const at = +e.target.closest("tr").dataset.line, line = orderDraft.lines[at];
+    const at = +e.target.closest("tr").dataset.line, line = orderDraft.lines[at], filled = !line.item;
     Object.assign(line, { item: value, price: ITEMS.find((x) => x.name === value).price, qty: line.qty || 1 });
+    const added = filled && orderDraft.lines.every((l) => l.item); // the last empty line was used, so the next one is ready
+    if (added) orderDraft.lines.push({ ...BLANK_LINE });
     showOrderTab(orderTab);
     const next = $("od-panel").querySelector(`[data-line="${at}"] [data-oe-line="qty"]`) ?? $("od-panel").querySelector(`[data-line="${at}"] [data-oe-line]`);
     next.focus({ preventScroll: true });
+    if (added) $("od-panel").querySelector("[data-oe-add]").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 });
 $("od-page").addEventListener("input", (e) => {
@@ -149,7 +153,7 @@ $("od-page").addEventListener("click", (e) => {
   const date = e.target.closest('input[type="date"]'), remove = e.target.closest("[data-oe-remove]");
   if (date) { try { date.showPicker(); } catch { /* typing the date still works */ } }
   else if (remove) orderDraft.lines.splice(+remove.closest("tr").dataset.line, 1);
-  else if (e.target.closest("[data-oe-add]")) orderDraft.lines.push({ item: "", qty: 0, price: 0 });
+  else if (e.target.closest("[data-oe-add]")) orderDraft.lines.push({ ...BLANK_LINE });
   else return;
   if (date) return;
   showOrderTab(orderTab);
