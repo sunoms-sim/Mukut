@@ -58,13 +58,23 @@
       <h2 class="group">Recent chats</h2>
       <div id="ai-recent"></div>
       </div>
+      <div data-view="Setting" hidden>
+      <h2 class="group">Company setting</h2>
+      <div id="set-nav"></div>
+      <p class="set-note" id="set-note" role="status"></p>
+      </div>
     </aside>
 
     <main class="page">
       <header class="page-head">
         <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side" hidden><img class="expand-logo" src="assets/logo.png" alt="" /><img class="expand-icon" src="assets/sidebar.svg" alt="" /></button>
         <h1 id="page-title">Overview</h1>
-        <button class="primary" type="button"><img src="assets/plus-inverse.svg" alt="" /><span id="page-action">Customize</span></button>
+        <button class="set-ai" type="button" data-view="Setting" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/ai-14.svg" alt="" />AI</button>
+        <div class="set-actions" data-view="Setting" hidden>
+          <button class="set-apply" id="set-apply" type="button">Apply</button>
+          <button class="set-close" id="set-close" type="button" aria-label="Close settings"><img src="assets/close-red.svg" alt="" /></button>
+        </div>
+        <button class="primary" id="page-primary" type="button"><img src="assets/plus-inverse.svg" alt="" /><span id="page-action">Customize</span></button>
       </header>
 
       <div class="body">
@@ -96,6 +106,7 @@
         <div class="threads" id="threads" hidden></div>
         <section class="ai-page" id="ai-scheduled" aria-label="Scheduled tasks" hidden></section>
         <section class="ai-page" id="ai-prompts" aria-label="Prompt library" hidden></section>
+        <section class="set" id="settings" data-view="Setting" aria-label="General Settings" hidden></section>
       </div>
       <div class="composer" id="composer" hidden><p id="composer-note" role="status"></p></div>
     </main>
@@ -160,5 +171,6 @@
     <script src="profile.js"></script>
     <script src="alerts.js"></script>
     <script src="quick-access.js"></script>
+    <script src="settings.js"></script>
   </body>
 </html>

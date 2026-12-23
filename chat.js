@@ -132,7 +132,7 @@ function openChat(id) {
   const page = AI_PAGES[openPage], inside = Boolean(chat || page);
   document.body.classList.toggle("in-chat", inside);
   $("threads").hidden = $("composer").hidden = !chat;
-  $("chat-start").hidden = inside;
+  $("chat-start").hidden = inside || currentView === "Setting";
   if (currentView === "SIM AI") {
     document.querySelector(".suggested").hidden = inside;
     $("page-title").textContent = page ? page.title : VIEWS["SIM AI"].title;

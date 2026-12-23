@@ -3,6 +3,7 @@ const railButton = (label) => document.querySelector(`.rail button[aria-label="$
 const VIEWS = {
   Home: { hash: "", title: "Overview", action: "Customize", icon: "nav-home-default", activeIcon: "nav-home" },
   "SIM AI": { hash: "#ai", title: "New chat", action: "New chat", icon: "nav-ai", activeIcon: "nav-ai-active" },
+  Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
 };
 let currentView = "Home";
 
@@ -53,6 +54,7 @@ function showView(label) {
   document.title = `${label === "SIM AI" ? "SIM AI" : view.title} · Mukut`;
   $("page-title").textContent = view.title;
   $("page-action").textContent = view.action;
+  $("page-primary").hidden = !view.action;
   $("side").setAttribute("aria-label", label);
   paintRail(openOverlay);
   if (changed) {
@@ -71,7 +73,7 @@ function goTo(label, sub = "") {
 function syncView() {
   const [page, sub] = location.hash.split("/");
   showOverlay(null);
-  showView(page === "#ai" ? "SIM AI" : "Home");
+  showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
   openChat(page === "#ai" ? sub : null);
 }
 window.addEventListener("popstate", syncView);

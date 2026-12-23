@@ -1,0 +1,78 @@
+// Settings page, opened from the gear in the left rail. A visual demo: nothing here is saved.
+const SETTINGS_NAV = [
+  ["General Settings", "set-general"], ["Organization Settings", "qa-manufacturing"], ["User & Access Management", "set-users"],
+  ["Security & System", "set-security"], ["Integrations & API", "set-integrations"], ["Workflow & Automation", "set-workflow"],
+  ["Report Setting", "report"], ["AI setting", "set-ai"], ["Sales setting", "qa-sales"], ["Purchase setting", "purchase"],
+  ["Inventory setting", "qa-inventory"], ["HR setting", "set-hr"],
+];
+const BRAND_COLOURS = [["Slate", "#304858"], ["Blue", "#2563eb"], ["Teal", "#0d9488"], ["Green", "#16a34a"], ["Purple", "#7c3aed"]];
+// Each row: [label, kind, value, { info }]. In a "select", the first choice is the one in the design; the others are samples.
+const INFO = { info: true };
+const SETTINGS = [
+  ["Company logo & branding", [
+    ["Company logo", "logo", "", INFO], ["Brand name", "input", "XYZ Builders"], ["Name on documents", "input", "XYZ Builders Limited"],
+    ["Brand colour", "colour", "", INFO], ["Show logo on invoices, POs and reports", "switch", true, INFO]]],
+  ["Company registration details", [
+    ["Legal name", "input", "XYZ Builders Limited"], ["Company type", "select", ["Private limited company", "Public limited company", "Partnership", "Sole proprietorship"]],
+    ["Date of incorporation", "input", "14 Mar 2019"], ["RJSC registration no.", "input", "C-148273/2019"], ["Trade licence no.", "input", "TRAD/DNCC/045812/2019", INFO],
+    ["TIN", "input", "1234 5678 9012"], ["BIN (VAT)", "input", "000123456-0101"], ["Registered address", "input", "House 42, Road 11, Banani, Dhaka 1213"]]],
+  ["Fiscal year", [
+    ["Fiscal year starts", "select", ["1 July", "1 January", "1 April"]], ["Current fiscal year", "locked", "FY 2026–27 · 01 Jul 2026 – 30 Jun 2027"], ["First fiscal year", "input", "FY 2019–20"]]],
+  ["Base currency", [
+    ["Base currency", "locked", "BDT · Bangladeshi Taka (৳)", INFO], ["Currency symbol", "input", "৳"], ["Symbol position", "select", ["Before amount · ৳ 1,250", "After amount · 1,250 ৳"]]]],
+  ["Multi-currency", [
+    ["Use multiple currencies", "switch", true, INFO], ["Exchange rate source", "select", ["Bangladesh Bank · daily at 10:00 AM", "Enter rates manually"]],
+    ["Exchange gain/loss account", "select", ["7210 · Exchange gain or loss"]], ["USD · US Dollar", "switch", true, INFO], ["EUR · Euro", "switch", true, INFO],
+    ["INR · Indian Rupee", "switch", true, INFO], ["CNY · Chinese Yuan", "switch", true, INFO], ["Add a currency", "button", "Add currency", INFO]]],
+  ["Date & time format", [
+    ["Date format", "select", ["DD MMM YYYY · 11 Nov 2026", "DD/MM/YYYY · 11/11/2026", "YYYY-MM-DD · 2026-11-11"]], ["Time format", "select", ["12-hour · 02:40 PM", "24-hour · 14:40"]],
+    ["Week starts on", "select", ["Saturday", "Sunday", "Monday"]]]],
+  ["Number format", [
+    ["Digit grouping", "select", ["Lakh · 12,34,567.00", "Million · 1,234,567.00"]], ["Decimal places", "select", ["2 · amounts, 3 · quantities", "2 · amounts, 2 · quantities"]],
+    ["Negative numbers", "select", ["(1,250.00)", "-1,250.00"]]]],
+  ["Language & localization", [
+    ["Default language", "select", ["English", "বাংলা (Bangla)"]], ["Also available", "select", ["বাংলা (Bangla)", "English"]],
+    ["Document language", "select", ["English + বাংলা on invoices", "English only", "বাংলা only"]], ["Amount in words", "locked", "Taka Four Lakh Eighty-Five Thousand Two Hundred Only", INFO]]],
+  ["Time zone", [
+    ["Company time zone", "select", ["Asia/Dhaka · UTC+06:00", "Asia/Kolkata · UTC+05:30", "Asia/Dubai · UTC+04:00"]], ["Business hours", "input", "9:00 AM – 6:00 PM"], ["Daily jobs run at", "input", "11:30 PM", INFO]]],
+  ["Regional settings", [
+    ["Country", "select", ["Bangladesh"]], ["Weekend", "select", ["Friday & Saturday", "Friday", "Saturday & Sunday"]], ["Holiday calendar", "select", ["Bangladesh public holidays 2026"]],
+    ["Tax regime", "select", ["VAT & SD Act 2012"]], ["Standard VAT rate", "input", "15%"], ["Address format", "select", ["House, Road, Area, City Postcode"]]]],
+];
+
+const settingControl = (label, kind, value) => {
+  const name = `aria-label="${esc(label)}"`;
+  if (kind === "input" || kind === "locked") return `<input type="text" autocomplete="off" ${name} value="${esc(value)}"${kind === "locked" ? " disabled" : ""} />`;
+  if (kind === "select") return `<select class="set-select" ${name}>${value.map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
+  if (kind === "switch") return `<button type="button" class="switch" role="switch" aria-checked="${value}" ${name}></button>`;
+  if (kind === "button") return `<button type="button" class="set-btn">${esc(value)}</button>`;
+  if (kind === "logo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace company logo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove company logo">Remove</button></div>';
+  return `<div class="set-seg" role="radiogroup" ${name}>${BRAND_COLOURS.map(([c, hex], i) => `<button type="button" role="radio" aria-checked="${!i}" style="--dot:${hex}"><i></i>${c}</button>`).join("")}</div>`;
+};
+function drawSettings() {
+  $("settings").innerHTML = `<h2>General Settings</h2><p>Changes apply to everyone in XYZ Builders. Last updated 12 Dec 2026 by Mahmudul Hasan.</p>` +
+    SETTINGS.map(([title, rows]) => `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${rows.map(([label, kind, value, { info } = {}]) => `
+      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="assets/logo-large.png" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? icon(kind === "locked" ? "info-disabled" : "info") : ""}</span>${settingControl(label, kind, value)}</div>`).join("")}</details>`).join("");
+}
+drawSettings();
+
+$("set-nav").innerHTML = SETTINGS_NAV.map(([label, img], i) => `
+  <button type="button" class="side-item${i ? "" : " active"}"${i ? "" : ' aria-current="page"'}>${icon(img)}<span class="row-label">${esc(label)}</span></button>`).join("");
+$("set-nav").addEventListener("click", (e) => {
+  const item = e.target.closest(".side-item");
+  if (!item) return;
+  const open = item.hasAttribute("aria-current");
+  $("set-note").textContent = open ? "" : `“${item.textContent.trim()}” doesn't have a page yet. This is a design preview.`;
+  if (open) document.querySelector(".body").scrollTop = 0;
+});
+
+$("settings").addEventListener("click", (e) => {
+  const el = e.target.closest('[role="switch"], [role="radio"]');
+  if (!el) return;
+  if (el.getAttribute("role") === "switch") el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true");
+  else for (const b of el.parentElement.children) b.setAttribute("aria-checked", b === el);
+});
+
+// As in the design, both buttons go back to Overview. Closing also puts the sample values back.
+$("set-apply").addEventListener("click", () => goTo("Home"));
+$("set-close").addEventListener("click", () => { drawSettings(); goTo("Home"); });

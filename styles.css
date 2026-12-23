@@ -409,6 +409,56 @@ img { display: block; flex-shrink: 0; }
 .qa-new { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; }
 .qa-new:hover { background: var(--bg); }
 
+
+/* Settings page */
+.page-head .set-ai { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px 0 12px; border: 1px solid var(--brand); border-radius: 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--brand); }
+.set-ai:hover, .set-close:hover, .set-btn:hover { background: var(--bg-2); }
+.page-head h1:has(+ .set-ai:not([hidden])) { flex: none; }
+.set-actions { display: flex; gap: 8px; margin-left: auto; }
+.set-apply { height: 40px; padding: 0 16px; border-radius: 4px; background: var(--brand); color: #fff; font-weight: 600; box-shadow: 0 1px 2px #0f12141f; }
+.set-apply:hover { background: #263a47; }
+.set-close { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #c9cbcd; border-radius: 4px; }
+.set-note { padding: 8px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.set { width: 100%; max-width: 776px; align-self: center; padding-top: 10px; }
+.set > h2 { font-size: 24px; font-weight: 700; line-height: 32px; letter-spacing: -.0025em; }
+.set > p { margin-top: 4px; color: var(--text-2); }
+.set-box { margin-top: 24px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.set-box summary { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 10px 0 24px; background: var(--bg-2); font-size: 16px; font-weight: 600; line-height: 24px; cursor: pointer; list-style: none; }
+.set-box summary::-webkit-details-marker { display: none; }
+.set-box summary:hover { background: var(--bg-3); }
+.set-box summary:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; border-radius: 8px; }
+.set-box:not([open]) summary img { transform: rotate(-90deg); }
+.set-row { display: flex; align-items: center; gap: 16px 24px; padding: 16px 24px; border-top: 1px solid var(--line); }
+.set-label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.set-label.off { color: #a3a6a9; }
+.set-row input, .set-select { width: 280px; height: 40px; border: 1px solid var(--bg-icon); border-radius: 4px; background: var(--bg); }
+.set-row input { padding: 0 11px; text-overflow: ellipsis; }
+.set-row input:hover, .set-row select:hover { border-color: #a3a6a9; }
+.set-row input:focus-visible, .set-row select:focus-visible { outline: 2px solid var(--link); outline-offset: -1px; }
+.set-row input:disabled { border-color: var(--bg-3); background: var(--bg-3); color: #a3a6a9; opacity: 1; }
+.set-select { appearance: none; padding: 0 36px 0 15px; border-color: #c9cbcd; background: var(--bg) url(assets/select-chevron.svg) no-repeat right 15px center; color: var(--text-2); font: 500 12px/16px Lato, Taka, Bangla, sans-serif; cursor: pointer; text-overflow: ellipsis; }
+.set-row img.set-logo { margin-right: -8px; border-radius: 4px; }
+.set-btns { display: flex; align-items: center; gap: 8px; }
+.set-btn { height: 40px; padding: 0 15px; border: 1px solid #c9cbcd; border-radius: 4px; font-weight: 600; }
+.set-btn.plain { height: 36px; padding: 0 8px; border: 0; color: var(--text-3); }
+.set-seg { display: flex; gap: 2px; padding: 2px; border-radius: 4px; background: var(--bg-2); }
+.set-seg button { min-width: 56px; height: 48px; padding: 9px 12px 0; border-radius: 6px; font-size: 12px; line-height: 16px; text-align: center; color: var(--text-2); }
+.set-seg i { display: block; width: 9px; height: 9px; margin: 1px auto 5px; border-radius: 50%; background: var(--dot); }
+.set-seg button:hover { background: var(--bg-3); }
+.set-seg button[aria-checked="true"] { background: var(--brand); color: #fff; }
+.set-seg button[aria-checked="true"] i { background: #fff; }
+.set-row .switch { width: 32px; height: 18px; margin: 1px 0; }
+.set-row .switch::before { width: 14px; height: 14px; }
+.set-row .switch[aria-checked="true"]::before { transform: translateX(14px); }
+@media (max-width: 760px) {
+  .set-row { flex-wrap: wrap; padding: 16px; }
+  .set-row:has(input, select, .set-seg) .set-label { flex-basis: 100%; }
+  .set-row input, .set-select, .set-seg { width: 100%; }
+  .set-seg button { flex: 1; min-width: 0; padding: 9px 0 0; }
+  .set-row .set-btns { flex-basis: 100%; }
+  .set-box summary { padding-left: 16px; }
+}
+
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 1200px) {
