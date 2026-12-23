@@ -8,14 +8,13 @@ const SIDE_HOME = [["Overview", "overview", true], ["Dashboard", "dashboard"], [
 const SHORTCUTS = ["Requests for quote", "Purchase orders", "Vendors", "Sales orders", "Customers"];
 const AS_OF = "As of 13/12/2026, 12:18 PM";
 const KPIS = [
-  { label: "Sales this month", series: [29.6, 34.1, 32.7, 37.6, 35.4, 40.7, 38.9, 44.7, 42.9, 48.2], unit: "lakh", value: "৳ 48.2L", delta: "▲ 12.4%", trend: "up", compared: "Compared to November 2026" },
-  { label: "Cash & bank", series: [27.2, 28.4, 28.0, 29.3, 28.7, 30.1, 29.6, 31.2, 30.7, 32.1], unit: "lakh", value: "৳ 32.1L", delta: "▼ 3.1%", trend: "down", compared: "Compared to 9 Nov 2026" },
-  { label: "Gross margin", series: [27.2, 28.2, 27.9, 29.0, 28.5, 29.7, 29.3, 30.6, 30.2, 31.4], unit: "percent", value: "31.4%", delta: "▲ 1.2", trend: "up", compared: "Compared to November 2026" },
-  { label: "Receivables", series: [16.1, 16.7, 16.6, 17.2, 16.9, 17.6, 17.4, 18.1, 17.9, 18.6], unit: "lakh", value: "৳ 18.6L", delta: "▲ 4.0%", trend: "up", compared: "Compared to November 2026" },
+  { label: "Sales this month", series: [31.5, 36.8, 34.2, 30.9, 37.4, 41.6, 39.2, 45.1, 42.9, 48.2], unit: "lakh", value: "৳ 48.2L", delta: "▲ 12.4%", trend: "up", compared: "Compared to November 2026" },
+  { label: "Cash & bank", series: [35.8, 38.4, 37.1, 33.9, 35.2, 36.9, 34.3, 31.6, 32.8, 32.1], unit: "lakh", value: "৳ 32.1L", delta: "▼ 3.1%", trend: "down", compared: "Compared to 9 Nov 2026" },
+  { label: "Gross margin", series: [28.9, 28.4, 29.6, 31.2, 30.8, 29.1, 28.7, 29.5, 30.2, 31.4], unit: "percent", value: "31.4%", delta: "▲ 1.2", trend: "up", compared: "Compared to November 2026" },
+  { label: "Receivables", series: [20.4, 19.1, 16.2, 15.4, 16.8, 19.3, 18.7, 16.5, 17.9, 18.6], unit: "lakh", value: "৳ 18.6L", delta: "▲ 4.0%", trend: "up", compared: "Compared to November 2026" },
 ];
-// Sample monthly values for the graphs. SPARK_Y is how far down the drawn curve sits at each month (0 = top).
+// Months for the KPI series above. Each graph is drawn from its own series.
 const MONTHS = ["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => m + " 2026");
-const SPARK_Y = [0.6444, 0.5333, 0.5667, 0.4444, 0.5, 0.3667, 0.4111, 0.2667, 0.3111, 0.1778];
 const format = (k, i) => (k.unit === "percent" ? `${k.series[i].toFixed(1)}%` : `৳ ${k.series[i].toFixed(1)}L`);
 const CARDS = [
   { title: "Favorites reports", link: "All reports", kind: "reports", rows: [
@@ -45,12 +44,32 @@ $("side-home").innerHTML = SIDE_HOME.map(([label, img, active]) => `
 $("side-shortcuts").innerHTML = SHORTCUTS.map((label) => `
   <button type="button" class="side-item"><span>${esc(label)}</span></button>`).join("");
 
-$("kpis").innerHTML = KPIS.map((k) => `
+// How far down the graph each value sits (0 = top, 1 = bottom), leaving room for the fade below.
+const sparkY = (series) => {
+  const min = Math.min(...series), max = Math.max(...series);
+  return series.map((v) => 0.14 + (1 - (v - min) / (max - min || 1)) * 0.5);
+};
+const sparkline = (series, id) => {
+  const p = sparkY(series).map((y, i) => [(i / (series.length - 1)) * 300, y * 80]);
+  const at = (i) => p[Math.max(0, Math.min(p.length - 1, i))];
+  const curve = p.slice(1).map((b, i) => { // smooth curve through every point
+    const a = p[i], z = at(i - 1), c = at(i + 2), t = 1 / 6;
+    return `C${[a[0] + (b[0] - z[0]) * t, a[1] + (b[1] - z[1]) * t, b[0] - (c[0] - a[0]) * t, b[1] - (c[1] - a[1]) * t, ...b].map((v) => v.toFixed(2)).join(" ")}`;
+  }).join("");
+  const d = `M${p[0].map((v) => v.toFixed(2)).join(" ")}${curve}`;
+  return `<svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
+    <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+    <path d="${d}V80H0Z" fill="url(#${id})"/>
+    <path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+};
+
+$("kpis").innerHTML = KPIS.map((k, n) => `
   <article class="kpi">
     <div class="kpi-head"><h3>${esc(k.label)}</h3><button type="button" aria-label="More options for ${esc(k.label)}">${icon("more-vertical")}</button></div>
     <p class="kpi-value">${esc(k.value)} <span class="${k.trend}">${esc(k.delta)}</span></p>
     <div class="spark ${k.trend}" tabindex="0" role="group" aria-label="${esc(k.label)} by month. Use the left and right arrow keys to read values.">
-      ${icon("sparkline-" + k.trend)}<i class="spark-line"></i><i class="spark-dot"></i><span class="spark-tip" role="status"></span>
+      ${sparkline(k.series, "spark-" + n)}<i class="spark-line"></i><i class="spark-dot"></i><span class="spark-tip" role="status"></span>
     </div>
     <p class="kpi-note">${AS_OF}<br />${esc(k.compared)}</p>
   </article>`).join("");
@@ -68,12 +87,12 @@ $("cards").innerHTML = CARDS.map((c) => `
   </section>`).join("");
 
 document.querySelectorAll(".spark").forEach((el, n) => {
-  const k = KPIS[n], last = MONTHS.length - 1;
+  const k = KPIS[n], ys = sparkY(k.series), last = MONTHS.length - 1;
   const [line, dot, tip] = [".spark-line", ".spark-dot", ".spark-tip"].map((s) => el.querySelector(s));
   let at = last;
   const show = (i) => {
     at = Math.max(0, Math.min(last, i));
-    const x = (at / last) * el.clientWidth, y = SPARK_Y[at] * el.clientHeight;
+    const x = (at / last) * el.clientWidth, y = ys[at] * el.clientHeight;
     tip.innerHTML = `${MONTHS[at]} <b>${format(k, at)}</b>`;
     line.style.left = dot.style.left = `${x}px`;
     dot.style.top = `${y}px`;
