@@ -693,7 +693,7 @@ tr[data-po]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 .od-fold:hover { background: var(--bg-3); }
 .od-fold img { transition: transform .2s; }
 .od-fold[aria-expanded="false"] img { transform: rotate(180deg); }
-.od-info { display: flex; flex-direction: column; gap: 24px; padding: 24px 24px 42px; }
+.od-info { display: flex; flex-direction: column; gap: 24px; padding: 24px 24px 39px; }
 .od-vendor { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-2); }
 .od-vendor i { font-style: normal; color: var(--error); }
 .od-vendor p { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; line-height: 20px; }
@@ -704,8 +704,7 @@ tr[data-po]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 .od-row > div { display: flex; }
 .od-field { flex: 1 1 0; min-width: 0; padding: 8px; }
 .od-field dt { margin-bottom: 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-2); }
-.od-field dd { overflow-wrap: anywhere; }
-.od-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.od-field dd { overflow-wrap: anywhere; white-space: pre-line; }
 .od-tabs { display: flex; gap: 4px; padding: 2px 8px 0 24px; background: var(--bg-2); box-shadow: inset 0 -1px var(--line); overflow-x: auto; }
 .od-tabs button { flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 4px 4px 0 0; color: var(--text-2); }
 .od-tabs button:hover { color: var(--text); }

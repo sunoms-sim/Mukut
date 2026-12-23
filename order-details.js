@@ -1,11 +1,11 @@
 // Purchase order details, opened by the View buttons in the Apps table: #apps/<page>/po-00332.
 // One sample order from the design, whichever row was opened. Nothing is saved.
 const ORDER_PAGE = "po-00332", ORDER_NAME = "PO 00332";
-const ORDER_FIELDS = [ // one line per row on the page; a cell holds one wide field or two narrow ones
+const ORDER_ADDRESS = "10 North Lake Avenue\nUS, Atlanta\nUS-GA 31772";
+const ORDER_FIELDS = [ // one line per row on the page, two fields side by side
   [[["PO date", "11 Nov 2026"]], [["Expected delivery", "20 Nov 2026"]]],
-  [[["Street address", "125 Market Street"]], [["City", "San Francisco"], ["Postal code", "94105"]]],
-  [[["Ship to", "Main warehouse"], ["Shipping method", "Standard delivery"]], [["Currency", "USD"], ["Payment terms", "Net 30"]]],
-  [[["Description", "Monthly restock of office supplies, including printer paper, notebooks, pens, folders, and toner cartridges. Deliver to the main warehouse by 20 Nov 2026, packed by item type and labeled with the purchase order number."]], [["Category", "Office supplies"]]],
+  [[["Payment Terms", "Due on Receipt"]], [["Category", "Office supplies"]]],
+  [[["Billing Address", ORDER_ADDRESS]], [["Delivery Address", ORDER_ADDRESS]]],
 ];
 const RECURRENCE = [
   [[["Frequency", "Monthly · 11th of every month"]], [["Next run", "11 Dec 2026"]]],
@@ -37,7 +37,7 @@ const RECURRING_ORDERS = { title: "Recurring orders", kind: "runs", sorted: "Ord
   ["RUN-04", "Not created yet", "11 Feb 2027", "20 Feb 2027", "Auto", ["Scheduled", OD_DOT.wait], "৳ 4,85,000.00"],
 ] };
 
-const fieldRows = (rows) => rows.map((cells) => `<dl class="od-row">${cells.map((fields) => `<div>${fields.map(([label, value]) => `<div class="od-field"><dt>${esc(label)}</dt><dd${label === "Description" ? ` class="od-clamp" title="${esc(value)}"` : ""}>${esc(value)}</dd></div>`).join("")}</div>`).join("")}</dl>`).join("");
+const fieldRows = (rows) => rows.map((cells) => `<dl class="od-row">${cells.map((fields) => `<div>${fields.map(([label, value]) => `<div class="od-field"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</div>`).join("")}</dl>`).join("");
 const foldButton = (title) => `<button type="button" class="od-fold" aria-expanded="true" aria-label="${title}">${icon("od-fold")}</button>`;
 function orderTable({ title, kind, sorted, heads, rows }) {
   const cell = (v, i) => {
