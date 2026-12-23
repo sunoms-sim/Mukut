@@ -1,6 +1,6 @@
 // SIM AI conversations: shows questions, a thinking state, then the answer as it is written.
 const chats = {}; // id -> { el, title, pending }
-let chat = null, reply = null, chatCount = 0, noteTimer;
+let chat = null, openPage = null, reply = null, chatCount = 0, noteTimer;
 const scroller = document.querySelector(".body");
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const DISCLAIMER = "SIM AI can make mistakes. Check important figures before you act.";
@@ -19,9 +19,9 @@ const recordPanel = (r) => `<div class="panel fade">
   <div class="items">${r.items.map(([n, q, a]) => `<p><span>${esc(n)}</span><em>${esc(q)}</em><b>${esc(a)}</b></p>`).join("")}</div>
   <div class="panel-foot"><span>Subtotal<b>${esc(r.subtotal)}</b></span><span>VAT (15%)<b>${esc(r.vat)}</b></span><span class="total push">Total<strong>${esc(r.total)}</strong></span></div></div>`;
 const yAt = (v, max) => 10.1 + (v / max) * 79.8;
-const barChart = (c) => `<div class="chart" tabindex="0" role="img" aria-label="${esc(`${c.title}: ${c.bars.map(([n, v]) => `${n} ${v}L`).join(", ")}`)}"><div><h4>${esc(c.title)}${icon("more-vertical")}</h4><div class="plot">
-  ${c.ticks.map((t) => `<div class="tick" style="bottom:${yAt(t, c.max)}%"><span>${t ? t + "L" : 0}</span></div>`).join("")}
-  ${c.bars.map(([n, v], i) => `<div class="bar" style="left:${(16.63 + i * 18.44).toFixed(2)}%;height:${((v / c.max) * 79.8).toFixed(2)}%"><b>${v}L</b><span>${esc(n)}</span></div>`).join("")}
+const barChart = (c) => `<div class="chart" tabindex="0" role="img" aria-label="${esc(`${c.title}: ${c.bars.map(([n, v]) => `${n} ${v}${c.unit || "L"}`).join(", ")}`)}"><div><h4>${esc(c.title)}${icon("more-vertical")}</h4><div class="plot">
+  ${c.ticks.map((t) => `<div class="tick" style="bottom:${yAt(t, c.max)}%"><span>${t ? t + (c.unit || "L") : 0}</span></div>`).join("")}
+  ${c.bars.map(([n, v], i) => `<div class="bar" style="left:${(16.63 + i * 18.44).toFixed(2)}%;height:${((v / c.max) * 79.8).toFixed(2)}%"><b>${v}${c.unit || "L"}</b><span>${esc(n)}</span></div>`).join("")}
   </div></div></div>`;
 const reportPanel = (r) => `<div class="panel fade">
   <div class="panel-head"><span class="panel-title">${esc(r.title)}<small>${esc(r.period)}</small></span>${moreLink("View full report")}</div>
@@ -112,42 +112,52 @@ function makeChat(id, title, day) {
   $("threads").append(el);
   return (chats[id] = { id, title, el });
 }
-function makeDemoChat() {
-  const demo = makeChat("reorder", "Reorder packaging materials", "Today · 13 Dec 2026");
-  DEMO_CHAT.forEach(([question, time, a], i) => {
-    addQuestion(question, demo);
-    const el = addAnswer(a, time, demo);
-    if (i === DEMO_CHAT.length - 1) { demo.pending = el; return; }
+for (const [id, [title, day, turns]] of Object.entries(SAMPLE_CHATS)) {
+  const sample = makeChat(id, title, day);
+  turns.forEach(([question, time, a], i) => {
+    addQuestion(question, sample);
+    const el = addAnswer(a, time, sample);
+    if (id === "reorder" && i === turns.length - 1) { sample.pending = el; return; }
     setMeta(el, time);
     el.querySelector(".ai-body").innerHTML = `<p class="ai-text">${esc(a.text)}</p>${afterText(a, { next: Boolean(a.keepNext) })}`;
   });
 }
-makeDemoChat();
 
-// Called whenever the address changes. No id (or an unknown one) shows the New chat page.
+// Called whenever the address changes. The id is a chat or an AI page such as "scheduled".
+// Anything else shows the New chat page.
 function openChat(id) {
-  const next = (id && chats[id]) || null;
+  const next = (id && chats[id]) || null, changed = next !== chat || (id && AI_PAGES[id] ? id : null) !== openPage;
   if (next !== chat) stopReply();
-  const changed = next !== chat;
   chat = next;
-  document.body.classList.toggle("in-chat", Boolean(chat));
+  openPage = id && AI_PAGES[id] ? id : null;
+  const page = AI_PAGES[openPage], inside = Boolean(chat || page);
+  document.body.classList.toggle("in-chat", inside);
   $("threads").hidden = $("composer").hidden = !chat;
-  $("chat-start").hidden = Boolean(chat);
-  if (currentView === "SIM AI") document.querySelector(".suggested").hidden = Boolean(chat);
+  $("chat-start").hidden = inside;
+  if (currentView === "SIM AI") {
+    document.querySelector(".suggested").hidden = inside;
+    $("page-title").textContent = page ? page.title : VIEWS["SIM AI"].title;
+    $("page-action").textContent = page ? page.action : VIEWS["SIM AI"].action;
+  }
   if (chat) $("composer").prepend($("chat"));
   else $("chat-start").insertBefore($("chat"), $("chat-note"));
   $("composer-note").textContent = DISCLAIMER;
   for (const c of Object.values(chats)) c.el.hidden = c !== chat;
+  for (const [key, p] of Object.entries(AI_PAGES)) p.el.hidden = key !== openPage;
+  let found = false; // a chat can be listed twice (pinned and recent): highlight the first
   document.querySelectorAll("#side [data-chat], #side [data-new-chat]").forEach((b) => {
-    const on = chat ? b.dataset.chat === chat.id : "newChat" in b.dataset;
+    const on = !found && (inside ? b.dataset.chat === id : "newChat" in b.dataset);
+    if (on) found = true;
     b.classList.toggle("active", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   if (!changed) return;
   setPromptQuietly("");
+  if (page) scroller.scrollTop = 0;
   if (chat) {
-    toBottom();
-    if (chat.pending) { const el = chat.pending; chat.pending = null; write(el); }
+    // Show the live chat at its newest message, and the finished ones from the start.
+    if (chat.pending || chat.live) toBottom(); else scroller.scrollTop = 0;
+    if (chat.pending) { const el = chat.pending; chat.pending = null; chat.live = true; write(el); }
   }
 }
 function setPromptQuietly(text) {
@@ -166,7 +176,8 @@ function sendMessage(text) {
   }
   setPromptQuietly("");
   addQuestion(question);
-  write(addAnswer(answerFor(question), clock()));
+  chat.live = true;
+  write(addAnswer(demoReply, clock()));
 }
 
 // A short message near the chat box
