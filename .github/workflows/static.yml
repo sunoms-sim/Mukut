@@ -27,6 +27,10 @@ jobs:
       - name: Collect site files
         run: mkdir _site && cp -r index.html styles.css app.js overlay.js search.js quick-add.js assets fonts _site/
 
+      # Give every CSS/JS file a new address on each publish, so browsers never mix old and new copies.
+      - name: Version CSS and JS
+        run: sed -i -E "s/(href|src)=\"([a-z-]+\.(css|js))\"/\1=\"\2?v=${GITHUB_SHA::8}\"/" _site/index.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
