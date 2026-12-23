@@ -201,6 +201,5 @@ $("po-page-view").addEventListener("change", (e) => {
 
 // Other places that lead here
 [...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps", "purchase-orders"));
-$("access-body").querySelector('[data-open="Purchase order"]').addEventListener("click", () => goTo("Apps", "purchase-orders"));
 
 { const [page, sub] = location.hash.split("/"); openAppPage(page === "#apps" ? sub : ""); }

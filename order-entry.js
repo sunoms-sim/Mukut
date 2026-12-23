@@ -9,17 +9,17 @@ const entryTabs = {
 };
 
 // It's a demo: nothing is created. Both buttons go back to the list and say what would have happened.
+const entryName = () => (shownPage === "purchase-orders" ? "your purchase order" : "it"); // every page opens this same form
 function finishEntry(title, message) {
   history.replaceState(null, "", `#apps${shownPage === FIRST_PAGE ? "" : `/${shownPage}`}`); // Back shouldn't return to the finished form
   syncView();
   showToast(title, message, ["View", () => goTo("Apps", `${shownPage}/${ORDER_PAGE}`)]);
 }
-$("en-send").addEventListener("click", () => finishEntry("Sent for approval", "The Finance Manager will review your purchase order."));
-$("en-draft").addEventListener("click", () => finishEntry("Saved as draft", "You can finish this purchase order later."));
+$("en-send").addEventListener("click", () => finishEntry("Sent for approval", `The Finance Manager will review ${entryName()}.`));
+$("en-draft").addEventListener("click", () => finishEntry("Saved as draft", `You can finish ${entryName()} later.`));
 $("en-close").addEventListener("click", closeOrder);
 $("page-primary").addEventListener("click", () => { if (currentView === "Apps") goTo("Apps", `${shownPage}/new`); });
 [...document.querySelectorAll(".quick-link")].find((b) => b.textContent === "Purchase order").addEventListener("click", () => goTo("Apps", "purchase-orders/new"));
-$("access-body").querySelector('[data-new="Purchase order"]').addEventListener("click", () => goTo("Apps", "purchase-orders/new"));
 
 /* ---------- Customization ---------- */
 $("od-split").insertAdjacentHTML("beforeend", `<aside class="cz" id="cz" aria-label="Customization"><div class="os-title"><h2>Customization</h2><button type="button" class="os-close" data-cz-close aria-label="Close customization">${icon("close")}</button></div>
