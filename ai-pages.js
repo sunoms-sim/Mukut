@@ -70,15 +70,23 @@ const prompts = [
 ].map(([group, name, about, by, used], i) => ({ id: `PRM-${String(i + 1).padStart(3, "0")}`, group, name, about, by, used }));
 
 /* ---------- What each page is made of ---------- */
-// columns: [heading, value to sort by, what to show, first click sorts upwards]; filters and groups: name -> value
+// size to groups: the list, as table.js wants it
 // lead and facts: the details view; form: rows of fields [key, label, kind, choices or hint]
 const byName = (key) => (x) => x[key];
 const AI_PAGES = {
   scheduled: {
     title: "Scheduled tasks", action: "New task", noun: "task", items: tasks, start: () => ({ ...TASK, name: "", about: "", agent: "", repeat: "", time: "09:00", results: ["Answer ready"], answer: ["This task has not run yet."] }),
-    columns: [["Task ID", byName("id")], ["Task", byName("name"), (t) => esc(t.name), true], ["Agent", byName("agent"), byName("agent"), true], ["Repeats", byName("repeat"), byName("repeat"), true],
-      ["Next run", (t) => +(nextRun(t) ?? 8e15), (t) => (nextRun(t) ? whenText(nextRun(t)) : "—"), true], ["Last run", lastState, (t) => pill(lastState(t)), true], ["Status", stateOf, (t) => pill(stateOf(t)), true]],
-    filters: { Agent: byName("agent"), Repeats: byName("repeat"), Status: stateOf }, groups: { Agent: byName("agent"), Status: stateOf, "Last run": lastState },
+    size: 10, tickWidth: [38.5, 38.5], actionColumn: { w: [88.5, 88.5] }, sort: { by: "Task ID", up: false },
+    columns: [
+      column("Task ID", "text", byName("id"), { w: [96.5, 96.5] }),
+      column("Task", "text", byName("name"), { w: [208, 208], cls: "c-strong" }),
+      column("Agent", "pick", byName("agent"), { w: [119.5, 119.5] }),
+      column("Repeats", "pick", byName("repeat"), { w: [166.5, 166.5] }),
+      column("Next run", "date", (t) => +(nextRun(t) ?? 8e15), { day: (t) => nextRun(t)?.toLocaleDateString("en-CA") ?? null, show: (t) => (nextRun(t) ? whenText(nextRun(t)) : "—"), out: (t) => (nextRun(t) ? `${dayOf(nextRun(t))} ${timeOf(nextRun(t))}` : ""), w: [140.5, 140.5] }),
+      column("Last run", "pick", lastState, { show: (t) => pill(lastState(t)), w: [104, 104] }),
+      column("Status", "pick", stateOf, { show: (t) => pill(stateOf(t)), w: [78, 78] }),
+    ],
+    filters: ["Agent", "Repeats", "Status"], groups: ["Agent", "Status", "Last run"],
     button: "View", more: (t) => [["pause", t.on ? "Pause" : "Resume"], ["edit", "Edit"], ["delete", "Delete", "danger"]],
     lead: "Task", facts: (t) => [[["Agent", t.agent], ["Created by", t.by]], [["Repeats", t.repeat], ["Time", clock12(t.time)]], [["Next run", nextRun(t) ? whenText(nextRun(t)) : "Paused"], ["Last run", runsOf(t)[0] ? whenText(runsOf(t)[0].at) : "Not run yet"]], [["What SIM AI does", t.about]]],
     form: [[["name", "Task name", "text", "Enter task name"]], [["agent", "Agent", "select", AGENTS], ["repeat", "Repeats", "select", REPEATS]], [["time", "Time", "time"], ["people", "Send the answer to", "text", "Enter names"]], [["about", "What should SIM AI do?", "area", "Enter what SIM AI should do"]]],
@@ -88,8 +96,16 @@ const AI_PAGES = {
   },
   prompts: {
     title: "Prompt library", action: "New prompt", noun: "prompt", items: prompts, start: () => ({ name: "", about: "", group: "", by: ME, used: 0 }),
-    columns: [["Prompt ID", byName("id")], ["Title", byName("name"), (p) => esc(p.name), true], ["Group", byName("group"), byName("group"), true], ["Prompt", byName("about"), (p) => esc(p.about), true], ["Created by", byName("by"), (p) => esc(p.by), true], ["Used", byName("used"), (p) => (p.used === 1 ? "1 time" : `${p.used} times`)]],
-    filters: { Group: byName("group"), "Created by": byName("by") }, groups: { Group: byName("group"), "Created by": byName("by") },
+    size: 10, tickWidth: [38.5, 38.5], actionColumn: { w: [73, 73] }, sort: { by: "Prompt ID", up: true },
+    columns: [
+      column("Prompt ID", "text", byName("id"), { w: [86, 86] }),
+      column("Title", "text", byName("name"), { w: [197.5, 197.5], cls: "c-strong" }),
+      column("Group", "pick", byName("group"), { w: [93.5, 93.5] }),
+      column("Prompt", "text", byName("about"), { w: [353.5, 353.5], cls: "c-long" }),
+      column("Created by", "pick", byName("by"), { w: [125, 125] }),
+      column("Used", "number", byName("used"), { show: (p) => (p.used === 1 ? "1 time" : `${p.used} times`), w: [73, 73] }),
+    ],
+    filters: ["Group", "Created by"], groups: ["Group", "Created by"],
     button: "Use", more: () => [["open", "View"], ["edit", "Edit"], ["delete", "Delete", "danger"]],
     lead: "Prompt", facts: (p) => [[["Group", p.group], ["Created by", p.by]], [["Prompt", p.about]]],
     form: [[["name", "Title", "text", "Enter title"], ["group", "Group", "select", PROMPT_GROUPS]], [["about", "Prompt", "area", "Enter what to ask SIM AI"]]],

@@ -168,8 +168,8 @@ function openOrder(id) {
     document.title = `${name} · Mukut`;
     for (const el of ["po-page-view", "po-view", "po-more", "page-primary"]) $(el).hidden = true;
   } else if (was && orderFrom?.page === shownPage && currentView === "Apps") {
-    $("po-scroll").scrollTo(orderFrom.left, orderFrom.top);
-    $("po-rows").querySelector(`[data-po="${orderFrom.no}"] .po-view`)?.focus({ preventScroll: true });
+    orderList.scroll.scrollTo(orderFrom.left, orderFrom.top);
+    orderList.rows.querySelector(`[data-id="${orderFrom.no}"] .po-view`)?.focus({ preventScroll: true });
   }
   if (was !== orderAt) { // start clean
     openOrderPanel(null);
@@ -185,12 +185,11 @@ function openOrder(id) {
   if (!orderOpen) orderFrom = null;
   syncAppAi();
 }
-$("po-rows").addEventListener("click", (e) => {
-  const row = e.target.closest("[data-po]");
-  if (!row || e.target.closest("td:first-child, .po-dots")) return;
-  orderFrom = { no: row.dataset.po, page: shownPage, top: $("po-scroll").scrollTop, left: $("po-scroll").scrollLeft };
+function openOrderRow(no, edit) { // from a row of the list
+  orderFrom = { no, page: shownPage, top: orderList.scroll.scrollTop, left: orderList.scroll.scrollLeft };
   goTo("Apps", `${shownPage}/${ORDER_PAGE}`);
-});
+  if (edit) editOrder(true);
+}
 const closeOrder = () => goTo("Apps", shownPage === FIRST_PAGE ? "" : shownPage);
 $("od-back").addEventListener("click", closeOrder);
 $("od-close").addEventListener("click", closeOrder);

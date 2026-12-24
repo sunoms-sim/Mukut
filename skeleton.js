@@ -1,6 +1,6 @@
 // Skeleton loaders. Grey bars are drawn exactly where the real text and icons are, so nothing jumps when they go away.
 // The left rail and the sidebar load once, when the site opens. Each page's content loads the first time that page is opened.
-// The table in Apps has its own loader for switching between lists (showSkeleton in apps.js).
+// The table in Apps has its own loader for switching between lists (load in table.js).
 const LOAD_TIME = 650, FIRST_LOAD_TIME = 900;
 const loadedPages = new Set();
 let endLoading = null;
@@ -90,7 +90,7 @@ function showLoading() {
   endLoading?.();
   const key = `${currentView}/${location.hash}`, seen = loadedPages.has(key);
   loadedPages.add(key);
-  if (seen || inEntry || location.hash.endsWith("/new") || $("po-scroll").getAttribute("aria-busy")) return;
+  if (seen || inEntry || location.hash.endsWith("/new") || orderList.scroll.getAttribute("aria-busy")) return;
   if (currentView === "SIM AI" && chat && !SAMPLE_CHATS[location.hash.split("/")[1]]) return;
   const parts = { Home: ["snapshot", "cards", "dash", "rq"], "SIM AI": ["suggested", "ai-scheduled", "ai-prompts", "ai-record", "threads"], Apps: ["po", "od"], Report: ["rep", "pl"], Setting: ["set"] }[currentView];
   const roots = parts.flatMap((name) => [...document.querySelectorAll(`.page .${name}, .page #${name}`)]).filter((el) => el.offsetParent);

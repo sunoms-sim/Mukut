@@ -1,5 +1,5 @@
 // Apps page, opened from the grid icon in the left rail: every app in the sidebar, and one sample list shared by all pages.
-// Sample data from the design. Nothing is saved.
+// Sample data from the design. Changes to orders last until the page is refreshed. The table itself is in table.js.
 const APPS = [
   [["Accounting", "journal", ["Chart of accounts", "Journal entries", "Bank reconciliation", "Financial statements"]], ["Expenses", "expense", ["Expense claims", "Reimbursements", "Advances", "Expense categories"]],
     ["Tax", "app-tax", ["VAT returns", "Withholding tax", "Tax rates", "Challans"]], ["Fixed assets", "rep-assets", ["Asset register", "Depreciation", "Asset transfers", "Disposals"]]],
@@ -28,12 +28,17 @@ const ORDERS = [
   ["PO-2026-0438", "Bengal Plastics Ltd.", "2026-10-28", "2026-11-05", "Gazipur WH", "Received", 100, 116400],
   ["PO-2026-0437", "Rupsha Chemicals", "2026-10-27", "2026-11-03", "Chattogram WH", "Received", 100, 72300],
 ];
-const ORDER_TOTAL = 248, PAGE_SIZE = 16; // the design shows page 1 of 16; only its 16 orders exist
+// 232 older ones made from these, so there are 248 orders to page through, filter and add up
+{
+  const people = [...new Map(ORDERS.map((o) => [o[1], o[4]]))];
+  for (let i = 0; i < 232; i++) {
+    const roll = (i * 7919 + 13) % 97, [vendor, place] = people[(i * 5 + roll) % people.length], day = (back) => new Date(Date.UTC(2026, 9, 26) - back * 864e5).toISOString().slice(0, 10);
+    const status = i < 30 && roll % 7 === 0 ? "Late" : i < 45 && roll % 5 === 0 ? "Partially received" : roll % 19 === 0 ? "Cancelled" : "Received";
+    ORDERS.push([`PO-2026-${String(436 - i).padStart(4, "0")}`, vendor, day(i), day(i - 6 - (roll % 6)), place, status, { Late: 0, "Partially received": 20 + (roll % 4) * 20, Cancelled: null, Received: 100 }[status], 18000 + ((i * i * 37 + roll * 977 + i * 3571) % 5600) * 100]);
+  }
+}
 const ORDER_DOT = { "Pending approval": "#c97f0a", Approved: "#304858", "Partially received": "#2f6feb", Late: "#d93b3b", Draft: "#c9cbcd", Received: "#1f9d55", Cancelled: "#c9cbcd" };
-// Column heading -> its place in an order
-const ORDER_COLUMNS = [["PO no.", 0], ["Vendor", 1], ["Order date", 2], ["Delivery", 3], ["Warehouse", 4], ["Status", 5], ["Received", 6], ["Total", 7]];
-const FILTERABLE = { Status: 5, Vendor: 1, Warehouse: 4 };
-const orders = { filters: {}, find: "", group: "", sort: 2, up: false, picked: new Set() };
+const NEWEST = { by: "Order date", up: false };
 
 const taka = (n) => `৳ ${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
 const shortDate = (d) => { const [y, m, day] = d.split("-"); return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
@@ -115,96 +120,55 @@ function openAppPage(slug) {
   shownPage = id;
   openOnly(app);
   setTimeout(() => document.querySelector("[data-app-page].active").scrollIntoView({ block: "nearest" }), 300); // once the older app has folded
-  resetOrders();
-  if (before) showSkeleton();
-}
-function showSkeleton() {
-  $("po-scroll").setAttribute("aria-busy", "true");
-  const bar = (w) => `<i class="po-bone" style="width:${w}px"></i>`;
-  $("po-rows").innerHTML = Array.from({ length: PAGE_SIZE }, (_, i) => `<tr class="po-loading" aria-hidden="true">${[16, 88, 96 + ((i * 37) % 48), 72, 72, 64 + ((i * 23) % 28), 72 + ((i * 29) % 32), 72, 76, 64].map((w) => `<td>${bar(w)}</td>`).join("")}</tr>`).join("");
-  loadTimer = setTimeout(() => { drawOrders(); $("po-rows").classList.add("po-ready"); }, 700);
+  orderList.reset(NEWEST);
+  if (before) orderList.load();
 }
 
-// Toolbar: real menus laid over the designed buttons
-function menu(label, choices, value, attr, all) {
-  return `<label class="po-drop${value ? " on" : ""}"><span>${esc(value ? `${label}: ${value}` : label)}</span>${icon("select-chevron")}<select aria-label="${label}" ${attr}><option value="">${all}</option>${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
-}
-function drawOrderTools() {
-  $("po-filters").innerHTML = Object.entries(FILTERABLE).map(([label, at]) => menu(label, [...new Set(ORDERS.map((o) => o[at]))].sort(), orders.filters[label], `data-po-filter="${label}"`, label === "Status" ? "All statuses" : `All ${label.toLowerCase()}s`)).join("")
-    + `<button type="button" class="po-add">${icon("add-filter")}Add filter</button>`
-    + (Object.values(orders.filters).some(Boolean) || orders.find ? '<button type="button" class="po-add" data-po-clear>Clear</button>' : "");
-  $("po-group").innerHTML = menu("Group by", Object.keys(FILTERABLE), orders.group, "data-po-group", "No grouping");
-}
-
-const visibleOrders = () => {
-  const find = orders.find.trim().toLowerCase();
-  const list = ORDERS.filter((o) => Object.entries(orders.filters).every(([label, v]) => !v || o[FILTERABLE[label]] === v) && (!find || `${o[0]} ${o[1]} ${o[4]} ${o[5]}`.toLowerCase().includes(find)));
-  const compare = (a, b) => (typeof a === "string" ? a.localeCompare(b) : (a ?? -1) - (b ?? -1));
-  list.sort((a, b) => compare(a[orders.sort], b[orders.sort]) * (orders.up ? 1 : -1));
-  return orders.group ? list.sort((a, b) => compare(a[FILTERABLE[orders.group]], b[FILTERABLE[orders.group]])) : list;
-};
-const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
-
-function drawOrders() {
-  clearTimeout(loadTimer);
-  $("po-scroll").removeAttribute("aria-busy");
-  $("po-rows").classList.remove("po-ready");
-  const list = visibleOrders(), all = list.length === ORDERS.length, picked = list.filter((o) => orders.picked.has(o[0])).length;
-  $("po-head").innerHTML = `<tr><th scope="col">${tick(list.length && picked === list.length, "Select all orders", "data-po-all")}</th>${ORDER_COLUMNS.map(([name, at]) => {
-    const on = at === orders.sort;
-    return `<th scope="col"${on ? ` aria-sort="${orders.up ? "ascending" : "descending"}"` : ""}><button type="button" data-po-sort="${at}">${name}${on ? icon("sort-down") : ""}</button></th>`;
-  }).join("")}<th scope="col">Action</th></tr>`;
-  let last = null;
-  $("po-rows").innerHTML = list.map((o) => {
-    const [no, vendor, ordered, due, place, status, got, total] = o, name = orders.group && o[FILTERABLE[orders.group]];
-    const head = name && name !== last ? `<tr class="po-band"><th scope="colgroup" colspan="10">${esc(name)} <small>${list.filter((x) => x[FILTERABLE[orders.group]] === name).length}</small></th></tr>` : "";
-    last = name;
-    return `${head}<tr${orders.picked.has(no) ? ' class="po-picked"' : ""} data-po="${no}"><td>${tick(orders.picked.has(no), `Select ${no}`, "data-po-pick")}</td><th scope="row">${no}</th><td>${esc(vendor)}</td><td>${shortDate(ordered)}</td><td>${shortDate(due)}</td><td>${esc(place)}</td><td><span class="po-status" style="--dot:${ORDER_DOT[status]}">${status}</span></td><td><span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span></td><td>${taka(total)}</td><td><span class="po-do"><button type="button" class="po-view" aria-label="View ${no}">View</button><button type="button" class="po-dots" aria-label="More actions for ${no}">${icon("more-vertical")}</button></span></td></tr>`;
-  }).join("") || '<tr class="po-none"><td colspan="10">No orders match these filters.</td></tr>';
-  document.querySelector("[data-po-all]").indeterminate = picked > 0 && picked < list.length;
-  $("po-count").textContent = (all ? `Showing 1–${list.length} of ${ORDER_TOTAL} orders` : `Showing ${list.length} of the ${ORDERS.length} sample orders`) + (picked ? ` · ${picked} selected` : "");
-  $("po-page").textContent = all ? `Page 1 of ${Math.ceil(ORDER_TOTAL / PAGE_SIZE)}` : "Page 1 of 1";
-  $("po-next").disabled = !all;
-  $("po-next").querySelector("img").src = `assets/page-next${all ? "" : "-off"}.svg`;
-}
-function drawAllOrders() { drawOrderTools(); drawOrders(); }
-function resetOrders() {
-  Object.assign(orders, { filters: {}, find: "", group: "", sort: 2, up: false });
-  orders.picked.clear();
-  $("po-search").value = "";
-  drawAllOrders();
-  $("po-scroll").scrollTo(0, 0);
-}
-drawAllOrders();
-
-$("po-bar").addEventListener("change", (e) => {
-  const { poFilter } = e.target.dataset;
-  if (poFilter) orders.filters[poFilter] = e.target.value;
-  else if ("poGroup" in e.target.dataset) orders.group = e.target.value;
-  else return;
-  drawAllOrders();
-  $("po-scroll").scrollTop = 0;
-  $("po-bar").querySelector(poFilter ? `[data-po-filter="${poFilter}"]` : "[data-po-group]").focus({ preventScroll: true });
+/* ---------- The list ---------- */
+const orderGot = ([, , , , , status, got]) => `<span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span>`;
+const orderList = makeTable($("po-page-view"), {
+  id: "po", noun: "order", items: () => ORDERS, idOf: (o) => o[0], text: (o) => `${o[0]} ${o[1]} ${o[4]} ${o[5]}`, page: () => shownPage, sum: (o) => o[7], none: () => "No orders yet. Click Add to create one.",
+  tickWidth: [39, 38], actionColumn: { w: [81, 84] }, filters: ["Status", "Vendor", "Warehouse"], groups: ["Status", "Vendor", "Warehouse"], sort: NEWEST, size: 16,
+  columns: [
+    column("PO no.", "text", (o) => o[0], { w: [111, 104] }),
+    column("Vendor", "pick", (o) => o[1], { w: [190, 148], cls: "c-strong" }),
+    column("Order date", "date", (o) => o[2], { show: (o) => shortDate(o[2]), w: [96, 94] }),
+    column("Delivery", "date", (o) => o[3], { show: (o) => shortDate(o[3]), w: [126, 92] }),
+    column("Warehouse", "pick", (o) => o[4], { w: [111, 106] }),
+    column("Status", "pick", (o) => o[5], { show: (o) => `<span class="po-status" style="--dot:${ORDER_DOT[o[5]]}">${o[5]}</span>`, w: [139, 124] }),
+    column("Received", "number", (o) => o[6], { show: orderGot, out: (o) => (o[6] === null ? "" : `${o[6]}%`), w: [111, 98] }),
+    column("Total", "number", (o) => o[7], { show: (o) => taka(o[7]), w: [126, 104], cls: "c-amount" }),
+  ],
+  button: () => "View", open: (o) => openOrderRow(o[0]),
+  more: (o) => [...(o[5] === "Pending approval" ? [["approve", "Approve"]] : []), ["edit", "Edit"], ["copy", "Duplicate"], ...(["Received", "Cancelled"].includes(o[5]) ? [] : [["cancel", "Cancel order"]]), ["delete", "Delete", "danger"]],
+  act: (o, what) => (what === "edit" ? openOrderRow(o[0], true) : changeOrders([o], what)),
+  bulk: (list) => [...(list.some((o) => o[5] === "Pending approval") ? [["approve", "Approve"]] : []), ["delete", "Delete", "danger"]],
+  actAll: (list, what) => changeOrders(list, what),
 });
-$("po-search").addEventListener("input", (e) => { orders.find = e.target.value; drawAllOrders(); $("po-scroll").scrollTop = 0; });
-$("po-page-view").addEventListener("click", (e) => {
-  const sort = e.target.closest("[data-po-sort]");
-  if (e.target.closest("[data-po-clear]")) return resetOrders();
-  if (sort) {
-    const at = +sort.dataset.poSort;
-    orders.up = at === orders.sort ? !orders.up : at === 1 || at === 4 || at === 5; // names start A to Z, dates and numbers highest first
-    orders.sort = at;
-    drawOrders();
-    $("po-head").querySelector(`[data-po-sort="${at}"]`).focus({ preventScroll: true });
+// Changes one or many orders. The message can take it back.
+function changeOrders(list, what) {
+  const before = ORDERS.map((o) => [...o]), waiting = list.filter((o) => o[5] === "Pending approval"), one = list[0][0];
+  let done = list, title;
+  if (what === "approve") {
+    done = waiting;
+    for (const o of done) o[5] = "Approved";
+    title = "approved";
+  } else if (what === "cancel") {
+    for (const o of done) { o[5] = "Cancelled"; o[6] = null; }
+    title = "cancelled";
+  } else if (what === "delete") {
+    const gone = new Set(list);
+    ORDERS.splice(0, ORDERS.length, ...ORDERS.filter((o) => !gone.has(o)));
+    title = "deleted";
+  } else { // a draft with the next number, on top of the list
+    const no = `PO-2026-${String(Math.max(...ORDERS.map((o) => +o[0].slice(-4))) + 1).padStart(4, "0")}`, [, vendor, , due, place, , , total] = list[0], today = new Date().toLocaleDateString("en-CA");
+    ORDERS.unshift([no, vendor, today, due > today ? due : today, place, "Draft", 0, total]);
+    title = "duplicated";
   }
-});
-$("po-page-view").addEventListener("change", (e) => {
-  if (!e.target.matches(".po-tick")) return;
-  const row = e.target.closest("[data-po]"), numbers = row ? [row.dataset.po] : visibleOrders().map((o) => o[0]);
-  for (const no of numbers) if (e.target.checked) orders.picked.add(no); else orders.picked.delete(no);
-  drawOrders();
-  (row ? $("po-rows").querySelector(`[data-po="${row.dataset.po}"] .po-tick`) : $("po-head").querySelector(".po-tick")).focus({ preventScroll: true });
-});
+  orderList.draw();
+  const skipped = list.length - done.length;
+  showToast(done.length === 1 ? `Order ${title}` : `${plural(done.length, "order")} ${title}`, what === "copy" ? `${ORDERS[0][0]} is a draft copy of ${one}` : skipped ? `${skipped} not waiting for approval, so left as they were` : done.length === 1 ? `${done[0][0]} · ${done[0][1]}` : "Undo to put them back", ["Undo", () => { ORDERS.splice(0, ORDERS.length, ...before); orderList.draw(); }]);
+}
 
 // Other places that lead here
 [...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps", "purchase-orders"));

@@ -1,91 +1,30 @@
 // Draws Scheduled tasks and Prompt library: the list (#ai/scheduled), a record (#ai/scheduled/task-0008) and the form for a new one (#ai/scheduled/new).
-const PAGE_ROWS = 10;
-const aiLists = {}; // page -> { draw, reset }
+const aiLists = {}; // page -> its table (table.js)
 const recordPath = (key, x) => `${key}/${x.id.toLowerCase()}`;
 
 /* ---------- List ---------- */
-function makeAiList(key) {
-  const page = AI_PAGES[key], root = $(`ai-${key}`), one = (part) => root.querySelector(`[data-part="${part}"]`), cols = page.columns.length + 2;
-  const view = { filters: {}, find: "", group: "", sort: 0, up: key === "prompts", page: 1, picked: new Set() };
-  root.innerHTML = `<div class="po-bar"><div data-part="filters"></div><div class="po-tools"><div data-part="group"></div>
-      <label class="po-find"><input type="search" autocomplete="off" aria-label="Search ${page.noun}s" placeholder="Search" />${icon("search-line")}</label><button type="button" class="po-cols" aria-label="Columns">${icon("columns")}</button></div></div>
-    <div class="od-split"><div class="po-box"><div class="po-scroll" data-part="scroll"><table class="al-${key}"><colgroup>${"<col />".repeat(cols)}</colgroup><thead data-part="head"></thead><tbody data-part="rows"></tbody></table></div>
-      <div class="po-foot"><span data-part="count" role="status"></span><span class="po-rows-per">Rows per page<label>${PAGE_ROWS}${icon("select-chevron-12")}<select aria-label="Rows per page"><option>${PAGE_ROWS}</option><option disabled>20</option><option disabled>50</option></select></label></span>
-        <span class="po-pages"><span data-part="of"></span><button type="button" data-turn="-1" aria-label="Previous page">${icon("page-prev-off")}</button><button type="button" data-turn="1" aria-label="Next page">${icon("page-next")}</button></span></div></div></div>`;
-  const search = root.querySelector(".po-find input"), narrowed = () => Boolean(view.find || Object.values(view.filters).some(Boolean));
-  const compare = (a, b) => (typeof a === "string" ? a.localeCompare(b) : a - b);
-  const visible = () => {
-    const find = view.find.trim().toLowerCase(), value = page.columns[view.sort][1], group = page.groups[view.group];
-    const list = page.items.filter((x) => Object.entries(view.filters).every(([name, v]) => !v || page.filters[name](x) === v) && (!find || `${x.id} ${x.name} ${x.about} ${x.agent ?? x.group} ${x.by}`.toLowerCase().includes(find)));
-    list.sort((a, b) => compare(value(a), value(b)) * (view.up ? 1 : -1));
-    return group ? list.sort((a, b) => compare(group(a), group(b))) : list;
-  };
-  function drawTools() {
-    one("filters").innerHTML = Object.entries(page.filters).map(([name, value]) => menu(name, [...new Set(page.items.map(value))].sort(), view.filters[name], `data-filter-by="${name}"`, `Any ${name.toLowerCase()}`)).join("")
-      + `<button type="button" class="po-add">${icon("add-filter")}Add filter</button>${narrowed() ? '<button type="button" class="po-add" data-clear>Clear</button>' : ""}`;
-    one("group").innerHTML = menu("Group by", Object.keys(page.groups), view.group, "data-group-by", "No grouping");
-  }
-  function drawRows() {
-    const list = visible(), pages = Math.max(1, Math.ceil(list.length / PAGE_ROWS)), group = page.groups[view.group], picked = list.filter((x) => view.picked.has(x.id)).length;
-    view.page = Math.max(1, Math.min(view.page, pages));
-    const shown = list.slice((view.page - 1) * PAGE_ROWS, view.page * PAGE_ROWS);
-    one("head").innerHTML = `<tr><th scope="col">${tick(list.length && picked === list.length, `Select all ${page.noun}s`, "data-all")}</th>${page.columns.map(([name], i) => `<th scope="col"${i === view.sort ? ` aria-sort="${view.up ? "ascending" : "descending"}"` : ""}><button type="button" data-sort="${i}">${name}${i === view.sort ? icon("sort-down") : ""}</button></th>`).join("")}<th scope="col">Action</th></tr>`;
-    one("head").querySelector(".po-tick").indeterminate = picked > 0 && picked < list.length;
-    let last = null;
-    one("rows").innerHTML = shown.map((x) => {
-      const name = group?.(x), band = group && name !== last ? `<tr class="po-band"><th scope="colgroup" colspan="${cols}">${esc(name)} <small>${list.filter((y) => group(y) === name).length}</small></th></tr>` : "";
-      last = name;
-      return `${band}<tr data-id="${x.id}"${view.picked.has(x.id) ? ' class="po-picked"' : ""}><td>${tick(view.picked.has(x.id), `Select ${x.id}`, "data-pick")}</td><th scope="row">${x.id}</th>${page.columns.slice(1).map(([, , show]) => `<td>${show(x)}</td>`).join("")}<td><span class="po-do"><button type="button" class="po-view" aria-label="${page.button} ${esc(x.name)}">${page.button}</button><button type="button" class="po-dots" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(x.name)}">${icon("more-vertical")}</button></span></td></tr>`;
-    }).join("") || `<tr class="po-none"><td colspan="${cols}">${narrowed() ? `No ${page.noun}s match these filters.` : `No ${page.noun}s yet. Click ${page.action} to add one.`}</td></tr>`;
-    one("count").textContent = `Showing ${shown.length} of ${list.length} ${page.noun}${list.length === 1 ? "" : "s"}${picked ? ` · ${picked} selected` : ""}`;
-    one("of").textContent = `Page ${view.page} of ${pages}`;
-    for (const [step, open, img] of [[-1, view.page > 1, "page-prev-off"], [1, view.page < pages, `page-next${view.page < pages ? "" : "-off"}`]]) {
-      const b = root.querySelector(`[data-turn="${step}"]`);
-      b.disabled = !open;
-      b.classList.toggle("turn-on", open && step < 0);
-      b.querySelector("img").src = `assets/${img}.svg`;
-    }
-  }
-  const draw = () => { drawTools(); drawRows(); };
-  const reset = (newest) => { // newest: also sort so that a record just made comes first
-    Object.assign(view, { filters: {}, find: "", group: "", page: 1 }, newest && { sort: 0, up: false });
-    search.value = "";
-    draw();
-    one("scroll").scrollTo(0, 0);
-  };
-  root.addEventListener("change", (e) => {
-    const { filterBy } = e.target.dataset, row = e.target.closest("[data-id]");
-    if (e.target.matches(".po-tick")) {
-      for (const id of row ? [row.dataset.id] : visible().map((x) => x.id)) if (e.target.checked) view.picked.add(id); else view.picked.delete(id);
-      drawRows();
-      return (row ? one("rows").querySelector(`[data-id="${row.dataset.id}"] .po-tick`) : one("head").querySelector(".po-tick")).focus({ preventScroll: true });
-    }
-    if (filterBy) view.filters[filterBy] = e.target.value; else if ("groupBy" in e.target.dataset) view.group = e.target.value; else return;
-    view.page = 1;
-    draw();
-    root.querySelector(filterBy ? `[data-filter-by="${filterBy}"]` : "[data-group-by]").focus({ preventScroll: true });
+for (const [key, page] of Object.entries(AI_PAGES)) {
+  const { noun, size, tickWidth, actionColumn, sort, columns, filters, groups, more } = page;
+  aiLists[key] = makeTable($(`ai-${key}`), {
+    id: `ai-${key}`, noun, size, tickWidth, actionColumn, sort, columns, filters, groups, more,
+    items: () => page.items, idOf: (x) => x.id, nameOf: (x) => x.name, text: (x) => `${x.id} ${x.name} ${x.about} ${x.agent ?? x.group} ${x.by}`, page: () => pageSlug(page.title), none: () => `No ${noun}s yet. Click ${page.action} to add one.`,
+    button: () => page.button, press: (x) => recordAction(key, x, key === "prompts" ? "use" : "open"), open: (x) => recordAction(key, x, "open"), act: (x, what) => recordAction(key, x, what),
+    bulk: (list) => [...(key === "scheduled" ? [list.some((x) => x.on) ? ["pause", "Pause"] : ["resume", "Resume"]] : []), ["delete", "Delete", "danger"]],
+    actAll: (list, what) => changeRecords(key, list, what),
   });
-  search.addEventListener("input", () => { view.find = search.value; view.page = 1; draw(); });
-  root.addEventListener("click", (e) => {
-    const b = e.target.closest("button"), row = e.target.closest("[data-id]"), { sort, turn } = b?.dataset ?? {};
-    if (b && "clear" in b.dataset) return reset();
-    if (turn) { view.page += +turn; drawRows(); one("scroll").scrollTop = 0; return; }
-    if (sort) {
-      view.up = +sort === view.sort ? !view.up : Boolean(page.columns[sort][3]);
-      view.sort = +sort;
-      drawRows();
-      return one("head").querySelector(`[data-sort="${sort}"]`).focus({ preventScroll: true });
-    }
-    if (!row || e.target.closest("td:first-child")) return;
-    const x = page.items.find((y) => y.id === row.dataset.id);
-    if (b?.matches(".po-dots")) popMenu(b, x.name, page.more(x), (what) => recordAction(key, x, what), e.detail === 0);
-    else if (b && key === "prompts") recordAction(key, x, "use");
-    else recordAction(key, x, "open");
-  });
-  aiLists[key] = { draw, reset };
-  draw();
 }
-for (const key of Object.keys(AI_PAGES)) makeAiList(key);
+// Ticked rows: pause, resume or delete them together
+function changeRecords(key, list, what) {
+  const { items, noun } = AI_PAGES[key], before = [...items], were = list.map((x) => x.on);
+  if (what === "delete") items.splice(0, items.length, ...items.filter((x) => !list.includes(x)));
+  else for (const x of list) x.on = what === "resume";
+  aiLists[key].draw();
+  showToast(`${plural(list.length, noun)} ${{ delete: "deleted", pause: "paused", resume: "resumed" }[what]}`, list.length === 1 ? list[0].name : "Undo to put them back", ["Undo", () => {
+    if (what === "delete") items.splice(0, items.length, ...before);
+    else list.forEach((x, i) => { x.on = were[i]; });
+    aiLists[key].draw();
+  }]);
+}
 
 /* ---------- What the buttons do ---------- */
 function recordAction(key, x, what) {
@@ -182,7 +121,7 @@ function createRecord(draftOnly) {
   }
   history.replaceState(null, "", `#ai/${key}`); // Back shouldn't return to the finished form
   syncView();
-  aiLists[key].reset(Boolean(made));
+  aiLists[key].reset(made && { by: AI_PAGES[key].columns[0].name, up: false }); // so the new one comes first
   const [title, text] = draftOnly ? ["Saved as draft", () => "You can finish this task later."] : page.saved;
   showToast(title, text(made ?? { name: "" }), made ? ["View", () => goTo("SIM AI", recordPath(key, made))] : undefined);
 }
@@ -253,6 +192,8 @@ function openAiPage(key, detail) {
   $("ai-record").hidden = $("ar-crumb").hidden = $("ar-actions").hidden = !open;
   if (page) document.body.classList.add("view-apps"); // laid out like the pages in Apps
   document.body.classList.toggle("in-record", open);
+  if (page) $("po-more").hidden = open; // the list has its table options there
+  document.body.classList.toggle("in-ai-list", Boolean(page) && !open);
   if (!open) { record = null; recordAt = ""; return; }
   $("page-primary").hidden = true;
   $("ar-back").textContent = page.title;

@@ -32,6 +32,7 @@ function setAppAi(open) {
   if (open) {
     if (orderPanel) openOrderPanel(null);
     openCustomize(false);
+    for (const t of tables) t.customize(false);
   }
   $("oa").parentElement.classList.toggle("oa-open", open);
   aiButton.classList.toggle("oa-on", open);

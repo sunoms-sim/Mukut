@@ -89,43 +89,5 @@ function applySetup() {
   $("od-gear").focus({ preventScroll: true });
 }
 
-// Dragging by the dots, for columns here and for the order's lines. done(from, to) gets the old and new place.
-function sortable(root, item, grip, done) {
-  root.addEventListener("pointerdown", (e) => {
-    const handle = e.target.closest(grip), row = handle?.closest(item);
-    if (!row || e.button) return;
-    e.preventDefault();
-    const list = row.parentElement, from = [...list.children].indexOf(row);
-    row.classList.add("dragging");
-    const move = (ev) => {
-      const over = [...list.children].find((r) => r !== row && ev.clientY >= r.getBoundingClientRect().top && ev.clientY < r.getBoundingClientRect().bottom);
-      if (!over) return;
-      const box = over.getBoundingClientRect(), after = ev.clientY > box.top + box.height / 2;
-      if (after && row.nextElementSibling !== over.nextElementSibling) over.after(row);
-      else if (!after && row.previousElementSibling !== over.previousElementSibling) over.before(row);
-    };
-    const end = () => {
-      removeEventListener("pointermove", move);
-      removeEventListener("pointerup", end);
-      removeEventListener("pointercancel", end);
-      row.classList.remove("dragging");
-      const to = [...list.children].indexOf(row);
-      if (to !== from) done(from, to);
-    };
-    addEventListener("pointermove", move);
-    addEventListener("pointerup", end);
-    addEventListener("pointercancel", end);
-  });
-  root.addEventListener("keydown", (e) => {
-    const handle = e.target.closest(grip), step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
-    if (!handle || !step) return;
-    e.preventDefault();
-    const row = handle.closest(item), list = row.parentElement, from = [...list.children].indexOf(row), to = from + step;
-    if (to < 0 || to >= list.children.length) return;
-    done(from, to);
-    root.querySelectorAll(grip)[to]?.focus({ preventScroll: true });
-  });
-}
-const moveIn = (list, from, to) => list.splice(to, 0, list.splice(from, 1)[0]);
 sortable($("cz-body"), "li", ".cz-grip", (from, to) => { moveIn(setupDraft.setup.columns, from, to); drawSetup(); });
 sortable($("od-panel"), "tr", ".oe-grip", (from, to) => { moveIn(orderDraft.lines, from, to); showOrderTab(orderTab); });
