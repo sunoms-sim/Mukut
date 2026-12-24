@@ -1,0 +1,112 @@
+// The More button on every Pinned and Recent item in the sidebar: pin, unpin and delete. Changes last until the page is refreshed.
+const SIDE_LISTS = [["ai-pinned", "ai-recent", "chat"], ["rep-pinned", "rep-recent", "report"]];
+const itemTitle = (row) => row.querySelector(".side-item").textContent.trim();
+const pairOf = (row) => SIDE_LISTS.find((pair) => pair.includes(row.parentElement.id));
+
+function addMoreButton(item) {
+  const row = document.createElement("div");
+  row.className = "side-row";
+  item.replaceWith(row);
+  row.append(item);
+  row.insertAdjacentHTML("beforeend", `<button type="button" class="side-more" aria-haspopup="menu" aria-expanded="false" aria-label="More options for ${esc(itemTitle(row))}">${icon("more-vertical")}</button>`);
+}
+for (const [pinned, recent, kind] of SIDE_LISTS) for (const id of [pinned, recent]) {
+  const list = $(id), dress = () => [...list.children].filter((el) => el.matches(".side-item")).forEach(addMoreButton);
+  list.dataset.empty = id === pinned ? "Nothing pinned yet" : `No recent ${kind}s`;
+  dress();
+  new MutationObserver(dress).observe(list, { childList: true }); // a new chat joins the list by itself
+}
+
+// Rows open and close their own space, so the rest of the list glides
+function growRow(row) {
+  const height = row.offsetHeight;
+  row.classList.add("moving");
+  Object.assign(row.style, { height: "0px", opacity: 0 });
+  row.offsetHeight;
+  Object.assign(row.style, { height: `${height}px`, opacity: 1 });
+  setTimeout(() => { row.classList.remove("moving"); row.removeAttribute("style"); }, 240);
+}
+function shrinkRow(row, then) {
+  row.classList.add("moving");
+  row.style.height = `${row.offsetHeight}px`;
+  row.offsetHeight;
+  Object.assign(row.style, { height: "0px", opacity: 0 });
+  setTimeout(() => { row.classList.remove("moving"); row.removeAttribute("style"); then(); }, 230);
+}
+const unfold = (list) => document.querySelector(`.fold [aria-controls="${list.id}"]`).setAttribute("aria-expanded", "true");
+
+function pinRow(row) {
+  const [pinned, recent] = pairOf(row), to = $(row.parentElement.id === pinned ? recent : pinned);
+  shrinkRow(row, () => {
+    to.prepend(row);
+    unfold(to);
+    growRow(row);
+    row.querySelector(".side-item").focus({ preventScroll: true, focusVisible: false });
+  });
+}
+function deleteRow(row) {
+  const list = row.parentElement, after = row.nextElementSibling, [pinned, , kind] = pairOf(row), title = itemTitle(row), { chat: id } = row.querySelector(".side-item").dataset;
+  const wasOpen = Boolean(id) && location.hash === `#ai/${id}`;
+  shrinkRow(row, () => row.remove());
+  if (wasOpen) goTo("SIM AI"); // its page goes too: start fresh
+  if (id) for (const place of Object.values(aiPlaces)) if (place.chat?.id === id) place.chat = null;
+  showToast(kind === "chat" ? "Chat deleted" : `Removed from ${list.id === pinned ? "Pinned" : "Recent"}`, title, ["Undo", () => {
+    list.insertBefore(row, after?.parentElement === list ? after : null);
+    unfold(list);
+    growRow(row);
+    if (wasOpen) goTo("SIM AI", id);
+  }]);
+}
+
+let sideMenu = null;
+function closeSideMenu(focus) {
+  if (!sideMenu) return;
+  const { el, button } = sideMenu;
+  sideMenu = null;
+  el.remove();
+  button.setAttribute("aria-expanded", "false");
+  button.parentElement.classList.remove("on");
+  if (focus) button.focus({ preventScroll: true });
+}
+function openSideMenu(button, byKey) {
+  const row = button.parentElement, pinned = pairOf(row)[0] === row.parentElement.id, el = document.createElement("div");
+  el.className = "side-menu";
+  el.setAttribute("role", "menu");
+  el.setAttribute("aria-label", itemTitle(row));
+  el.innerHTML = `<button type="button" role="menuitem" data-do="pin">${icon(pinned ? "unpin" : "pin")}${pinned ? "Unpin" : "Pin"}</button><button type="button" role="menuitem" class="danger" data-do="delete">${icon("trash-red")}Delete</button>`;
+  document.body.append(el);
+  const r = button.getBoundingClientRect(), below = r.bottom + 4 + el.offsetHeight < innerHeight - 8;
+  el.style.left = `${Math.min(r.left, innerWidth - el.offsetWidth - 8)}px`;
+  el.style.top = `${below ? r.bottom + 4 : r.top - 4 - el.offsetHeight}px`;
+  button.setAttribute("aria-expanded", "true");
+  row.classList.add("on");
+  sideMenu = { el, button };
+  if (byKey) el.firstElementChild.focus();
+  el.addEventListener("click", (e) => {
+    const what = e.target.closest("[data-do]")?.dataset.do;
+    if (!what) return;
+    closeSideMenu();
+    if (what === "pin") pinRow(row); else deleteRow(row);
+  });
+}
+$("side").addEventListener("click", (e) => {
+  const button = e.target.closest(".side-more");
+  if (!button) return;
+  const again = sideMenu?.button === button;
+  closeSideMenu();
+  if (!again) openSideMenu(button, e.detail === 0); // detail 0: opened with the keyboard
+});
+document.addEventListener("pointerdown", (e) => { if (sideMenu && !e.target.closest(".side-menu, .side-more")) closeSideMenu(); }, true);
+document.addEventListener("keydown", (e) => {
+  if (!sideMenu) return;
+  const items = [...sideMenu.el.children], step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSideMenu(true); }
+  else if (e.key === "Tab") closeSideMenu(true);
+  else if (step) {
+    e.preventDefault();
+    items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+  }
+}, true);
+$("side").addEventListener("scroll", () => closeSideMenu(), true);
+addEventListener("resize", () => closeSideMenu());
+addEventListener("popstate", () => closeSideMenu());

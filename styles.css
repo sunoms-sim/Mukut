@@ -102,7 +102,25 @@ img { display: block; flex-shrink: 0; }
 .side .fold-body + .group.fold { margin-top: 15px; } /* plus the 2px under the last item */
 .fold:has([aria-expanded="false"]) + .fold-body { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
 .fold:has([aria-expanded="false"]) + .fold-body > div { opacity: 0; }
-@media (hover: none) { .fold img { opacity: 1; } }
+.fold-body > div:empty::before { content: attr(data-empty); display: block; padding: 8px 8px 10px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+/* A pinned or recent item, with its More button on hover */
+.side-row { position: relative; transition: height .22s cubic-bezier(.3, .7, .2, 1), opacity .18s; }
+.side-row.moving { overflow: hidden; }
+.side-row .side-item { margin-bottom: 0; }
+.side-row { padding-bottom: 2px; }
+.side-more { position: absolute; top: 6px; right: 4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; opacity: 0; transition: opacity .12s, background-color .12s; }
+.side-more:hover, .side-more[aria-expanded="true"] { background: #dfe2e6; }
+.side-row:is(:hover, .on, :has(:focus-visible)) .side-more { opacity: 1; }
+.side-row:is(:hover, .on, :has(:focus-visible)) .side-item { padding-right: 32px; }
+.side-row.on .side-item { background: var(--bg-2); }
+.side-menu { position: fixed; z-index: 6; width: 152px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 1px 2px #0f172914, 0 8px 24px #0f17291f; animation: side-menu-in .14s ease-out; }
+@keyframes side-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+.side-menu button { width: 100%; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 8px; border-radius: 4px; color: var(--text-2); }
+.side-menu button:is(:hover, :focus) { background: var(--bg-2); color: var(--text); outline: 0; }
+.side-menu .danger, .side-menu .danger:is(:hover, :focus) { color: var(--error); }
+.side-menu .danger:is(:hover, :focus) { background: #fdf0f0; }
+@media (hover: none) { .fold img, .side-row .side-more { opacity: 1; } .side-row .side-item { padding-right: 32px; } }
+@media (prefers-reduced-motion: reduce) { .side-row { transition: none; } .side-menu { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .fold img, .fold-body, .fold-body > div, .fold:has([aria-expanded="false"]) + .fold-body { transition: none; } }
 .edit { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--link); opacity: 0; }
 .group:hover .edit, .edit:focus-visible { opacity: 1; }
