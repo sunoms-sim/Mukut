@@ -11,32 +11,28 @@ const REQUESTS = [
   ["JV-2026-0540", "Month-end accrual · November", "Journal", "Rafiqul Alam", "2026-12-07", "Pending", 2, 2, 320000],
   ["PO-2026-0441", "Label stickers · Dhaka HQ", "Purchase order", "Shamima Nasrin", "2026-12-07", "Pending", 1, 3, 64800],
   ["EXP-2026-0315", "Client dinner · Gulshan", "Expense claim", "Sabbir Ahmed", "2026-12-06", "Pending", 1, 2, 12400],
-  // Not in the design, so the other tabs have something to show
+  // Not in the design, so every status has something to show
   ["PO-2026-0438", "Corrugated cartons · Padma Packaging", "Purchase order", "Rahim Uddin", "2026-12-05", "Approved", 3, 3, 276500],
   ["BILL-2026-1179", "Electricity · Tongi plant", "Bill", "Fatema Begum", "2026-12-04", "Approved", 2, 2, 184200],
   ["EXP-2026-0309", "Forklift repair · Gazipur", "Expense claim", "Kamrul Islam", "2026-12-03", "Approved", 2, 2, 27600],
   ["PAY-2026-0069", "Vendor payment · Karim Steel", "Payment", "Mahmudul Hasan", "2026-12-02", "Approved", 2, 2, 640000],
   ["PR-2026-0091", "Office chairs · Dhaka HQ", "Requisition", "Nusrat Jahan", "2026-12-03", "Rejected", 1, 3, 148000],
   ["EXP-2026-0304", "Team outing · Cox's Bazar", "Expense claim", "Sabbir Ahmed", "2026-12-01", "Rejected", 1, 2, 96500],
-  // 14 older ones waiting, so the Pending tab has all 24 of its requests
+  // 14 older ones waiting, so all 24 open requests are here
   ...["Ink cartridges · Dhaka HQ", "Courier charges · Tongi plant", "Safety shoes · Gazipur", "Pallets · Chattogram WH", "Generator service · Tongi plant", "Printer paper · Dhaka HQ", "Site visit · Khulna"].flatMap((title, i) => [0, 7].map((more) => [title, i + more])).sort((a, b) => a[1] - b[1]).map(([title, i]) => {
     const [head, type, steps] = [["PO", "Purchase order", 3], ["EXP", "Expense claim", 2], ["PR", "Requisition", 3], ["BILL", "Bill", 2]][i % 4];
     return [`${head}-2026-${String({ PO: 432, EXP: 301, PR: 88, BILL: 1165 }[head] - i).padStart(4, "0")}`, i > 6 ? title.replace("·", "refill ·") : title, type, ["Rahim Uddin", "Nusrat Jahan", "Kamrul Islam", "Fatema Begum", "Sabbir Ahmed"][i % 5], `2026-11-${30 - i}`, "Pending", 1 + (i % 2), steps, 8600 + ((i * 7333) % 240) * 1000];
   }),
 ].map(([no, title, type, by, date, status, step, steps, amount]) => ({ no, title, type, by, date, status, step, steps, amount }));
 const REQUEST_DOT = { Pending: "#c97f0a", Overdue: "#d93b3b", Escalated: "#304858", Approved: "#1f9d55", Rejected: "#d93b3b" };
-const REQUEST_TABS = { Pending: (r) => !isDone(r), Approved: (r) => r.status === "Approved", Rejected: (r) => r.status === "Rejected", All: () => true };
 // Where the sample record card opens for each type
 const REQUEST_PAGES = { "Purchase order": "purchase-orders", Bill: "bills", "Expense claim": "expense-claims", Requisition: "requests-for-quote", Payment: "bank-reconciliation", "Credit note": "invoices", Journal: "journal-entries" };
 const isDone = (r) => r.status === "Approved" || r.status === "Rejected";
 const requestDate = (d) => shortDate(d).replace(/^0/, "");
-let requestTab = "Pending";
-
-$("rq-tabs").innerHTML = Object.keys(REQUEST_TABS).map((t) => `<button type="button" role="tab" aria-controls="rq-page" data-rq-tab="${t}">${t}</button>`).join("");
 const requestStatus = (r) => `<span class="po-status" style="--dot:${REQUEST_DOT[r.status]}">${r.status}</span>`;
 const requestList = makeTable($("rq-page"), {
-  id: "rq", noun: "request", items: () => REQUESTS.filter(REQUEST_TABS[requestTab]), idOf: (r) => r.no, text: (r) => `${r.no} ${r.title} ${r.type} ${r.by} ${r.status}`, page: () => "my-approvals", sum: (r) => r.amount, none: () => "Nothing here right now.",
-  tickWidth: [43, 38.5], actionColumn: { w: [90, 99] }, filters: ["Type", "Requested by", "Submitted"], groups: ["Type", "Requested by", "Status"], sort: { by: "Submitted", up: false }, size: 10,
+  id: "rq", noun: "request", items: () => REQUESTS, idOf: (r) => r.no, text: (r) => `${r.no} ${r.title} ${r.type} ${r.by} ${r.status}`, page: () => "my-approvals", sum: (r) => r.amount, none: () => "Nothing here right now.",
+  tickWidth: [43, 38.5], actionColumn: { w: [90, 99] }, filters: ["Type", "Requested by", "Status"], groups: ["Type", "Requested by", "Status"], sort: { by: "Submitted", up: false }, size: 10,
   columns: [
     column("Request", "text", (r) => r.no, { w: [121, 119.5] }),
     column("Title", "text", (r) => r.title, { w: [209, 207], cls: "c-strong" }),
@@ -54,48 +50,25 @@ const requestList = makeTable($("rq-page"), {
   actAll: (list, what) => decideRequests(list.filter((r) => !isDone(r)), what),
 });
 const openRequest = (r) => goTo("Apps", `${REQUEST_PAGES[r.type]}/${ORDER_PAGE}`);
-function openRequestTab(name) {
-  requestTab = name;
-  for (const t of $("rq-tabs").children) {
-    const on = t.dataset.rqTab === name;
-    t.setAttribute("aria-selected", on);
-    t.tabIndex = on ? 0 : -1;
-  }
-  requestList.reset();
-}
-
-// Approve or reject: a single row fades, the requests move to their own tab, and the message offers a way back.
+// Approve or reject: the rows show the new status, and the message offers a way back.
 function decideRequests(list, status, row) {
   const before = list.map((r) => ({ status: r.status, step: r.step })), next = row?.nextElementSibling?.dataset.id || row?.previousElementSibling?.dataset.id, word = status.toLowerCase();
-  if (row?.classList.contains("rq-leaving")) return;
   for (const r of list) Object.assign(r, { status, step: status === "Approved" ? r.steps : r.step });
   showToast(list.length === 1 ? `Request ${word}` : `${plural(list.length, "request")} ${word}`, list.length === 1 ? `${list[0].no} · ${list[0].title}` : taka(list.reduce((sum, r) => sum + r.amount, 0)), ["Undo", () => {
     list.forEach((r, i) => Object.assign(r, before[i]));
     requestList.draw();
   }]);
-  if (!row) return requestList.draw();
-  row.classList.add("rq-leaving");
-  setTimeout(() => {
-    const focused = requestList.rows.contains(document.activeElement);
-    requestList.draw();
-    if (focused) requestList.rows.querySelector(`[data-id="${requestTab === "All" ? list[0].no : next}"] .po-view`)?.focus({ preventScroll: true });
-  }, 220);
+  const focused = row?.contains(document.activeElement);
+  requestList.draw();
+  if (focused) (requestList.rows.querySelector(`[data-id="${list[0].no}"] .po-view`) ?? requestList.rows.querySelector(`[data-id="${next}"] .po-view`))?.focus({ preventScroll: true });
 }
 
-$("rq-tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-rq-tab]"); if (t) openRequestTab(t.dataset.rqTab); });
-$("rq-tabs").addEventListener("keydown", (e) => {
-  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], names = Object.keys(REQUEST_TABS);
-  if (!step) return;
-  e.preventDefault();
-  openRequestTab(names[(names.indexOf(requestTab) + step + names.length) % names.length]);
-  $("rq-tabs").querySelector('[aria-selected="true"]').focus();
-});
 let inApprovals = false;
 function openApprovals(on) {
-  if (on && !inApprovals) openRequestTab("Pending");
+  if (on && !inApprovals) requestList.reset();
   inApprovals = on;
   document.body.classList.toggle("in-approvals", on);
-  $("rq-page").hidden = $("rq-tabs").hidden = !on;
+  $("rq-page").hidden = !on;
   if (!on) return;
   document.body.classList.add("view-apps"); // laid out like a list in Apps
   document.querySelector(".page-head .set-ai").hidden = $("po-more").hidden = false;

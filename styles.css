@@ -1083,12 +1083,8 @@ input.oe-box { min-width: 0; outline-offset: -1px; }
 .ar-prompts tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 760px) { .in-record .crumb { display: none; } }
 
-/* My approvals: looks like the lists in Apps, with tabs under the page header */
-.rq-tabs { flex-shrink: 0; height: 46px; overflow-y: hidden; scrollbar-width: none; }
-.rq-tabs::-webkit-scrollbar { display: none; }
+/* My approvals: looks like the lists in Apps */
 .in-approvals .page-head .po-more { margin-left: auto; }
-.rq tbody tr { transition: opacity .2s; }
-.rq tbody tr.rq-leaving { opacity: 0; }
 
 /* Dashboard */
 #side-home .side-item:first-child:not(.active) img { opacity: .6; } /* this icon is dark, the others are grey */
