@@ -242,6 +242,7 @@ img { display: block; flex-shrink: 0; }
 .bar span { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; }
 .findings { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 4px; background: #eef2f5; font-size: 12px; line-height: 16px; color: var(--text); }
 .findings p { display: flex; gap: 8px; }
+.findings img { margin-top: 1px; }
 .msg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .msg-actions button { height: 40px; padding: 0 16px; border: 1px solid #c9cbcd; border-radius: 4px; background: var(--bg); font-weight: 600; }
 .msg-actions button:hover { background: var(--bg-2); }
