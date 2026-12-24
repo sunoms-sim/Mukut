@@ -102,10 +102,10 @@ function openSideMenu(button, byKey) {
   el.className = "side-menu";
   el.setAttribute("role", "menu");
   el.setAttribute("aria-label", itemTitle(row));
-  el.innerHTML = `<button type="button" role="menuitem" data-do="pin">${icon(pinned ? "unpin" : "pin")}${pinned ? "Unpin" : "Pin"}</button><button type="button" role="menuitem" data-do="rename">${icon("rename")}Rename</button><button type="button" role="menuitem" class="danger" data-do="delete">${icon("trash-red")}Delete</button>`;
+  el.innerHTML = `<button type="button" role="menuitem" data-do="pin">${pinned ? "Unpin" : "Pin"}</button><button type="button" role="menuitem" data-do="rename">Rename</button><button type="button" role="menuitem" class="danger" data-do="delete">Delete</button>`;
   document.body.append(el);
   const r = button.getBoundingClientRect(), below = r.bottom + 4 + el.offsetHeight < innerHeight - 8;
-  el.style.left = `${Math.min(r.left, innerWidth - el.offsetWidth - 8)}px`;
+  el.style.left = `${r.right - el.offsetWidth}px`; // ends where the button ends, so it stays inside the sidebar
   el.style.top = `${below ? r.bottom + 4 : r.top - 4 - el.offsetHeight}px`;
   button.setAttribute("aria-expanded", "true");
   row.classList.add("on");
