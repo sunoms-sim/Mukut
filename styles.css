@@ -10,7 +10,7 @@
 
 :root {
   --bg: #fff; --bg-2: #f3f4f6; --bg-3: #e8eaed; --bg-icon: #e1e2e3; --brand: #304858;
-  --text: #1a1c1e; --text-2: #4a4a4a; --text-3: #7b7f83; --link: #2f6feb; --focus: var(--brand);
+  --text: #1a1c1e; --text-2: #4a4a4a; --text-3: #7b7f83; --link: #2f6feb; --focus: var(--brand); --glide: .32s cubic-bezier(.3, .8, .2, 1);
   --line: #e8eaed; --success: #1f9d55; --error: #d93b3b; --radius: 4px;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -63,9 +63,14 @@ img { display: block; flex-shrink: 0; }
 /* The header stays; the menu under it scrolls (in Apps, only the list under the search box) */
 .side > [data-view], #app-list { flex: 1; min-height: 0; margin: -4px -12px 0; padding: 4px 9px 20px 12px; overflow-y: auto; scrollbar-gutter: stable; }
 .side > [data-view="Apps"] { display: flex; flex-direction: column; padding: 4px 12px 0; overflow: hidden; scrollbar-gutter: auto; }
-.side-closed .side { display: none; }
+/* Collapsing: the sidebar glides under the rail while the page takes its room and the logo appears beside the title */
+.side { transition: margin-left var(--glide), visibility 0s; }
+.side > * { transition: opacity .2s ease-out .06s; }
+.side-closed .side { margin-left: -240px; visibility: hidden; transition: margin-left var(--glide), visibility 0s .32s; }
+.side-closed .side > * { opacity: 0; transition: opacity .16s ease-out; }
 @media (min-width: 761px) { /* Settings always shows its sidebar */
-  .view-setting .side { display: flex; }
+  .view-setting .side { margin-left: 0; visibility: visible; }
+  .view-setting .side > * { opacity: 1; }
   .view-setting .collapse { visibility: hidden; } /* keeps the menu in the same place */
   .view-setting .expand { display: none; }
 }
@@ -77,7 +82,8 @@ img { display: block; flex-shrink: 0; }
 .collapse { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; }
 .collapse:hover { background: var(--bg-2); }
 /* Collapsed: show the logo, swap to the sidebar icon on hover */
-.expand { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; }
+.expand { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; transition: margin-right var(--glide), width var(--glide), opacity .2s ease-out .1s, visibility 0s; }
+body:not(.side-closed) .expand { width: 0; margin-right: calc(-1 * var(--gap)); opacity: 0; visibility: hidden; transition: margin-right var(--glide), width var(--glide), opacity .1s, visibility 0s .32s; }
 .expand-logo { width: 24px; height: 24px; }
 .expand-icon { display: none; }
 .expand:hover, .expand:focus-visible { box-shadow: inset 0 0 0 1px var(--line); }
@@ -132,7 +138,7 @@ img { display: block; flex-shrink: 0; }
 
 /* Page */
 .page { isolation: isolate; flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.page-head { flex-shrink: 0; display: flex; align-items: center; gap: 12px; height: 64px; padding: 1px 16px 0; border-bottom: 1px solid var(--line); }
+.page-head { --gap: 12px; flex-shrink: 0; display: flex; align-items: center; gap: var(--gap); height: 64px; padding: 1px 16px 0; border-bottom: 1px solid var(--line); }
 .page-head h1 { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
 .primary { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 4px; background: var(--brand); color: #fff; font-weight: 600; box-shadow: 0 1px 2px #0f12141f; }
 .primary:hover { background: #263a47; }
@@ -538,7 +544,7 @@ img { display: block; flex-shrink: 0; }
 .rep-none { margin: auto; padding: 24px; text-align: center; color: var(--text-3); }
 @media (max-width: 760px) {
   .rep-head { flex-wrap: wrap; }
-  .view-report .page-head { gap: 8px; }
+  .view-report .page-head { --gap: 8px; }
   .view-report .page-head h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .view-report .set-ai, .view-report .primary { flex-shrink: 0; padding: 0 12px; }
   .view-report .primary { height: 40px; }
@@ -759,7 +765,7 @@ thead:hover .tb-size::after { background: #c9cbcd; }
   .po thead :is(.fz-t, .fz-l, .fz-r) { left: auto; right: auto; z-index: 1; }
   .tb-size { display: none; }
   .in-ai-list .page-head .po-more { display: none; } /* keeps room for the title */
-  .view-apps .page-head { gap: 8px; }
+  .view-apps .page-head { --gap: 8px; }
   .view-apps .page-head h1:has(~ .set-ai) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .view-apps .set-ai, .view-apps .po-switch { display: none; }
   .view-apps .po-more { margin-left: 0; }
@@ -1282,6 +1288,6 @@ input.oe-box { min-width: 0; outline-offset: -1px; }
   .status { margin-left: 44px; }
   .kbd { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { .rail-mark, .rail-tip, .rail-item img, .kpi, .insight, .chat-box { transition: none; } :is(.drawer, .quick), :is(.drawer, .quick)[hidden] { transition: none; } .search, .fade, .thinking i { animation: none; } .switch, .switch::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rail-mark, .rail-tip, .rail-item img, .kpi, .insight, .chat-box, .side, .side > *, .expand { transition: none !important; } :is(.drawer, .quick), :is(.drawer, .quick)[hidden] { transition: none; } .search, .fade, .thinking i { animation: none; } .switch, .switch::before { transition: none; } }
 @media (max-width: 1160px) {
 }

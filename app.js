@@ -125,8 +125,6 @@ document.querySelectorAll(".spark").forEach((el, n) => {
 
 function setSidebar(open, moveFocus = true) {
   document.body.classList.toggle("side-closed", !open);
-  $("expand").hidden = open;
-  if (open && window.revealMenu) revealMenu();
   if (moveFocus) $(open ? "collapse" : "expand").focus({ preventScroll: true });
 }
 $("collapse").addEventListener("click", () => setSidebar(false));
@@ -140,5 +138,4 @@ $("prompt").addEventListener("input", (e) => {
 // On phones the sidebar covers the page, so start with it closed.
 if (window.matchMedia("(max-width: 760px)").matches) {
   document.body.classList.add("side-closed");
-  $("expand").hidden = false;
 }

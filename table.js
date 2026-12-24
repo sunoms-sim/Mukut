@@ -150,7 +150,7 @@ function makeTable(root, spec) {
     table.classList.toggle("tb-wide", hidden > 1);
     // One shadow along the whole column, header included
     const { first, last } = view.layout, cells = head.querySelectorAll("th"), height = Math.min(scroll.clientHeight, table.offsetHeight), on = !phoneTable.matches && cells.length > 2;
-    const place = (side, shows, x) => { const el = find(`[data-shade="${side}"]`); el.classList.toggle("on", Boolean(shows)); if (shows) Object.assign(el.style, { left: `${x}px`, height: `${height}px` }); };
+    const place = (side, shows, x) => { const el = find(`[data-shade="${side}"]`); el.classList.toggle("on", Boolean(shows)); if (x) Object.assign(el.style, { left: `${x}px`, height: `${height}px` }); };
     place("left", on && first && scroll.scrollLeft > 1, on && cells[0].offsetWidth + cells[1].offsetWidth);
     place("right", on && last && hidden - scroll.scrollLeft > 1, on && scroll.clientWidth - cells[cells.length - 1].offsetWidth);
   }
