@@ -134,7 +134,7 @@ const orderList = makeTable($("po-page-view"), {
     column("Vendor", "pick", (o) => o[1], { w: [190, 148], cls: "c-strong" }),
     column("Order date", "date", (o) => o[2], { show: (o) => shortDate(o[2]), w: [96, 94] }),
     column("Delivery", "date", (o) => o[3], { show: (o) => shortDate(o[3]), w: [126, 92] }),
-    column("Warehouse", "pick", (o) => o[4], { w: [111, 106] }),
+    column("Warehouse", "pick", (o) => o[4], { w: [111, 110] }),
     column("Status", "pick", (o) => o[5], { show: (o) => `<span class="po-status" style="--dot:${ORDER_DOT[o[5]]}">${o[5]}</span>`, w: [139, 124] }),
     column("Received", "number", (o) => o[6], { show: orderGot, out: (o) => (o[6] === null ? "" : `${o[6]}%`), w: [111, 98] }),
     column("Total", "number", (o) => o[7], { show: (o) => taka(o[7]), w: [126, 104], cls: "c-amount" }),
