@@ -1,0 +1,51 @@
+// Primary nav: a tile that glides to the page or panel that is open, and one name tag that follows the pointer.
+const rail = document.querySelector(".rail");
+rail.insertAdjacentHTML("afterbegin", '<span class="rail-mark" aria-hidden="true"></span>');
+rail.insertAdjacentHTML("beforeend", '<span class="rail-tip" aria-hidden="true"></span>');
+const railMark = rail.querySelector(".rail-mark"), railTip = rail.querySelector(".rail-tip");
+const SEARCH_KEYS = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+for (const img of rail.querySelectorAll(".rail-item img")) new Image().src = img.src.replace("-default", "").replace(/(-active)?\.svg/, "-active.svg").replace("nav-home-active", "nav-home"); // no blink the first time
+
+const railTop = (el) => el.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+// Called whenever another page or panel is highlighted. The profile photo has its own ring instead of the tile.
+function placeRail(glide = true) {
+  const item = rail.querySelector(".rail-item.active");
+  const jump = !glide || !railMark.classList.contains("on");
+  railMark.classList.toggle("on", Boolean(item));
+  if (!item) return;
+  if (jump) railMark.classList.add("still");
+  railMark.style.transform = `translateY(${railTop(item)}px)`;
+  if (jump) { railMark.offsetTop; railMark.classList.remove("still"); }
+}
+placeRail(false);
+addEventListener("resize", () => placeRail(false));
+
+// The first name waits a moment; while it is showing, it glides straight to the next icon.
+let tipTimer = 0;
+function showRailTip(button, wait) {
+  clearTimeout(tipTimer);
+  if (button.getAttribute("aria-expanded") === "true") return hideRailTip();
+  const shown = railTip.classList.contains("on");
+  tipTimer = setTimeout(() => {
+    const name = button.getAttribute("aria-label");
+    railTip.innerHTML = `${esc(name)}${name === "Search" ? `<kbd>${SEARCH_KEYS}</kbd>` : ""}`;
+    if (!shown) railTip.classList.add("still");
+    railTip.style.top = `${railTop(button) + button.offsetHeight / 2}px`;
+    if (!shown) { railTip.offsetTop; railTip.classList.remove("still"); }
+    railTip.classList.add("on");
+  }, shown ? 0 : wait);
+}
+function hideRailTip(wait = 0) {
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => railTip.classList.remove("on"), wait);
+}
+let tabbing = false; // names also show when moving with the Tab key, but not when a closed panel hands the focus back
+document.addEventListener("keydown", (e) => { tabbing = e.key === "Tab"; }, true);
+document.addEventListener("pointerdown", () => { tabbing = false; }, true);
+for (const button of rail.querySelectorAll("button")) {
+  button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showRailTip(button, 160); });
+  button.addEventListener("pointerleave", () => hideRailTip(90)); // long enough to cross the gap to the next icon
+  button.addEventListener("focus", () => { if (tabbing) showRailTip(button, 0); });
+  button.addEventListener("blur", () => hideRailTip());
+  button.addEventListener("click", () => hideRailTip());
+}

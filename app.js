@@ -34,9 +34,9 @@ const icon = (name) => `<img src="assets/${name}.svg" alt="" />`;
 
 const railItem = ([label, img, { active, badge } = {}]) => `
   <button type="button" class="rail-item${active ? " active" : ""}" aria-label="${esc(label)}"${active ? ' aria-current="page"' : ""}>
-    ${icon(img)}${badge ? `<span class="badge">${badge}</span>` : ""}<span class="tip">${esc(label)}</span>
+    ${icon(img)}${badge ? `<span class="badge">${badge}</span>` : ""}
   </button>`;
-$("rail-top").innerHTML = RAIL_TOP.map(railItem).join("");
+$("rail-top").innerHTML = `${RAIL_TOP.slice(0, 2).map(railItem).join("")}<hr />${RAIL_TOP.slice(2).map(railItem).join("")}`; // actions, then pages
 $("rail-bottom").innerHTML = RAIL_BOTTOM.map(railItem).join("");
 
 $("side-home").innerHTML = SIDE_HOME.map(([label, img, active]) => `

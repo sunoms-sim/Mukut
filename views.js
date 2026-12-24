@@ -46,6 +46,7 @@ function paintRail(panel) {
     if (label === currentView) railButton(label).setAttribute("aria-current", "page");
     else railButton(label).removeAttribute("aria-current");
   }
+  if (window.placeRail) placeRail();
 }
 
 function showView(label) {
