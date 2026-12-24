@@ -20,7 +20,7 @@ body { display: flex; overflow: hidden; background: var(--bg); color: var(--text
 button, input { font: inherit; color: inherit; border: 0; background: none; padding: 0; }
 button { cursor: pointer; text-align: left; }
 :focus-visible { outline-color: var(--focus); }
-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+:is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 :is(.primary, .set-apply):focus-visible { outline-offset: 2px; } /* a clear gap, because the button has the same color */
 img { display: block; flex-shrink: 0; }
 
@@ -910,9 +910,9 @@ thead:hover .tb-size::after { background: #c9cbcd; }
 .os-head b { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; background: var(--bg); font-weight: 500; color: var(--brand); }
 .os-head > div { flex: 1; min-width: 0; padding-top: 1px; }
 .os-head small, .os-stats small { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
-.os-head div button { max-width: 100%; display: flex; align-items: center; gap: 4px; margin-top: 2px; font-weight: 600; color: var(--link); }
+.os-head a { width: fit-content; max-width: 100%; display: flex; text-decoration: none; border-radius: 2px; align-items: center; gap: 4px; margin-top: 2px; font-weight: 600; color: var(--link); }
 .os-head div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.os-head div button:hover span { text-decoration: underline; }
+.os-head a:hover span { text-decoration: underline; }
 .os-close { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; }
 .os-close:hover { background: var(--bg-3); }
 .oa .od-tabs { flex-shrink: 0; }

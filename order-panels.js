@@ -36,7 +36,7 @@ const closeButton = (label) => `<button type="button" class="os-close" data-os-c
 function cardHtml(c, tab) {
   const body = tab ? `<div class="os-log">${timeline(c.activity)}</div>` : `<div class="os-stats">${c.stats.map(([img, label, value]) => `<div><small>${icon(img)}${label}</small><strong>${esc(value)}</strong></div>`).join("")}</div>
     ${c.sections.map(([title, rows]) => `<details open><summary>${title}${icon("os-chevron")}</summary><dl>${rows.map(([k, v, tone]) => `<div><dt>${k}</dt><dd${tone ? ` class="${tone}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl></details>`).join("")}`;
-  return `<div class="os-head"><b>${c.initials}</b><div><small>${c.type}</small><button type="button" data-os-page="${c.page}" title="Open ${c.type.toLowerCase()} page"><span>${esc(c.name)}</span>${icon("os-open")}</button></div>${closeButton(c.type.toLowerCase())}</div>
+  return `<div class="os-head"><b>${c.initials}</b><div><small>${c.type}</small><a href="${VIEWS.Apps.hash}/${c.page}" target="_blank" rel="noopener" title="Open ${c.type.toLowerCase()} page in a new tab"><span>${esc(c.name)}</span>${icon("os-open")}</a></div>${closeButton(c.type.toLowerCase())}</div>
     <div class="od-tabs" role="tablist" aria-label="${c.type}">${["Details", "Activity"].map((t, i) => `<button type="button" role="tab" data-os-tab="${i}" aria-selected="${i === tab}">${t}</button>`).join("")}</div>
     <div class="os-body" role="tabpanel">${body}</div>`;
 }
@@ -63,12 +63,11 @@ function markPanelButtons() {
   $("od-page").querySelectorAll("[data-os]").forEach((b) => b.setAttribute("aria-expanded", b.dataset.os === orderPanel?.kind && (b.dataset.name ?? "") === (orderPanel.name ?? "")));
 }
 $("od-page").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-os], [data-os-close], [data-os-tab], [data-os-page], [data-os-mention]");
+  const b = e.target.closest("[data-os], [data-os-close], [data-os-tab], [data-os-mention]");
   if (!b) return;
-  const { os, name, osTab, osPage } = b.dataset;
+  const { os, name, osTab } = b.dataset;
   if (os) openOrderPanel(b.getAttribute("aria-expanded") === "true" ? null : { kind: os, name });
   else if (osTab) { openOrderPanel(orderPanel, +osTab); $("os").querySelector(`[data-os-tab="${osTab}"]`).focus({ preventScroll: true }); }
-  else if (osPage) goTo("Apps", osPage);
   else if ("osMention" in b.dataset) {
     $("os-comment").setRangeText("@", $("os-comment").selectionStart, $("os-comment").selectionEnd, "end");
     $("os-comment").focus();
