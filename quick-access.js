@@ -1,5 +1,6 @@
 // Quick Access panel: shortcuts to each area's lists. The name opens the list, the plus starts a new one.
 // [shortcut, its page in Apps]. Where Apps has no page of that name, it is the closest one.
+// These are the apps with shortcuts of their own; which apps show is up to quickApps below.
 const QUICK_ACCESS = [
   ["Sales", "qa-sales", [["Quotation", "quotations"], ["Sales order", "sales-orders"], ["Invoice", "invoices"], ["Customer", "customers"]]],
   ["Purchase", "purchase", [["Purchase request", "requests-for-quote"], ["Purchase order", "purchase-orders"], ["Bill", "bills"], ["Vendor", "vendors"]]],
@@ -10,7 +11,7 @@ const QUICK_ACCESS = [
 ];
 
 // The apps in the panel, in order. The star beside an app in the Apps sidebar adds or removes it, until the page is refreshed.
-let quickApps = QUICK_ACCESS.map(([app]) => app);
+let quickApps = ["Sales", "Inventory"];
 // Apps without shortcuts of their own show their pages
 const quickSection = (name) => QUICK_ACCESS.find(([app]) => app === name) ?? APPS.flat().filter(([app]) => app === name).map(([app, img, pages]) => [app, img, pages.map((p) => [p, pageSlug(p)])])[0];
 
