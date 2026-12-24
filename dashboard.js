@@ -167,25 +167,26 @@ $("dash-page").addEventListener("pointerdown", pointChart);
 $("dash-page").addEventListener("pointerleave", () => { dashNote.hidden = true; });
 document.querySelector(".body").addEventListener("scroll", () => { dashNote.hidden = true; }, { passive: true });
 
-// Overview and Dashboard share the Home view; the address says which one is open.
-const [overviewItem, dashboardItem] = $("side-home").children;
-function openDashboard(on) {
+// Overview, Dashboard and My approvals share the Home view; the address says which one is open.
+const HOME_PAGES = ["", "#dashboard", "#approvals"];
+function openDashboard(page) {
+  const on = page === "#dashboard", at = Math.max(0, HOME_PAGES.indexOf(page));
   document.body.classList.toggle("in-dash", on);
   $("dash-page").hidden = !on;
   dashNote.hidden = true;
-  [[overviewItem, !on], [dashboardItem, on]].forEach(([item, active]) => {
-    item.classList.toggle("active", active);
-    if (active) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current");
+  [...$("side-home").children].forEach((item, i) => {
+    item.classList.toggle("active", i === at);
+    if (i === at) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current");
   });
+  if (at) for (const el of [$("chat-start"), $("cards"), document.querySelector(".snapshot")]) el.hidden = true;
   if (!on) return;
-  for (const el of [$("chat-start"), $("cards"), document.querySelector(".snapshot")]) el.hidden = true;
   $("page-title").textContent = "Dashboard";
   document.title = "Dashboard · Mukut";
   document.querySelector(".body").scrollTop = 0;
   drawCharts();
 }
-for (const [item, page] of [[overviewItem, ""], [dashboardItem, "dashboard"]]) item.addEventListener("click", () => {
-  goTo("Home", page);
+[...$("side-home").children].forEach((item, i) => item.addEventListener("click", () => {
+  goTo("Home", HOME_PAGES[i].slice(1));
   if (window.matchMedia("(max-width: 760px)").matches) setSidebar(false, false);
-});
-openDashboard(location.hash === "#dashboard");
+}));
+openDashboard(location.hash);

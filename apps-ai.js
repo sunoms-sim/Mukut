@@ -2,6 +2,7 @@
 // Every question gets the demo message, as in the main chat. The conversations are the same ones as on the SIM AI page; each page remembers which one it was showing.
 const ORDER_PROMPTS = ["Summarise this PO", "Compare prices with last 3 orders", "Draft a follow-up to the vendor"];
 const PANEL_NOTE = "SIM AI can make mistakes. Check important details.";
+const APPROVAL_PROMPTS = ["What should I approve first?", "Summarise my pending requests", "Show overdue approvals"];
 const LIST_PROMPTS = ["Summarise this list", "Show what needs attention", "Compare with last month"];
 $("od-split").insertAdjacentHTML("beforeend", `
   <aside class="oa" id="oa" aria-label="SIM AI">
@@ -22,6 +23,7 @@ $("od-split").insertAdjacentHTML("beforeend", `
   </aside>`);
 
 const aiButton = document.querySelector(".page-head .set-ai");
+const aiBeside = () => currentView === "Apps" || document.body.classList.contains("in-approvals"); // pages with this panel
 const aiPlaces = {}; // one per page: its texts, the chat that is showing, and whether a next question is about the page (the @ tag)
 let aiPlace = { key: "", chat: null, tagged: true }, panelNoteTimer;
 const aiPanel = { scroller: $("oa-talk"), form: $("oa-form"), input: $("oa-input"), reply: null, shown: () => $("oa").parentElement.classList.contains("oa-open") };
@@ -33,7 +35,7 @@ function setAppAi(open) {
   }
   $("oa").parentElement.classList.toggle("oa-open", open);
   aiButton.classList.toggle("oa-on", open);
-  if (currentView === "Apps") aiButton.setAttribute("aria-expanded", open); else aiButton.removeAttribute("aria-expanded");
+  if (aiBeside()) aiButton.setAttribute("aria-expanded", open); else aiButton.removeAttribute("aria-expanded");
 }
 // What the panel shows: the greeting or a conversation
 const panelAbout = () => ({ record: orderRecord(), tag: aiPlace.tagged ? aiPlace.tag : "" });
@@ -66,20 +68,21 @@ function showAiHistory() {
 // Called whenever the page changes: moves the panel to that page and shows what it had there.
 // It stays open while moving between a list and its orders, and closes on leaving Apps.
 function syncAppAi() {
-  if (currentView !== "Apps") {
+  if (!aiBeside()) {
     stopReply(aiPanel);
     setAppAi(false);
     return;
   }
-  const key = orderAt || shownPage, was = aiPlace;
+  const approvals = currentView === "Home", key = approvals ? "approvals" : orderAt || shownPage, was = aiPlace;
   if (key === was.key) return setAppAi(aiPanel.shown());
   stopReply(aiPanel);
-  const open = aiPanel.shown(), name = orderOpen ? "" : APP_PAGES[shownPage].name;
+  const open = aiPanel.shown(), name = orderOpen || approvals ? "" : APP_PAGES[shownPage].name;
   aiPlace = aiPlaces[key] ??= { key, chat: null, tagged: true, ...(orderOpen
     ? { tag: inEntry ? "New PO" : ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
+    : approvals ? { tag: "My approvals", ask: "Ask SIM AI about your approvals…", hello: "How can I help with your approvals?", prompts: APPROVAL_PROMPTS }
     : { tag: name, ask: "Ask SIM AI about this list…", hello: `How can I help with ${/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}?`, prompts: LIST_PROMPTS }) };
   setAppAi(false);
-  $(orderOpen ? "od-split" : "po-split").append($("oa"));
+  $(orderOpen ? "od-split" : approvals ? "rq-split" : "po-split").append($("oa"));
   setAppAi(open);
   setAiQuestion("");
   showAiChat(aiPlace.chat);
@@ -100,7 +103,7 @@ function askAppAi(text) {
 
 // In Apps the header's AI button opens this panel; on other pages it still starts a new chat.
 aiButton.addEventListener("click", (e) => {
-  if (currentView !== "Apps") return;
+  if (!aiBeside()) return;
   e.stopPropagation();
   setAppAi(!aiPanel.shown());
   if (aiPanel.shown() && !aiPlace.chat) aiPlace.tagged = true; // opened afresh: about this page again

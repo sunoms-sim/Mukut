@@ -92,7 +92,7 @@ function showLoading() {
   loadedPages.add(key);
   if (seen || inEntry || $("po-scroll").getAttribute("aria-busy")) return;
   if (currentView === "SIM AI" && chat && !SAMPLE_CHATS[location.hash.split("/")[1]]) return;
-  const parts = { Home: ["snapshot", "cards", "dash"], "SIM AI": ["suggested", "ai-page", "threads"], Apps: ["po", "od"], Report: ["rep", "pl"], Setting: ["set"] }[currentView];
+  const parts = { Home: ["snapshot", "cards", "dash", "rq"], "SIM AI": ["suggested", "ai-page", "threads"], Apps: ["po", "od"], Report: ["rep", "pl"], Setting: ["set"] }[currentView];
   const roots = parts.flatMap((name) => [...document.querySelectorAll(`.page .${name}, .page #${name}`)]).filter((el) => el.offsetParent);
   if (roots.length) showBones([roots.length > 1 ? document.querySelector(".body") : roots[0]], LOAD_TIME);
 }

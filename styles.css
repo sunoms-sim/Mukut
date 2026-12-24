@@ -989,6 +989,28 @@ textarea.oe-box { display: block; height: 82px; padding: 10px 11px; resize: vert
 .toast button:hover { background: var(--bg-2); }
 @media (max-width: 760px) { .toasts { top: 72px; right: 16px; } }
 
+/* My approvals: looks like the lists in Apps, with tabs under the page header */
+.rq-tabs { flex-shrink: 0; height: 46px; overflow-y: hidden; scrollbar-width: none; }
+.rq-tabs::-webkit-scrollbar { display: none; }
+#rq-back.on img { filter: brightness(.35); }
+.in-approvals .page-head .po-more { margin-left: auto; }
+.rq table { min-width: 1240px; }
+.rq col:nth-child(1) { width: 3.48%; } .rq col:nth-child(2) { width: 9.79%; } .rq col:nth-child(3) { width: 16.88%; } .rq col:nth-child(4) { width: 8.51%; } .rq col:nth-child(5) { width: 11.08%; }
+.rq col:nth-child(6) { width: 9.79%; } .rq col:nth-child(7) { width: 12.37%; } .rq col:nth-child(8) { width: 9.79%; } .rq col:nth-child(9) { width: 11.08%; } .rq col:nth-child(10) { width: 7.23%; }
+.rq tbody tr[data-rq] { background: var(--bg); cursor: pointer; transition: opacity .2s; }
+.rq tbody tr[data-rq]:hover { background: var(--bg-2); }
+.rq tbody tr.po-picked, .rq tbody tr.po-picked:hover { background: #eef2f5; }
+.rq tbody tr.rq-leaving { opacity: 0; }
+.rq tbody tr[data-rq] th { font: 400 13px/20px "IBM Plex Mono", monospace; color: var(--text); }
+.rq td:nth-child(3) { padding-right: 16px; }
+.rq td:nth-child(8) { font-size: 12px; color: var(--text-3); }
+.rq tr[data-rq]:hover .po-status { background: var(--bg); }
+@media (max-width: 1500px) {
+  .rq table { min-width: 1040px; }
+  .rq col:nth-child(1) { width: 3.7%; } .rq col:nth-child(2) { width: 11.5%; } .rq col:nth-child(3) { width: 19.9%; } .rq col:nth-child(4) { width: 10%; } .rq col:nth-child(5) { width: 11.2%; }
+  .rq col:nth-child(6) { width: 8.9%; } .rq col:nth-child(7) { width: 8.6%; } .rq col:nth-child(8) { width: 6.8%; } .rq col:nth-child(9) { width: 9.9%; } .rq col:nth-child(10) { width: 9.5%; }
+}
+
 /* Dashboard */
 #side-home .side-item:first-child:not(.active) img { opacity: .6; } /* this icon is dark, the others are grey */
 #side-home .side-item.active:not(:first-child) img { filter: brightness(.5); }

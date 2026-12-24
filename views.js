@@ -81,7 +81,8 @@ function syncView() {
   showOverlay(null);
   showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
   openChat(page === "#ai" ? sub : null);
-  if (window.openDashboard) openDashboard(page === "#dashboard");
+  if (window.openDashboard) openDashboard(page);
+  if (window.openApprovals) openApprovals(page === "#approvals");
   if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these load later and open themselves the first time
   if (window.openPrint) openOrder(page === "#apps" ? detail : "");
   if (window.openReport) openReport(page === "#report" ? sub : "");
