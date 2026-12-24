@@ -57,7 +57,7 @@ function drawSettings() {
 drawSettings();
 
 $("set-nav").innerHTML = SETTINGS_NAV.map(([label, img], i) => `
-  <button type="button" class="side-item${i ? "" : " active"}"${i ? "" : ' aria-current="page"'}>${icon(img)}<span class="row-label">${esc(label)}</span></button>`).join("");
+  <button type="button" class="side-item${i ? "" : " active"}"${i ? "" : ' aria-current="page"'}>${sideIcon(img)}<span class="row-label">${esc(label)}</span></button>`).join("");
 $("set-nav").addEventListener("click", (e) => {
   const item = e.target.closest(".side-item");
   if (!item) return;

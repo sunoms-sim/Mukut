@@ -39,6 +39,8 @@ const ICON_SIZES = {
 };
 const iconSize = Object.fromEntries(Object.entries(ICON_SIZES).flatMap(([size, names]) => names.split(" ").map((name) => [name, size])));
 const icon = (name) => `<img src="assets/${name}.svg" width="${iconSize[name] || 16}" height="${iconSize[name] || 16}" alt="" />`;
+// An icon in the sidebar: grey, and in the brand color on hover and for the open page (styles.css)
+const sideIcon = (name) => `<i class="ap-icon" style="--icon:url(assets/${name}.svg)"></i>`;
 
 const railItem = ([label, img, { active, badge } = {}]) => `
   <button type="button" class="rail-item${active ? " active" : ""}" aria-label="${esc(label)}"${active ? ' aria-current="page"' : ""}>
@@ -48,7 +50,7 @@ $("rail-top").innerHTML = RAIL_TOP.map(railItem).join("");
 $("rail-bottom").innerHTML = RAIL_BOTTOM.map(railItem).join("");
 
 $("side-home").innerHTML = SIDE_HOME.map(([label, img, active]) => `
-  <button type="button" class="side-item${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${icon(img)}<span>${esc(label)}</span></button>`).join("");
+  <button type="button" class="side-item${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${sideIcon(img)}<span>${esc(label)}</span></button>`).join("");
 $("side-shortcuts").innerHTML = SHORTCUTS.map((label) => `
   <button type="button" class="side-item"><span>${esc(label)}</span></button>`).join("");
 

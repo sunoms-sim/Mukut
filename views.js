@@ -21,7 +21,7 @@ const INSIGHTS = [
 
 const chatItems = (ids) => ids.map((id) => `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(SAMPLE_CHATS[id][0])}</span></button>`).join("");
 $("ai-nav").innerHTML = AI_NAV.map(([label, img, page]) => `
-  <button type="button" class="side-item" ${page ? `data-chat="${page}"` : "data-new-chat"}>${icon(img)}<span>${esc(label)}</span></button>`).join("");
+  <button type="button" class="side-item" ${page ? `data-chat="${page}"` : "data-new-chat"}>${sideIcon(img)}<span>${esc(label)}</span></button>`).join("");
 $("ai-pinned").innerHTML = chatItems(AI_PINNED);
 $("ai-recent").innerHTML = chatItems(AI_RECENT);
 $("insights").innerHTML = INSIGHTS.map((c, i) => `

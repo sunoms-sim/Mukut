@@ -218,7 +218,6 @@ img { display: block; flex-shrink: 0; }
 .insight-action { display: flex; align-items: center; gap: 4px; font-weight: 500; color: var(--link); }
 
 /* SIM AI conversation */
-.side-item[data-new-chat]:not(.active) img { opacity: .6; }
 .in-chat .page-head { border-bottom-color: var(--line); }
 .in-chat .body::before, .in-chat .body::after { content: none; }
 .threads { width: 100%; max-width: 776px; margin: 0 auto; }
@@ -612,7 +611,7 @@ img { display: block; flex-shrink: 0; }
 .ap-app.open > .side-item img { transform: rotate(90deg); }
 .ap-app.open > .side-item { font-weight: 500; color: var(--text); }
 .ap-icon { width: 16px; height: 16px; flex-shrink: 0; background: var(--text-3); -webkit-mask: var(--icon) center / 16px no-repeat; mask: var(--icon) center / 16px no-repeat; transition: background .15s; }
-.side-item:hover > .ap-icon, .ap-app.open > .side-item > .ap-icon { background: var(--brand); }
+.side-item:is(:hover, .active) > .ap-icon, .ap-app.open > .side-item > .ap-icon { background: var(--brand); }
 .ap-star { position: absolute; top: 6px; right: 28px; padding: 4px; border-radius: 4px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
 .ap-app.open > .ap-star { opacity: 1; visibility: visible; }
 .ap-star:hover { background: var(--bg-3); }
@@ -1090,8 +1089,6 @@ input.oe-box { min-width: 0; outline-offset: -1px; }
 .in-approvals .page-head .po-more { margin-left: auto; }
 
 /* Dashboard */
-#side-home .side-item:first-child:not(.active) img { opacity: .6; } /* this icon is dark, the others are grey */
-#side-home .side-item.active:not(:first-child) img { filter: brightness(.5); }
 .in-dash .body::before, .in-dash .body::after { content: none; }
 .dash { container: dash / inline-size; flex-shrink: 0; }
 .dash-group + .dash-group { margin-top: 32px; }

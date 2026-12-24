@@ -51,7 +51,7 @@ const FIRST_PAGE = "chart-of-accounts";
 const openApps = new Set();
 $("app-list").innerHTML = APPS.map((apps) => `<div class="ap-group">${apps.map(([name, img, pages]) => `
   <div class="ap-app" data-app-box="${esc(name)}">
-    <button type="button" class="side-item" data-app="${esc(name)}" aria-expanded="false"><i class="ap-icon" style="--icon:url(assets/${img}.svg)"></i><span class="row-label">${esc(name)}</span>${icon("chevron-right")}</button>
+    <button type="button" class="side-item" data-app="${esc(name)}" aria-expanded="false">${sideIcon(img)}<span class="row-label">${esc(name)}</span>${icon("chevron-right")}</button>
     <button type="button" class="ap-star" data-star="${esc(name)}"></button>
     <div class="ap-pages"><div>${pages.map((p) => `<button type="button" class="side-item" data-app-page="${pageSlug(p)}"><span class="row-label">${esc(p)}</span></button>`).join("")}</div></div>
   </div>`).join("")}</div>`).join("") + '<p class="ap-none" id="app-none" role="status" hidden></p>';

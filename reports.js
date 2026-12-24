@@ -16,7 +16,7 @@ const REPORTS = [
 
 const reportLinks = (list) => list.map((label) => `<button type="button" class="side-item" data-report="${esc(label)}"><span class="row-label">${esc(label)}</span></button>`).join("");
 $("rep-nav").innerHTML = REPORT_NAV.map(([label, img], i) => `
-  <button type="button" class="side-item${i ? "" : " active"}" ${i ? `data-report="${esc(label)}"` : 'data-all-reports aria-current="page"'}>${icon(img)}<span class="row-label">${esc(label)}</span></button>`).join("");
+  <button type="button" class="side-item${i ? "" : " active"}" ${i ? `data-report="${esc(label)}"` : 'data-all-reports aria-current="page"'}>${sideIcon(img)}<span class="row-label">${esc(label)}</span></button>`).join("");
 $("rep-pinned").innerHTML = reportLinks(REPORT_PINNED);
 $("rep-recent").innerHTML = reportLinks(REPORT_RECENT);
 
@@ -63,7 +63,6 @@ function openReport(id) {
   const mark = (b, on) => { b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
   const list = $("rep-nav").querySelector("[data-all-reports]");
   mark(list, !openedReport);
-  list.querySelector("img").src = `assets/${openedReport ? "payables" : "rep-payables"}.svg`;
   const item = [...$("side").querySelectorAll("[data-report]")].find((b) => b.dataset.report === PL_TITLE); // wherever it is: pinned, recent, or deleted
   if (item) mark(item, openedReport);
 }
