@@ -63,4 +63,4 @@ $("op").addEventListener("click", (e) => {
 $("op").addEventListener("close", () => $("od-tools").querySelector('[data-od="print"]')?.focus({ preventScroll: true }));
 
 // All parts of the order page are loaded: open it if the address asks for it
-{ const [page, , id] = location.hash.split("/"); openOrder(page === "#apps" ? id : ""); }
+{ const [page, , id] = route(); openOrder(page === "#apps" ? id : ""); }

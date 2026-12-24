@@ -9,6 +9,21 @@ const VIEWS = {
 };
 let currentView = "Home";
 
+// A page opened from Shortcuts keeps the Home menu beside it. Its address starts with #home: #home/apps/purchase-orders is #apps/purchase-orders inside Home.
+const inHome = () => location.hash.startsWith("#home/");
+const route = () => (inHome() ? `#${location.hash.slice(6)}` : location.hash).split("/"); // [view, page, detail]
+const menuView = () => (inHome() ? "Home" : currentView); // the rail icon and sidebar that belong to the open page
+// True for the shortcut's own list and what opens from it: its records and forms
+function isShortcutPage(label, sub) {
+  const [page, list = ""] = route(), first = sub.split("/")[0];
+  if (!inHome() || VIEWS[label].hash !== page) return false;
+  return label === "Report" || (label === "Apps" ? (first || FIRST_PAGE) === (list || FIRST_PAGE) : first === list);
+}
+function addressOf(label, sub, home) {
+  const own = label === "Home" ? sub && `#${sub}` : VIEWS[label].hash + (sub && `/${sub}`); // Home has no name of its own in the address
+  return home ? `#home/${own.slice(1)}` : own;
+}
+
 // SIM AI page content (sample data from the design)
 const AI_NAV = [["New Chat", "ai-new-chat", ""], ["Scheduled tasks", "ai-scheduled", "scheduled"], ["Prompt library", "ai-prompts", "prompts"]];
 const AI_PINNED = ["reorder", "quotes"];
@@ -40,19 +55,19 @@ function setPrompt(text) {
 // Highlight the open panel if there is one, otherwise the current page.
 function paintRail(panel) {
   for (const [label, v] of Object.entries(VIEWS)) {
-    const on = !panel && label === currentView;
+    const on = !panel && label === menuView();
     railButton(label).classList.toggle("active", on);
     railButton(label).querySelector("img").src = `assets/${on ? v.activeIcon : v.icon}.svg`;
-    if (label === currentView) railButton(label).setAttribute("aria-current", "page");
+    if (label === menuView()) railButton(label).setAttribute("aria-current", "page");
     else railButton(label).removeAttribute("aria-current");
   }
   if (window.placeRail) placeRail();
 }
 
 function showView(label) {
-  const view = VIEWS[label], changed = label !== currentView;
+  const view = VIEWS[label], changed = label !== currentView, side = $("side").getAttribute("aria-label");
   currentView = label;
-  document.querySelectorAll("[data-view]").forEach((el) => { el.hidden = !el.dataset.view.split(",").includes(label); });
+  document.querySelectorAll("[data-view]").forEach((el) => { el.hidden = !el.dataset.view.split(",").includes(el.parentElement === $("side") ? menuView() : label); });
   document.body.classList.toggle("view-ai", label === "SIM AI");
   document.body.classList.toggle("view-setting", label === "Setting");
   document.body.classList.toggle("view-report", label === "Report");
@@ -61,23 +76,25 @@ function showView(label) {
   $("page-title").textContent = view.title;
   $("page-action").textContent = view.action;
   $("page-primary").hidden = !view.action;
-  $("side").setAttribute("aria-label", label);
+  $("side").setAttribute("aria-label", menuView());
   paintRail(openOverlay);
+  if (side !== menuView()) document.querySelectorAll(".side > [data-view], #app-list").forEach((el) => { el.scrollTop = 0; });
   if (changed) {
-    document.querySelectorAll(".body, .side > [data-view], #app-list").forEach((el) => { el.scrollTop = 0; });
+    document.querySelector(".body").scrollTop = 0;
     $("prompt").value = "";
     $("prompt").dispatchEvent(new Event("input"));
   }
 }
 
 // "sub" is a page inside a view, such as a chat: #ai/reorder
-function goTo(label, sub = "") {
-  const hash = label === "Home" ? sub && `#${sub}` : VIEWS[label].hash + (sub && `/${sub}`); // Home has no name of its own in the address
+// home: beside the Home menu. Without it, only a page of the open shortcut stays there.
+function goTo(label, sub = "", home = label !== "Home" && isShortcutPage(label, sub)) {
+  const hash = addressOf(label, sub, home);
   if (hash !== location.hash) history.pushState(null, "", hash || location.pathname + location.search);
   syncView();
 }
 function syncView() {
-  const [page, sub, detail] = location.hash.split("/");
+  const [page, sub, detail] = route();
   showOverlay(null);
   showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
   openChat(page === "#ai" ? sub : null, detail);
@@ -86,14 +103,15 @@ function syncView() {
   if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these load later and open themselves the first time
   if (window.openPrint) openOrder(page === "#apps" ? detail : "");
   if (window.openReport) openReport(page === "#report" ? sub : "");
+  if (window.markShortcut) markShortcut();
   if (window.showLoading) showLoading();
 }
 window.addEventListener("popstate", syncView);
 // A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.
 for (const label of Object.keys(VIEWS)) railButton(label).addEventListener("click", () => {
   const phone = window.matchMedia("(max-width: 760px)").matches;
-  if (phone ? label === currentView && !openOverlay : label !== "Setting") setSidebar(true, false);
-  goTo(label);
+  if (phone ? label === menuView() && !openOverlay : label !== "Setting") setSidebar(true, false);
+  goTo(label, "", false);
 });
 
 function newChat() {

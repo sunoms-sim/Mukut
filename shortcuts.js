@@ -1,4 +1,4 @@
-// Shortcuts in the Home menu. Each one opens the list view of its page. Edit opens a pop-up with every page, to search, add, remove and reorder.
+// Shortcuts in the Home menu. Each one opens the list view of its page, with the Home menu still beside it. Edit opens a pop-up with every page, to search, add, remove and reorder.
 // The choice is remembered in this browser.
 const SHORTCUT_KEY = "mukut-shortcuts";
 const FIRST_SHORTCUTS = ["requests-for-quote", "purchase-orders", "vendors", "sales-orders", "customers"];
@@ -17,13 +17,22 @@ try {
 
 function drawShortcuts() {
   $("side-shortcuts").innerHTML = shortcuts.map((id) => `<button type="button" class="side-item" data-shortcut="${id}"><span class="row-label">${esc(SHORTCUT_PAGES[id].name)}</span></button>`).join("") || '<p class="sc-none">No shortcuts yet</p>';
+  markShortcut();
+}
+// Highlights the shortcut that is open. Called whenever the address changes.
+function markShortcut() {
+  for (const b of $("side-shortcuts").querySelectorAll("[data-shortcut]")) {
+    const on = isShortcutPage(...SHORTCUT_PAGES[b.dataset.shortcut].open);
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
 }
 drawShortcuts();
 $("side-shortcuts").addEventListener("click", (e) => {
   const id = e.target.closest("[data-shortcut]")?.dataset.shortcut;
   if (!id) return;
   if (phoneTable.matches) setSidebar(false, false); // it covers the page on phones
-  goTo(...SHORTCUT_PAGES[id].open);
+  goTo(...SHORTCUT_PAGES[id].open, true);
 });
 
 /* ---------- The pop-up. Nothing changes until Apply. ---------- */

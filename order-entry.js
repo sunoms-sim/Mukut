@@ -11,7 +11,7 @@ const entryTabs = {
 // It's a demo: nothing is created. Both buttons go back to the list and say what would have happened.
 const entryName = () => (shownPage === "purchase-orders" ? "your purchase order" : "it"); // every page opens this same form
 function finishEntry(title, message) {
-  history.replaceState(null, "", `#apps${shownPage === FIRST_PAGE ? "" : `/${shownPage}`}`); // Back shouldn't return to the finished form
+  history.replaceState(null, "", addressOf("Apps", shownPage === FIRST_PAGE ? "" : shownPage, inHome())); // Back shouldn't return to the finished form
   syncView();
   showToast(title, message, ["View", () => goTo("Apps", `${shownPage}/${ORDER_PAGE}`)]);
 }

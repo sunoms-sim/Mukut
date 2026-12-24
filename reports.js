@@ -66,4 +66,4 @@ function openReport(id) {
   const item = [...$("side").querySelectorAll("[data-report]")].find((b) => b.dataset.report === PL_TITLE); // wherever it is: pinned, recent, or deleted
   if (item) mark(item, openedReport);
 }
-{ const [page, sub] = location.hash.split("/"); openReport(page === "#report" ? sub : ""); }
+{ const [page, sub] = route(); openReport(page === "#report" ? sub : ""); }

@@ -119,7 +119,7 @@ function createRecord(draftOnly) {
     made = { ...draft, id: `${head}-${String(number).padStart(key === "scheduled" ? 4 : 3, "0")}`, name, about: draft.about.trim() || "—", ...(key === "scheduled" ? { agent: draft.agent || AGENTS[0], repeat: draft.repeat || REPEATS[0], time: draft.time || "09:00", people: draft.people.trim() || ME } : { group: draft.group || PROMPT_GROUPS[0] }) };
     page.items.unshift(made);
   }
-  history.replaceState(null, "", `#ai/${key}`); // Back shouldn't return to the finished form
+  history.replaceState(null, "", addressOf("SIM AI", key, inHome())); // Back shouldn't return to the finished form
   syncView();
   aiLists[key].reset(made && { by: AI_PAGES[key].columns[0].name, up: false }); // so the new one comes first
   const [title, text] = draftOnly ? ["Saved as draft", () => "You can finish this task later."] : page.saved;
@@ -206,4 +206,4 @@ function openAiPage(key, detail) {
   drawRecord();
   $("ar-card").scrollTo(0, 0);
 }
-{ const [page, sub, detail] = location.hash.split("/"); openAiPage(page === "#ai" && AI_PAGES[sub] ? sub : null, detail); }
+{ const [page, sub, detail] = route(); openAiPage(page === "#ai" && AI_PAGES[sub] ? sub : null, detail); }
