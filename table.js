@@ -95,8 +95,8 @@ function makeTable(root, spec) {
       <button type="button" class="po-cols" data-columns aria-label="Customize columns" title="Customize columns" aria-expanded="false">${icon("columns")}</button></div></div>
     <div class="po-bar tb-picked" data-part="picked" role="toolbar" aria-label="Selected ${spec.noun}s" hidden></div>
     <div class="od-split" id="${spec.id}-split"><div class="po-box">
-      <div class="po-scroll" id="${spec.id}-scroll"><table><colgroup></colgroup><thead></thead><tbody></tbody></table></div>
-      <div class="po-foot"><span data-part="count" role="status"></span><span class="po-rows-per">Rows per page<label><span data-part="size"></span>${icon("select-chevron-12")}<select aria-label="Rows per page">${PAGE_SIZES.map((n) => `<option>${n}</option>`).join("")}</select></label></span>
+      <div class="po-scroll" id="${spec.id}-scroll"><table><colgroup></colgroup><thead></thead><tbody></tbody></table></div><i class="tb-shade" data-shade="left"></i><i class="tb-shade" data-shade="right"></i>
+      <div class="po-foot"><span data-part="count" role="status"></span><span class="po-rows-per">Rows per page<button type="button" data-sizes aria-haspopup="menu" aria-expanded="false"><span data-part="size"></span>${icon("select-chevron-12")}</button></span>
         <span class="po-pages"><span data-part="of"></span><button type="button" data-turn="-1" aria-label="Previous page">${icon("page-prev-off")}</button><button type="button" data-turn="1" aria-label="Next page">${icon("page-next")}</button></span></div></div>
       <aside class="cz tb-cz" aria-label="Customization"><div class="os-title"><h2>Customization</h2><button type="button" class="os-close" data-cz-close aria-label="Close customization">${icon("close")}</button></div>
         <div class="cz-body"></div><div class="cz-foot"><button type="button" class="tb-reset" data-cz-reset>Reset to default</button><button type="button" class="od-convert" data-cz-close>Cancel</button><button type="button" class="set-apply" data-cz-apply>Apply</button></div></aside></div>`;
@@ -139,7 +139,7 @@ function makeTable(root, spec) {
   /* Columns: widths, and the ones that stay in view */
   const widthOf = (name) => view.layout.widths[name] ?? (byName.get(name) ?? spec.actionColumn).w[tightTable.matches ? 1 : 0];
   function drawWidths() {
-    const cols = [spec.tickWidth[tightTable.matches ? 1 : 0], ...shownColumns().map(widthOf)];
+    const names = shownColumns(), cols = [spec.tickWidth[tightTable.matches ? 1 : 0], ...names.map((name, i) => widthOf(name) + (view.layout.last && i === names.length - 1 && name !== ACTION && !view.layout.widths[name] ? 14 : 0))]; // a pinned last column has more space on its left
     find("colgroup").innerHTML = cols.map((w) => `<col style="width:${w}px" />`).join("");
     table.style.minWidth = `${cols.reduce((a, b) => a + b, 0)}px`;
     markEdges();
@@ -148,8 +148,11 @@ function makeTable(root, spec) {
     const hidden = scroll.scrollWidth - scroll.clientWidth;
     table.style.setProperty("--tick", `${head.querySelector("th")?.offsetWidth ?? 40}px`);
     table.classList.toggle("tb-wide", hidden > 1);
-    table.classList.toggle("tb-left", scroll.scrollLeft > 1);
-    table.classList.toggle("tb-right", hidden - scroll.scrollLeft > 1);
+    // One shadow along the whole column, header included
+    const { first, last } = view.layout, cells = head.querySelectorAll("th"), height = Math.min(scroll.clientHeight, table.offsetHeight), on = !phoneTable.matches && cells.length > 2;
+    const place = (side, shows, x) => { const el = find(`[data-shade="${side}"]`); el.classList.toggle("on", Boolean(shows)); if (shows) Object.assign(el.style, { left: `${x}px`, height: `${height}px` }); };
+    place("left", on && first && scroll.scrollLeft > 1, on && cells[0].offsetWidth + cells[1].offsetWidth);
+    place("right", on && last && hidden - scroll.scrollLeft > 1, on && scroll.clientWidth - cells[cells.length - 1].offsetWidth);
   }
   function freezeOf(i, count) {
     return `${view.layout.first && i === 0 ? " fz-l" : ""}${view.layout.last && i === count - 1 ? " fz-r" : ""}`;
@@ -215,7 +218,7 @@ function makeTable(root, spec) {
     part("count").textContent = !list.length ? `0 ${spec.noun}s` : view.folded.size && group ? plural(list.length, spec.noun) : `Showing ${from + 1}–${from + shown.length} of ${plural(list.length, spec.noun)}`;
     part("of").textContent = `Page ${view.page} of ${pages}`;
     part("size").textContent = size;
-    find(".po-rows-per select").value = size;
+    find("[data-sizes]").setAttribute("aria-label", `Rows per page: ${size}`);
     for (const [step, open, img] of [[-1, view.page > 1, "page-prev-off"], [1, view.page < pages, `page-next${view.page < pages ? "" : "-off"}`]]) {
       const b = find(`[data-turn="${step}"]`);
       b.disabled = !open;
@@ -316,12 +319,11 @@ function makeTable(root, spec) {
   function drawPanel() {
     const { columns, first, last } = draft, count = columns.filter(([, on]) => on).length;
     const toggle = (attr, on, label, off) => `<button type="button" class="switch" role="switch" ${attr} aria-checked="${on}" aria-label="${label}"${off ? " disabled" : ""}></button>`;
-    panel.querySelector(".cz-body").innerHTML = `<h3>Columns</h3><p>Drag to reorder. Pinned columns stay in place.</p>
-      <ul>${columns.map(([name, on], i) => `<li${isPinned(i) ? ' class="pinned"' : ""}><button type="button" class="cz-grip" aria-label="${isPinned(i) ? `${name} is pinned` : `Move ${name}: use the up and down arrow keys`}">${icon("oe-grip")}</button><span>${name}</span>${toggle(`data-cz-column="${name}"`, on, `Show ${name}`, on && count === 1)}</li>`).join("")}</ul>
+    panel.querySelector(".cz-body").innerHTML = `<h3>Columns</h3><p>Drag to reorder. The first and last columns are the pinned ones.</p>
+      <ul>${columns.map(([name, on]) => `<li><button type="button" class="cz-grip" aria-label="Move ${name}: use the up and down arrow keys">${icon("oe-grip")}</button><span>${name}</span>${toggle(`data-cz-column="${name}"`, on, `Show ${name}`, on && count === 1)}</li>`).join("")}</ul>
       <h3>Freeze columns</h3><div class="tb-freeze"><span>Freeze first column</span>${toggle('data-cz-freeze="first"', first, "Freeze first column")}</div><div class="tb-freeze"><span>Freeze last column</span>${toggle('data-cz-freeze="last"', last, "Freeze last column")}</div>`;
     panel.querySelector("[data-cz-apply]").disabled = JSON.stringify(draft) === JSON.stringify(pickLayout(view.layout));
   }
-  const isPinned = (i) => (draft.first && i === 0) || (draft.last && i === draft.columns.length - 1);
   function customize(on, focus) {
     if (on) {
       if (aiPanel.shown()) setAppAi(false);
@@ -334,8 +336,7 @@ function makeTable(root, spec) {
     if (focus) find("[data-columns]").focus({ preventScroll: true });
   }
   sortable(panel, "li", ".cz-grip", (from, to) => {
-    const goal = Math.max(draft.first ? 1 : 0, Math.min(to, draft.columns.length - (draft.last ? 2 : 1)));
-    if (!isPinned(from)) moveIn(draft.columns, from, goal);
+    moveIn(draft.columns, from, to); // whichever column is first or last now is the pinned one
     drawPanel();
   });
   panel.addEventListener("click", (e) => {
@@ -402,6 +403,7 @@ function makeTable(root, spec) {
     if ("addFilter" in d) return popMenu(b, "Add filter", spec.columns.filter((c) => !spec.filters.includes(c.name) && !view.added.includes(c.name)).map((c) => [c.name, c.name]), (name) => { view.added.push(name); drawTools(); openFilter(name); }, byKey);
     if ("clear" in d) return clear();
     if ("group" in d) return popMenu(b, "Group by", ["", ...spec.groups].map((name) => [name || "none", name || "No grouping", name === view.group ? "now" : ""]), (name) => { view.group = name === "none" ? "" : name; view.folded.clear(); redrawFrom1(); }, byKey);
+    if ("sizes" in d) return popMenu(b, "Rows per page", PAGE_SIZES.map((n) => [n, n, n === view.layout.size ? "now" : ""]), (n) => { view.layout.size = +n; keepLayout(); view.page = 1; drawRows(); scroll.scrollTop = 0; b.focus({ preventScroll: true, focusVisible: false }); }, byKey, "tb-sizes");
     if ("columns" in d) return customize(!split.classList.contains("cz-open"));
     if (d.fold) { if (!view.folded.delete(d.fold)) view.folded.add(d.fold); drawRows(); return [...rows.querySelectorAll("[data-fold]")].find((x) => x.dataset.fold === d.fold)?.focus({ preventScroll: true }); }
     if (d.turn) { view.page += +d.turn; drawRows(); scroll.scrollTop = 0; return; }
@@ -428,7 +430,6 @@ function makeTable(root, spec) {
     else spec.open(x);
   });
   root.addEventListener("change", (e) => {
-    if (e.target.matches(".po-rows-per select")) { view.layout.size = +e.target.value; keepLayout(); view.page = 1; drawRows(); scroll.scrollTop = 0; return; }
     if (!e.target.matches("table .po-tick")) return;
     const row = e.target.closest("[data-id]"), onPage = [...rows.querySelectorAll("[data-id]")].map((r) => r.dataset.id), on = e.target.checked;
     let ids = row ? [row.dataset.id] : onPage;

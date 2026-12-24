@@ -98,12 +98,12 @@ function closeSideMenu(focus) {
   if (focus) button.focus({ preventScroll: true });
 }
 // A small menu under a button. items: [action, label, class]; pick gets the chosen action. Also used by the lists in ai-records.js.
-function popMenu(button, label, items, pick, byKey) {
+function popMenu(button, label, items, pick, byKey, look = "") {
   const again = sideMenu?.button === button;
   closeSideMenu();
   if (again) return;
   const el = document.createElement("div");
-  el.className = "side-menu";
+  el.className = `side-menu ${look}`;
   el.setAttribute("role", "menu");
   el.setAttribute("aria-label", label);
   el.innerHTML = items.map(([what, text, tone = ""]) => `<button type="button" role="menuitem" class="${tone}" data-do="${what}">${text}</button>`).join("");
