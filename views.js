@@ -71,7 +71,7 @@ function showView(label) {
 
 // "sub" is a page inside a view, such as a chat: #ai/reorder
 function goTo(label, sub = "") {
-  const hash = VIEWS[label].hash + (sub && `/${sub}`);
+  const hash = label === "Home" ? sub && `#${sub}` : VIEWS[label].hash + (sub && `/${sub}`); // Home has no name of its own in the address
   if (hash !== location.hash) history.pushState(null, "", hash || location.pathname + location.search);
   syncView();
 }
@@ -80,6 +80,7 @@ function syncView() {
   showOverlay(null);
   showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
   openChat(page === "#ai" ? sub : null);
+  if (window.openDashboard) openDashboard(page === "#dashboard");
   if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these load later and open themselves the first time
   if (window.openPrint) openOrder(page === "#apps" ? detail : "");
   if (window.openReport) openReport(page === "#report" ? sub : "");
