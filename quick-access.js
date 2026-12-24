@@ -9,13 +9,44 @@ const QUICK_ACCESS = [
   ["Manufacturing", "qa-manufacturing", [["Work order", "work-orders"], ["Bill of materials", "bill-of-materials"]]],
 ];
 
-$("access-body").innerHTML = QUICK_ACCESS.map(([title, img, items]) => `
-  <section><h3>${icon(img)}${esc(title)}</h3>${items.map(([item, page]) => `
-    <div class="qa-item"><button type="button" class="qa-open" data-go="${page}">${esc(item)}</button><button type="button" class="qa-new" data-go="${page}/new" aria-label="New ${esc(item.toLowerCase())}">${icon("qa-plus")}</button></div>`).join("")}</section>`).join("");
+// The apps in the panel, in order. The star beside an app in the Apps sidebar adds or removes it, until the page is refreshed.
+let quickApps = QUICK_ACCESS.map(([app]) => app);
+// Apps without shortcuts of their own show their pages
+const quickSection = (name) => QUICK_ACCESS.find(([app]) => app === name) ?? APPS.flat().filter(([app]) => app === name).map(([app, img, pages]) => [app, img, pages.map((p) => [p, pageSlug(p)])])[0];
+
+function drawQuickAccess() {
+  $("access-body").innerHTML = quickApps.map(quickSection).map(([title, img, items]) => `
+    <section data-quick="${esc(title)}"><h3>${icon(img)}${esc(title)}<button type="button" class="qa-star" data-unstar="${esc(title)}" aria-label="Remove ${esc(title)} from Quick Access" title="Remove from Quick Access">${icon("star")}</button></h3>${items.map(([item, page]) => `
+      <div class="qa-item"><button type="button" class="qa-open" data-go="${page}">${esc(item)}</button><button type="button" class="qa-new" data-go="${page}/new" aria-label="New ${esc(item.toLowerCase())}">${icon("qa-plus")}</button></div>`).join("")}</section>`).join("")
+    || '<p class="qa-none">Nothing here yet. In Apps, open an app and click its star to add it.</p>';
+}
+drawQuickAccess();
+
+// Adding puts the app at the top. Both ways can be undone from the message.
+function setQuickApps(list) {
+  quickApps = list;
+  drawQuickAccess();
+  paintStars();
+}
+function toggleQuickApp(name) {
+  const before = quickApps, add = !before.includes(name);
+  setQuickApps(add ? [name, ...before] : before.filter((app) => app !== name));
+  if (add) {
+    const star = railButton("Quick Access");
+    star.classList.remove("bump");
+    star.offsetWidth; // so the little bounce plays again
+    star.classList.add("bump");
+  }
+  showToast(add ? "Added to Quick Access" : "Removed from Quick Access", name, add ? ["View", () => { if (openOverlay !== "Quick Access") showOverlay("Quick Access"); }] : ["Undo", () => setQuickApps(before)]);
+}
 
 $("access-body").addEventListener("click", (e) => {
-  const button = e.target.closest("[data-go]");
-  if (button) goTo("Apps", button.dataset.go);
+  const { go, unstar } = e.target.closest("button")?.dataset ?? {};
+  if (go) goTo("Apps", go);
+  else if (unstar) {
+    toggleQuickApp(unstar);
+    $("access").focus({ preventScroll: true });
+  }
 });
 
 addOverlay("Quick Access", {
