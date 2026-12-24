@@ -58,10 +58,10 @@
       <div data-view="SIM AI" hidden>
       <h2 class="group">SIM AI</h2>
       <div id="ai-nav"></div>
-      <h2 class="group">Pinned</h2>
-      <div id="ai-pinned"></div>
-      <h2 class="group">Recent chats</h2>
-      <div id="ai-recent"></div>
+      <h2 class="group fold"><button type="button" aria-expanded="true" aria-controls="ai-pinned">Pinned<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <div class="fold-body"><div id="ai-pinned"></div></div>
+      <h2 class="group fold"><button type="button" aria-expanded="true" aria-controls="ai-recent">Recent chats<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <div class="fold-body"><div id="ai-recent"></div></div>
       </div>
       <div data-view="Apps" hidden>
       <label class="ap-find"><input id="app-find" type="search" autocomplete="off" aria-label="Find app or page" placeholder="Find app/docs…" /><img src="assets/app-filter.svg" width="16" height="16" alt="" /></label>
@@ -70,10 +70,10 @@
       <div data-view="Report" hidden>
       <h2 class="group">Report</h2>
       <div id="rep-nav"></div>
-      <h2 class="group rep-gap">Pinned</h2>
-      <div id="rep-pinned"></div>
-      <h2 class="group rep-gap">Recent</h2>
-      <div id="rep-recent"></div>
+      <h2 class="group rep-gap fold"><button type="button" aria-expanded="true" aria-controls="rep-pinned">Pinned<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <div class="fold-body"><div id="rep-pinned"></div></div>
+      <h2 class="group rep-gap fold"><button type="button" aria-expanded="true" aria-controls="rep-recent">Recent<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <div class="fold-body"><div id="rep-recent"></div></div>
       </div>
       <div data-view="Setting" hidden>
       <h2 class="group">Company setting</h2>

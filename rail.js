@@ -56,3 +56,8 @@ for (const button of rail.querySelectorAll("button")) {
   button.addEventListener("blur", () => hideRailTip());
   button.addEventListener("click", () => hideRailTip());
 }
+
+// Pinned and Recent in the sidebar fold away with a click on their name. They stay that way until the page is refreshed.
+for (const button of document.querySelectorAll(".fold button")) button.addEventListener("click", () => {
+  button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") !== "true");
+});
