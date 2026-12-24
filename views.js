@@ -78,7 +78,10 @@ function showView(label) {
   $("page-primary").hidden = !view.action;
   $("side").setAttribute("aria-label", menuView());
   paintRail(openOverlay);
-  if (side !== menuView()) document.querySelectorAll(".side > [data-view], #app-list").forEach((el) => { el.scrollTop = 0; });
+  if (side !== menuView()) {
+    document.querySelectorAll(".side > [data-view], #app-list").forEach((el) => { el.scrollTop = 0; });
+    if (window.revealMenu) revealMenu();
+  }
   if (changed) {
     document.querySelector(".body").scrollTop = 0;
     $("prompt").value = "";

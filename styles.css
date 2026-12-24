@@ -74,10 +74,6 @@ img { display: block; flex-shrink: 0; }
 /* A line in step with the page header's, once the menu has scrolled under it */
 .side-head::after { content: ""; position: absolute; z-index: 1; left: -12px; right: -13px; top: 45px; height: 1px; background: var(--line); opacity: 0; transition: opacity .15s; }
 .side.scrolled .side-head::after { opacity: 1; }
-/* Another app's menu slides in softly from the left */
-.side > [data-view] { animation: side-in .3s cubic-bezier(.2, .8, .2, 1); }
-@keyframes side-in { from { opacity: 0; transform: translateX(-12px); } }
-@media (prefers-reduced-motion: reduce) { .side > [data-view] { animation: none; } }
 .collapse { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; }
 .collapse:hover { background: var(--bg-2); }
 /* Collapsed: show the logo, swap to the sidebar icon on hover */

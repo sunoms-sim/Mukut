@@ -126,6 +126,7 @@ document.querySelectorAll(".spark").forEach((el, n) => {
 function setSidebar(open, moveFocus = true) {
   document.body.classList.toggle("side-closed", !open);
   $("expand").hidden = open;
+  if (open && window.revealMenu) revealMenu();
   if (moveFocus) $(open ? "collapse" : "expand").focus({ preventScroll: true });
 }
 $("collapse").addEventListener("click", () => setSidebar(false));
