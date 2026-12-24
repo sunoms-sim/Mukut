@@ -1,4 +1,4 @@
-// The More button on every Pinned and Recent item in the sidebar: pin, unpin and delete. Changes last until the page is refreshed.
+// The More button on every Pinned and Recent item in the sidebar: pin, unpin, rename and delete. Changes last until the page is refreshed.
 const SIDE_LISTS = [["ai-pinned", "ai-recent", "chat"], ["rep-pinned", "rep-recent", "report"]];
 const itemTitle = (row) => row.querySelector(".side-item").textContent.trim();
 const pairOf = (row) => SIDE_LISTS.find((pair) => pair.includes(row.parentElement.id));
@@ -44,6 +44,35 @@ function pinRow(row) {
     row.querySelector(".side-item").focus({ preventScroll: true, focusVisible: false });
   });
 }
+// The name turns into a text box in the same place. Enter or a click elsewhere saves, Esc cancels, and an empty name keeps the old one.
+function renameRow(row) {
+  const item = row.querySelector(".side-item"), label = item.querySelector("span"), before = label.textContent, input = document.createElement("input");
+  Object.assign(input, { type: "text", className: "side-rename", value: before, maxLength: 80, autocomplete: "off", spellcheck: false });
+  input.setAttribute("aria-label", `New name for ${before}`);
+  row.classList.add("renaming");
+  row.append(input);
+  input.focus();
+  input.select();
+  let done = false;
+  const finish = (save, back) => {
+    if (done) return;
+    done = true;
+    const name = input.value.trim();
+    if (save && name) {
+      label.textContent = name;
+      row.querySelector(".side-more").setAttribute("aria-label", `More options for ${name}`);
+      if (chats[item.dataset.chat]) chats[item.dataset.chat].title = name; // also in the side panel's history
+    }
+    row.classList.remove("renaming");
+    input.remove();
+    if (back) item.focus({ preventScroll: true, focusVisible: false });
+  };
+  input.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(e.key === "Enter", true); }
+  });
+  input.addEventListener("blur", () => finish(true));
+}
 function deleteRow(row) {
   const list = row.parentElement, after = row.nextElementSibling, [pinned, , kind] = pairOf(row), title = itemTitle(row), { chat: id } = row.querySelector(".side-item").dataset;
   const wasOpen = Boolean(id) && location.hash === `#ai/${id}`;
@@ -73,7 +102,7 @@ function openSideMenu(button, byKey) {
   el.className = "side-menu";
   el.setAttribute("role", "menu");
   el.setAttribute("aria-label", itemTitle(row));
-  el.innerHTML = `<button type="button" role="menuitem" data-do="pin">${icon(pinned ? "unpin" : "pin")}${pinned ? "Unpin" : "Pin"}</button><button type="button" role="menuitem" class="danger" data-do="delete">${icon("trash-red")}Delete</button>`;
+  el.innerHTML = `<button type="button" role="menuitem" data-do="pin">${icon(pinned ? "unpin" : "pin")}${pinned ? "Unpin" : "Pin"}</button><button type="button" role="menuitem" data-do="rename">${icon("rename")}Rename</button><button type="button" role="menuitem" class="danger" data-do="delete">${icon("trash-red")}Delete</button>`;
   document.body.append(el);
   const r = button.getBoundingClientRect(), below = r.bottom + 4 + el.offsetHeight < innerHeight - 8;
   el.style.left = `${Math.min(r.left, innerWidth - el.offsetWidth - 8)}px`;
@@ -86,7 +115,7 @@ function openSideMenu(button, byKey) {
     const what = e.target.closest("[data-do]")?.dataset.do;
     if (!what) return;
     closeSideMenu();
-    if (what === "pin") pinRow(row); else deleteRow(row);
+    ({ pin: pinRow, rename: renameRow, delete: deleteRow })[what](row);
   });
 }
 $("side").addEventListener("click", (e) => {
