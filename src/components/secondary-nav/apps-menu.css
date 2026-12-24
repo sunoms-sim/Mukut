@@ -1,0 +1,27 @@
+/* Secondary nav in Apps: search box, apps and their pages */
+.ap-find { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 36px; margin-bottom: 17px; padding: 0 10px; border-radius: 8px; background: var(--bg-2); cursor: text; }
+.ap-find:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.ap-find input { flex: 1; min-width: 0; outline: 0; }
+.ap-find input::placeholder { color: var(--text-3); opacity: 1; }
+.ap-group + .ap-group { margin-top: 15px; }
+.ap-app { position: relative; }
+.ap-app > .side-item { gap: 8px; }
+.ap-app > .side-item img { opacity: 0; transition: transform .28s cubic-bezier(.3, .7, .2, 1), opacity .15s; }
+.ap-app > .side-item:hover img, .ap-app > .side-item:focus-visible img, .ap-app.open > .side-item img { opacity: 1; }
+.ap-app.open > .side-item img { transform: rotate(90deg); }
+.ap-app.open > .side-item { font-weight: 500; color: var(--text); }
+.ap-icon { width: 16px; height: 16px; flex-shrink: 0; background: var(--text-3); -webkit-mask: var(--icon) center / 16px no-repeat; mask: var(--icon) center / 16px no-repeat; transition: background .15s; }
+.side-item:is(:hover, .active) > .ap-icon, .ap-app.open > .side-item > .ap-icon { background: var(--brand); }
+.ap-star { position: absolute; top: 6px; right: 28px; padding: 4px; border-radius: 4px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+.ap-app.open > .ap-star { opacity: 1; visibility: visible; }
+.ap-star:hover { background: var(--bg-3); }
+/* The pages unfold by growing from no height to their own height */
+.ap-pages { display: grid; grid-template-rows: 0fr; padding-left: 24px; visibility: hidden; transition: grid-template-rows .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
+.ap-pages > div { min-height: 0; overflow: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .2s, transform .28s cubic-bezier(.3, .7, .2, 1); }
+.ap-app.open > .ap-pages { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.ap-app.open > .ap-pages > div { opacity: 1; transform: none; }
+.ap-pages .side-item:focus-visible { outline-offset: -2px; }
+.ap-none { padding: 8px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+@media (prefers-reduced-motion: reduce) {
+  .ap-app *, .ap-app > .side-item img { transition: none !important; }
+}

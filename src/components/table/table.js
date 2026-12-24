@@ -1,4 +1,4 @@
-// The table every list uses: Apps (apps.js), My approvals (approvals.js), Scheduled tasks and Prompt library (ai-records.js).
+// The table every list uses: Apps (orders-list.js), My approvals (my-approvals.js), Scheduled tasks and Prompt library (pages/sim-ai/records.js).
 // It has filters, grouping, search, sorting, paging, ticking rows for bulk actions, resizing columns, CSV export and the Customization panel.
 // Which columns show, their order and width, frozen columns, row height and rows per page are remembered in this browser, for each page.
 const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
@@ -223,7 +223,7 @@ function makeTable(root, spec) {
       const b = find(`[data-turn="${step}"]`);
       b.disabled = !open;
       b.classList.toggle("turn-on", open && step < 0);
-      b.querySelector("img").src = `assets/${img}.svg`;
+      b.querySelector("img").src = `assets/icons/${img}.svg`;
     }
     drawPicked(list, onPage.length > 0 && ticked === onPage.length);
     drawWidths();

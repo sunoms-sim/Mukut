@@ -1,0 +1,72 @@
+/* Secondary nav: the menu beside the rail */
+.side { flex: 0 0 240px; display: flex; flex-direction: column; padding: 18px 12px 0; border-right: 1px solid var(--line); overflow: hidden; }
+/* The header stays; the menu under it scrolls (in Apps, only the list under the search box) */
+.side > [data-view], #app-list { flex: 1; min-height: 0; margin: -4px -12px 0; padding: 4px 9px 20px 12px; overflow-y: auto; scrollbar-gutter: stable; }
+.side > [data-view="Apps"] { display: flex; flex-direction: column; padding: 4px 12px 0; overflow: hidden; scrollbar-gutter: auto; }
+/* Collapsing: the sidebar glides under the rail while the page takes its room and the logo appears beside the title */
+.side { transition: margin-left var(--glide), visibility 0s; }
+.side > * { transition: opacity .2s ease-out .06s; }
+.side-closed .side { margin-left: -240px; visibility: hidden; transition: margin-left var(--glide), visibility 0s .32s; }
+.side-closed .side > * { opacity: 0; transition: opacity .16s ease-out; }
+/* Settings always shows its sidebar */
+@media (min-width: 761px) {
+  .view-setting .side { margin-left: 0; visibility: visible; }
+  .view-setting .side > * { opacity: 1; }
+  .view-setting .collapse { visibility: hidden; } /* keeps the menu in the same place */
+}
+.side-head { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding-left: 4px; margin-bottom: 22px; }
+.side-head strong { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
+/* A line in step with the page header's, once the menu has scrolled under it */
+.side-head::after { content: ""; position: absolute; z-index: 1; left: -12px; right: -13px; top: 45px; height: 1px; background: var(--line); opacity: 0; transition: opacity .15s; }
+.side.scrolled .side-head::after { opacity: 1; }
+.collapse { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; }
+.collapse:hover { background: var(--bg-2); }
+.group, .snapshot h2, .kpi h3, .card h2 { font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.group { display: flex; justify-content: space-between; padding: 9px 8px 7px; margin-bottom: 2px; }
+.group-gap { margin-top: 20px; }
+/* A group that folds: the arrow shows on hover, and stays while the group is closed */
+.fold { padding: 0; }
+.fold button { position: relative; width: 100%; padding: 9px 8px 7px; border-radius: 4px; font-weight: inherit; letter-spacing: inherit; text-transform: inherit; transition: color .15s; }
+.fold button:hover { color: var(--text-2); }
+.fold button:focus-visible { outline-offset: -2px; }
+.fold img { position: absolute; top: 8px; right: 8px; opacity: 0; transition: transform .28s cubic-bezier(.3, .7, .2, 1), opacity .15s; }
+.fold button:is(:hover, :focus-visible, [aria-expanded="false"]) img { opacity: 1; }
+.fold [aria-expanded="true"] img { transform: rotate(90deg); }
+.fold-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.3, .7, .2, 1); }
+.fold-body > div { min-width: 0; min-height: 0; overflow: hidden; transition: opacity .2s; }
+.fold-body .side-item:focus-visible { outline-offset: -2px; }
+.side .fold-body + .group.fold { margin-top: 15px; } /* plus the 2px under the last item */
+.fold:has([aria-expanded="false"]) + .fold-body { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
+.fold:has([aria-expanded="false"]) + .fold-body > div { opacity: 0; }
+.fold-body > div:empty::before { content: attr(data-empty); display: block; padding: 8px 8px 10px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+/* A pinned or recent item, with its More button on hover */
+.side-row { position: relative; transition: height .22s cubic-bezier(.3, .7, .2, 1), opacity .18s; }
+.side-row.moving { overflow: hidden; }
+.side-row .side-item { margin-bottom: 0; }
+.side-row { padding-bottom: 2px; }
+.side-more { position: absolute; top: 6px; right: 4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; opacity: 0; transition: opacity .12s, background-color .12s; }
+.side-more:hover, .side-more[aria-expanded="true"] { background: #dfe2e6; }
+.side-row:is(:hover, .on, :has(:focus-visible)) .side-more { opacity: 1; }
+.side-row:is(:hover, .on, :has(:focus-visible)) .side-item { padding-right: 32px; }
+.side-row.on .side-item { background: var(--bg-2); }
+.side-row.renaming > :not(input) { visibility: hidden; }
+.side-rename { position: absolute; inset: 0 0 2px; width: 100%; padding: 1px 8px 0; border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--focus); line-height: 20px; outline: 0; }
+@media (hover: none) {
+  .fold img, .side-row .side-more { opacity: 1; }
+  .side-row .side-item { padding-right: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-row { transition: none; }
+  .fold img, .fold-body, .fold-body > div, .fold:has([aria-expanded="false"]) + .fold-body { transition: none; }
+}
+.side-item { position: relative; width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 2px; border-radius: 4px; color: var(--text-2); transition: background-color .12s; }
+.side-item > span:not(.ap-icon), .ap-find input { margin: 1px 0 -1px; } /* the letters sit 1px high in their line: this centres them on the icons */
+.side-item:hover, .side-item.active { background: var(--bg-2); }
+.side-item.active { color: var(--text); font-weight: 600; }
+.side-item.active::before { content: ""; position: absolute; left: 0; top: 11px; width: 3px; height: 16px; border-radius: 0 2px 2px 0; background: var(--brand); }
+[data-view="SIM AI"] .side-item + .group, [data-view="SIM AI"] div + .group { margin-top: 17px; }
+.side .rep-gap { margin-top: 17px; }
+#rep-pinned .side-item.active { font-weight: 500; }
+@media (max-width: 760px) {
+  .side { position: absolute; z-index: 1; left: 64px; top: 0; bottom: 0; width: 240px; background: var(--bg); box-shadow: 8px 0 24px #00000014; }
+}

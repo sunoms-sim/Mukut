@@ -1,0 +1,66 @@
+# Mukut – AI-native ERP demo
+
+A clickable demo of an ERP with a built-in AI assistant. Live: https://sunoms-sim.github.io/Mukut/
+
+Plain HTML, CSS and JavaScript: no framework, no build step, no backend. All records are sample data in the code.
+
+## Folders
+
+```
+index.html            The page. Loads every style and script, in order.
+assets/
+  icons/              SVG icons
+  images/             Logo and photos
+  fonts/              Lato, IBM Plex Mono, Noto Sans Bengali
+src/
+  base/               Used by everything
+    base.css            Colors (variables at the top), reset, focus ring
+    fonts.css           Font files
+    layout.css          The page area beside the menus
+    motion.css          For people who turned animations off
+    helpers.js          Icons, money and dates
+    router.js           Which page is open, from the address (#apps/purchase-orders)
+  components/         Parts that appear on more than one page
+    primary-nav/        Icon rail on the far left
+    secondary-nav/      Menu beside it: collapse, Apps menu, Shortcuts, ⋮ menu
+    page-header/        Title, breadcrumb, AI button, actions
+    table/              The table every list uses: filters, sorting, paging, export
+    customization-panel/  Columns panel
+    ai-panel/           SIM AI beside a list or an order
+    chat-box/  form/  menu/  toast/  skeleton/
+    search/  quick-add/  quick-access/  alerts/  profile/
+    overlay/            Opens and closes those panels
+  pages/              One folder per area in the primary nav
+    home/               Overview, Dashboard, My approvals
+    sim-ai/             New chat, conversations, Scheduled tasks, Prompt library
+    apps/               Lists, order details, edit, entry, side panels, print
+    reports/            Standard reports, Profit & loss
+    settings/
+```
+
+## Where to change things
+
+| To change | Open |
+| --- | --- |
+| Brand color or other colors | `src/base/base.css` |
+| Icons in the primary nav | `src/components/primary-nav/primary-nav.js` |
+| Apps and their pages | `src/components/secondary-nav/apps-menu.js` |
+| Sample orders | `src/pages/apps/orders-list.js` |
+| Sample approvals | `src/pages/home/my-approvals.js` |
+| Sample chats and AI answers | `src/pages/sim-ai/chat-samples.js` |
+
+## Run it on your computer
+
+```
+python3 -m http.server
+```
+
+Then open http://localhost:8000.
+
+## Adding a file
+
+Put the `.css` or `.js` file in its folder under `src/` and add it to `index.html`. The order there matters: later styles refine earlier ones, and a script can only use what was loaded before it.
+
+## Publishing
+
+Every push to `main` publishes the site through GitHub Actions (`.github/workflows/static.yml`).

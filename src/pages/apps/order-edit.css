@@ -1,0 +1,35 @@
+/* Order details in edit mode, and the table to enter items */
+.oe-save, .oe-drop { padding: 0 15px !important; }
+.oe-save { color: var(--success); }
+.oe-drop { color: var(--error); }
+.oe-tabs { display: flex; background: var(--bg-2); box-shadow: inset 0 -1px var(--line); }
+.oe-tabs .od-tabs { flex: 1; min-width: 0; }
+#od-gear { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; margin: 8px 8px 0; border-radius: 4px; }
+#od-gear:hover { background: var(--bg-3); }
+.edit-order .od-rest > div { padding: 0 2px; margin: 0 -2px; } /* room for focus rings */
+.od-items.oe-items th { width: auto; }
+.oe-items th:first-child { width: 44px !important; }
+.oe-items th:last-child { width: 44px !important; }
+.od-items.oe-items :is(th, td) { height: auto; padding: 0 0 0 16px; text-align: left; }
+.od-items.oe-items th { height: 40px; }
+.od-items.oe-items td { padding: 12px 0 12px 16px; border-bottom: 0; vertical-align: top; font-weight: 400; }
+.od-items.oe-items tr + tr td { padding-top: 0; }
+.od-items.oe-items :is(th, td):is(:first-child, :nth-child(2), :last-child) { padding-left: 0; }
+.od-items.oe-items .right, .oe-items .right input { text-align: right; }
+.oe-grip { display: block; margin: 8px 0 0 6px; padding: 6px; border-radius: 4px; cursor: grab; touch-action: none; }
+.oe-grip:hover { background: var(--bg-2); }
+.dragging { opacity: .6; }
+.dragging, .dragging * { cursor: grabbing !important; }
+.oe-items label { max-width: 380px; }
+.oe-items small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+/* Item details (code, stock, last price) show on the last item only. Other rows keep the space and show them on hover or while editing. */
+.oe-items small { transition: opacity .15s; }
+.oe-items tr:has(~ tr small):not(:hover, :focus-within, .dragging) small { opacity: 0; }
+.oe-plain { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 44px; color: var(--text-3); }
+.oe-plain.full { font-weight: 500; color: var(--text); }
+.oe-items [data-oe-remove] { display: grid; place-items: center; width: 28px; height: 28px; margin: 8px 6px 0 10px; border-radius: 4px; }
+.oe-items [data-oe-remove]:hover:not(:disabled) { background: var(--bg-2); }
+.oe-items [data-oe-remove]:disabled { opacity: .4; cursor: default; }
+.oe-add { padding: 2px 26px 10px; border-bottom: 1px solid var(--line); }
+.oe-add button { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--link); }
+.oe-add button:hover { background: var(--bg-2); }

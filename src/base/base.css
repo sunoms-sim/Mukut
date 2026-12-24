@@ -1,0 +1,24 @@
+/* Colors, reset, focus ring and scroll bars. The brand colors are the variables at the top. */
+:root {
+  --bg: #fff; --bg-2: #f3f4f6; --bg-3: #e8eaed; --bg-icon: #e1e2e3; --brand: #304858;
+  --text: #1a1c1e; --text-2: #4a4a4a; --text-3: #7b7f83; --link: #2f6feb; --focus: var(--brand); --glide: .32s cubic-bezier(.3, .8, .2, 1);
+  --line: #e8eaed; --success: #1f9d55; --error: #d93b3b; --radius: 4px;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { display: flex; overflow: hidden; background: var(--bg); color: var(--text); font: 400 14px/20px Lato, Taka, Bangla, sans-serif; }
+button, input { font: inherit; color: inherit; border: 0; background: none; padding: 0; }
+button { cursor: pointer; text-align: left; }
+:focus-visible { outline-color: var(--focus); }
+:is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+:is(.primary, .set-apply):focus-visible { outline-offset: 2px; } /* a clear gap, because the button has the same color */
+img { display: block; flex-shrink: 0; }
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 3px; background: #c9cbcd; }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: var(--text-3); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: #c9cbcd transparent; } /* Firefox */
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -1,0 +1,26 @@
+/* Form fields and the on/off switch */
+.find::placeholder { color: var(--text-3); opacity: 1; }
+.switch { width: 36px; height: 20px; padding: 2px; border-radius: 99px; background: #c9cbcd; transition: background .15s; }
+.switch::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch[aria-checked="true"] { background: var(--brand); }
+.switch[aria-checked="true"]::before { transform: translateX(16px); }
+.empty { padding: 48px 0; text-align: center; color: var(--text-3); }
+.oe-row { display: grid; grid-template-columns: repeat(2, minmax(0, 357.5px)); gap: 24px; } /* the details page's columns */
+.oe-field > span { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-2); }
+.oe-field i { font-style: normal; color: var(--error); }
+.oe-box { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--bg-icon); border-radius: 4px; background: var(--bg); font: 400 14px/20px Lato, Taka, Bangla, sans-serif; color: var(--text); }
+.oe-box b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #eef2f5; font-weight: 600; }
+.oe-box > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oe-box > :is(select, input) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
+.oe-box:hover { border-color: #a3a6a9; }
+.oe-box:focus, .oe-box:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.oe-box.oe-empty > span, input.oe-box::placeholder { color: var(--text-3); opacity: 1; }
+textarea.oe-box::placeholder { color: var(--text-3); opacity: 1; }
+textarea.oe-box { display: block; height: 82px; padding: 10px 11px; resize: vertical; }
+.oe-box.oe-empty { height: 40px !important; }
+input.oe-box[type="time"]::-webkit-datetime-edit { flex: 1; }
+input.oe-box[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+input.oe-box { min-width: 0; outline-offset: -1px; }
+@media (max-width: 760px) {
+  .oe-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}

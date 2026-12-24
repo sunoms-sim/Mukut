@@ -1,0 +1,41 @@
+/* Customization panel, for tables and for the items of an order */
+/* Customization of the table */
+.tb-cz ul { gap: 6px; }
+.tb-freeze { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+.tb-freeze + .tb-freeze { margin-top: 12px; }
+.tb-reset { margin-right: auto; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--link); }
+.tb-reset:hover { text-decoration: underline; }
+.cz { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; width: min(400px, 100%); display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--bg); box-shadow: 0 12px 32px #0f12141f; transform: translateX(100%); visibility: hidden; transition: transform .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
+.cz-open .cz { transform: none; visibility: visible; transition-delay: 0s; }
+.cz .os-title h2 { font-size: 16px; font-weight: 600; }
+.cz-body { flex: 1; min-height: 0; padding: 24px; overflow-y: auto; }
+.cz h3 { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.cz h3 ~ h3 { margin-top: 24px; }
+.cz h3 button { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--link); }
+.cz h3 button:hover { text-decoration: underline; }
+.cz-body p { margin-bottom: 12px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.cz-row { display: flex; align-items: center; gap: 12px; font-size: 12px; line-height: 16px; color: var(--text-2); }
+.cz-row + .cz-row { margin-top: 12px; }
+.cz-row > span { flex: 0 1 110px; }
+.cz-seg { flex: 1; display: flex; gap: 2px; padding: 2px; border-radius: 4px; background: var(--bg-3); }
+.cz-seg button { flex: 1; height: 24px; border-radius: 4px; font-weight: 500; text-align: center; }
+.cz ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.cz li { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 2px; border-radius: 4px; background: var(--bg); }
+.cz li:hover, .cz li.dragging { background: var(--bg-2); }
+.cz li > span { flex: 1; }
+.cz-grip { padding: 6px; border-radius: 4px; cursor: grab; touch-action: none; }
+.cz-grip + span { margin-left: -6px; }
+.cz .switch { width: 32px; height: 18px; }
+.cz .switch::before { width: 14px; height: 14px; }
+.cz .switch[aria-checked="true"]::before { transform: translateX(14px); }
+.cz .switch:disabled { background: #c9cbcd; cursor: default; }
+.cz-foot { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--bg-icon); }
+:is(.cz, .sc) .set-apply:disabled { background: var(--bg-3); color: #a3a6a9; box-shadow: none; cursor: default; }
+@media (max-width: 760px) {
+  .en-vendor { position: static; margin: 0 8px 16px; border-radius: 4px; }
+  .en-long, #en-send img { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cz { transition: none; }
+  .en-vendor.fresh, .toast { animation: none; }
+}

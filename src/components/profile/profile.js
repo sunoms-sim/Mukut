@@ -9,7 +9,7 @@ $("me-menu").innerHTML = ME_MENU.map(([label, img, badge]) => `
 function drawWorkspaces() {
   $("me-spaces").innerHTML = WORKSPACES.map(([name, role], i) => `
     <button type="button" class="me-space" role="radio" aria-checked="${i === workspace}" data-space="${i}">
-      <img src="assets/logo.png" width="24" height="24" alt="" /><span><strong>${esc(name)}</strong><small>${esc(role)}</small></span><img class="me-check" src="assets/me-check.svg" alt="" /></button>`).join("");
+      <img src="assets/images/logo.png" width="24" height="24" alt="" /><span><strong>${esc(name)}</strong><small>${esc(role)}</small></span><img class="me-check" src="assets/icons/me-check.svg" alt="" /></button>`).join("");
 }
 drawWorkspaces();
 

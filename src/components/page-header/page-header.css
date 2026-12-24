@@ -1,0 +1,63 @@
+/* Page header: title, breadcrumb, AI button and actions */
+@media (min-width: 761px) {
+  .view-setting .expand { display: none; }
+}
+/* Collapsed: show the logo, swap to the sidebar icon on hover */
+.expand { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; transition: margin-right var(--glide), width var(--glide), opacity .2s ease-out .1s, visibility 0s; }
+body:not(.side-closed) .expand { width: 0; margin-right: calc(-1 * var(--gap)); opacity: 0; visibility: hidden; transition: margin-right var(--glide), width var(--glide), opacity .1s, visibility 0s .32s; }
+.expand-logo { width: 24px; height: 24px; }
+.expand-icon { display: none; }
+.expand:hover, .expand:focus-visible { box-shadow: inset 0 0 0 1px var(--line); }
+.expand:hover .expand-logo, .expand:focus-visible .expand-logo { display: none; }
+.expand:hover .expand-icon, .expand:focus-visible .expand-icon { display: block; }
+.page-head { --gap: 12px; flex-shrink: 0; display: flex; align-items: center; gap: var(--gap); height: 64px; padding: 1px 16px 0; border-bottom: 1px solid var(--line); }
+.page-head h1 { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
+.primary { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 4px; background: var(--brand); color: #fff; font-weight: 600; box-shadow: 0 1px 2px #0f12141f; }
+.primary:hover { background: #263a47; }
+.view-ai .page-head { border-bottom-color: transparent; }
+.in-chat .page-head { border-bottom-color: var(--line); }
+.page-head .set-ai { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px 0 12px; border: 1px solid var(--bg-icon); border-radius: 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--brand); transition: background-color .15s, border-color .15s; }
+.set-ai:hover, .set-close:hover, .set-btn:hover { background: var(--bg-2); }
+.page-head .set-ai:hover { border-color: #c9cbcd; }
+.page-head h1:has(~ .set-ai:not([hidden])) { flex: none; }
+.set-actions { display: flex; gap: 8px; margin-left: auto; }
+.set-apply { height: 40px; padding: 0 16px; border-radius: 4px; background: var(--brand); color: #fff; font-weight: 600; box-shadow: 0 1px 2px #0f12141f; }
+.set-apply:hover { background: #263a47; }
+.set-close { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #c9cbcd; border-radius: 4px; }
+.set-ai:not([hidden]) ~ .primary { margin-left: auto; }
+.view-report .primary img { display: none; }
+@media (max-width: 760px) {
+  .view-report .page-head { --gap: 8px; }
+  .view-report .page-head h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view-report .set-ai, .view-report .primary { flex-shrink: 0; padding: 0 12px; }
+  .view-report .primary { height: 40px; }
+}
+.crumb { display: flex; gap: 8px; margin-right: -4px; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-3); white-space: nowrap; }
+.crumb button:hover { color: var(--text); text-decoration: underline; }
+.page-head .pl-actions { margin-left: -4px; }
+@media (max-width: 760px) {
+  .in-report .crumb, .in-report .set-ai { display: none; }
+  .in-report .page-head .pl-actions { margin-left: 0; }
+  .in-report .page-head h1:has(~ .set-ai) { flex: 1 1 0; }
+}
+.po-switch { width: 38px; height: 30px; display: grid; place-items: center; flex-shrink: 0; margin-left: -4px; border: 1px solid var(--bg-icon); border-radius: 8px; }
+.po-switch:hover { background: var(--bg-2); }
+.po-more { flex-shrink: 0; margin-left: -4px; }
+@media (max-width: 760px) {
+  .in-ai-list .page-head .po-more { display: none; } /* keeps room for the title */
+  .view-apps .page-head { --gap: 8px; }
+  .view-apps .page-head h1:has(~ .set-ai) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view-apps .set-ai, .view-apps .po-switch { display: none; }
+  .view-apps .po-more { margin-left: 0; }
+  .in-order .crumb { display: none; }
+}
+@media (max-width: 560px) {
+  #od-actions .od-convert { display: none; }
+}
+.page-head .set-ai.oa-on { border-color: #c9cbcd; background: var(--bg-2); }
+@media (max-width: 760px) {
+  .view-apps .page-head .set-ai { display: flex; flex-shrink: 0; gap: 0; padding: 0 9px; font-size: 0; }
+  .in-entry .page-head .set-ai { display: none; }
+  .in-record .crumb { display: none; }
+}
+.in-approvals .page-head .po-more { margin-left: auto; }

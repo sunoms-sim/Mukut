@@ -9,7 +9,7 @@ function showOverlay(name) {
     const on = label === name;
     o.el.hidden = !on;
     railButton(label).classList.toggle("active", on);
-    railButton(label).querySelector("img").src = `assets/${o.icon}${on ? "-active" : ""}.${o.ext || "svg"}`;
+    railButton(label).querySelector("img").src = `assets/${o.ext ? "images" : "icons"}/${o.icon}${on ? "-active" : ""}.${o.ext || "svg"}`;
     railButton(label).setAttribute("aria-expanded", on);
   }
   paintRail(name);

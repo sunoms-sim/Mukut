@@ -1,0 +1,26 @@
+/* Primary nav: the icon rail on the far left */
+.rail { position: relative; z-index: 2; flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; padding: 12px 0 14px; background: var(--bg-2); border-right: 1px solid var(--line); }
+.rail-logo { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; margin-bottom: 12px; font-size: 20px; font-weight: 700; line-height: normal; }
+.rail-logo span { background: linear-gradient(#09b5ff, #2427ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rail-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rail-spacer { flex: 1; min-height: 12px; }
+.rail-item { position: relative; width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; transition: background-color .18s; }
+.rail-item img { transition: transform .2s cubic-bezier(.2, .8, .2, 1), filter .18s; }
+.rail-item:not(.active):hover { background: #e6e9ec; }
+.rail-item:not(.active):hover img { filter: brightness(.7); }
+.rail-item:active img { transform: scale(.88); }
+.rail-item:focus-visible { outline-offset: -1px; }
+.rail-mark { position: absolute; left: calc(50% - 20px); top: 0; width: 40px; height: 40px; border-radius: 10px; background: var(--bg); box-shadow: 0 0 0 1px #0f172910, 0 1px 2px #0f172914, 0 4px 10px #0f17290f; opacity: 0; transition: transform .32s cubic-bezier(.3, .9, .3, 1), opacity .18s; }
+.rail-mark::before { content: ""; position: absolute; left: -11.5px; top: 10px; width: 3px; height: 20px; border-radius: 0 3px 3px 0; background: var(--brand); }
+.rail-mark.on { opacity: 1; }
+.rail-tip { position: absolute; left: calc(50% + 27px); top: 0; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; box-shadow: 0 1px 2px #0f172926, 0 8px 20px #0f172924; pointer-events: none; opacity: 0; transform: translate(-8px, -50%) scale(.96); transform-origin: left center; transition: opacity .16s ease-out, transform .22s cubic-bezier(.2, .8, .2, 1), top .22s cubic-bezier(.2, .8, .2, 1); }
+.rail-tip::before { content: ""; position: absolute; left: -3px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
+.rail-tip.on { opacity: 1; transform: translate(0, -50%); }
+.rail-tip kbd { padding: 0 5px; border-radius: 4px; background: #ffffff26; font: 500 11px/16px Lato, sans-serif; }
+.rail-mark.still, .rail-tip.still { transition: none; }
+.badge { position: absolute; right: 1px; top: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--error); box-shadow: 0 0 0 2px var(--bg-2); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; transition: box-shadow .18s; }
+.rail-item:hover .badge { box-shadow: 0 0 0 2px #e6e9ec; }
+.rail-item.active .badge { box-shadow: 0 0 0 2px var(--bg); }
+.avatar { position: relative; width: 36px; height: 36px; flex-shrink: 0; margin-top: 14px; border-radius: 50%; transition: box-shadow .18s; }
+.avatar:hover { box-shadow: 0 0 0 4px #dfe3e7; }
+.avatar img { position: absolute; left: -3px; top: -2px; width: 42px; height: 42px; max-width: none; } /* export includes its shadow */

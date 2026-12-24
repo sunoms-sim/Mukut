@@ -1,0 +1,58 @@
+/* Home: Dashboard */
+.in-dash .body::before, .in-dash .body::after { content: none; }
+.dash { container: dash / inline-size; flex-shrink: 0; }
+.dash-group + .dash-group { margin-top: 32px; }
+.dash-group { border-radius: 4px; overflow: hidden; }
+.dash-group h2 button { width: 100%; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 24px; background: var(--bg-2); font-size: 14px; font-weight: 500; line-height: 20px; }
+.dash-group h2 button:hover { background: var(--bg-3); }
+.dash-group h2 button:focus-visible { outline-offset: -2px; }
+.dash-group h2 img { transition: transform .2s; }
+.dash-group [aria-expanded="false"] img { transform: rotate(180deg); }
+.dash-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .25s ease; }
+.dash-group:has([aria-expanded="false"]) .dash-fold { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility 0s .25s; }
+.dash-row { min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); box-shadow: inset 0 0 0 1px var(--line); border-radius: 0 0 4px 4px; }
+.dash-card { min-width: 0; display: flex; flex-direction: column; margin: 1px 0; padding: 32px; background: var(--bg); }
+.dash-card:first-child { margin-left: 1px; }
+.dash-card:last-child { margin-right: 1px; }
+.dash-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.dash-head h3 { flex: 1; font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.dash-more { width: 24px; height: 24px; display: grid; place-items: center; margin: -4px; border-radius: 4px; }
+.dash-more:hover { background: var(--bg-3); }
+.dash-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 16px; color: var(--text-2); }
+.dash-keys span { display: flex; align-items: center; gap: 6px; }
+.dash-keys i { width: 10px; height: 10px; border-radius: 1px; }
+.dash-plot { height: 212px; margin-top: auto; }
+.dash-plot svg { display: block; overflow: visible; }
+.dash-plot text { font-size: 12px; fill: var(--text-3); pointer-events: none; }
+.dash-plot .mid { fill: var(--text-2); }
+.dash-plot .strong { font-weight: 500; fill: var(--text); }
+.dash-plot .medium { font-size: 16px; font-weight: 600; }
+.dash-plot .large { font-size: 18px; font-weight: 600; }
+.dash-plot .huge { font-size: 24px; font-weight: 700; }
+.dash-plot .dash-keys { margin-top: 4px; }
+.dash-mark { transition: opacity .15s; }
+.dash-plot svg:has(.dash-mark:hover) .dash-mark:not(:hover) { opacity: .5; }
+.dash-month > :not(:first-child) { opacity: 0; pointer-events: none; }
+.dash-month:hover > * { opacity: 1; }
+.dash-card p { margin-top: 16px; font: 400 13px/20px "IBM Plex Mono", Taka, monospace; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-tip { position: fixed; z-index: 4; padding: 6px 10px; border-radius: 4px; background: var(--brand); color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px #0f17291a; }
+.dash-tip b { display: block; }
+@container dash (max-width: 1250px) {
+  .dash-card { padding: 24px 20px; }
+  .dash-head { flex-wrap: wrap; row-gap: 8px; }
+  .dash-card p { height: 40px; margin-top: 20px; white-space: normal; }
+  .dash-head .dash-keys { order: 1; width: 100%; }
+}
+@container dash (max-width: 960px) {
+  .dash-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-card { margin: 0; }
+  .dash-row { border: 1px solid var(--line); }
+  .dash-card:last-child { grid-column: 1 / -1; margin: 0; }
+  .dash-card:first-child { margin: 0; }
+}
+@container dash (max-width: 640px) {
+  .dash-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-fold, .dash-group:has([aria-expanded="false"]) .dash-fold, .dash-group h2 img, .dash-mark { transition: none; }
+}

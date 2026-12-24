@@ -1,0 +1,32 @@
+/* SIM AI panel beside a list or an order: slides in from the right edge and the page makes room */
+.oa { flex: 0 0 360px; display: flex; flex-direction: column; margin: 0 -376px 0 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); overflow: hidden; opacity: 0; visibility: hidden; transition: margin .28s cubic-bezier(.3, .7, .2, 1), transform .28s cubic-bezier(.3, .7, .2, 1), opacity .2s, visibility 0s .28s; }
+.oa-open #oa, .os-open #os { margin-right: 0; opacity: 1; visibility: visible; transition-delay: 0s; }
+.oa > header { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 45px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--bg-icon); background: var(--bg-2); }
+.oa header span { flex: 1; }
+.oa header #oa-full { margin-left: -4px; }
+.oa h2 { font-size: 16px; font-weight: 600; line-height: 19px; }
+.oa header button { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; }
+.oa header button:hover, .oa header [aria-pressed="true"] { background: var(--bg-3); }
+.oa-talk { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 24px 24px 16px; overflow-y: auto; overflow-wrap: anywhere; }
+.oa-talk .thread { gap: 24px; }
+.oa-talk .bar { white-space: nowrap; }
+.in-order .oa [data-record] { display: none; } /* the order is already open */
+.oa-talk .ai-body { padding-left: 0; }
+.oa-start { display: flex; flex-direction: column; gap: 8px; margin: auto 0; }
+.oa-start i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-2); }
+.oa-start p { margin: 8px 0; font-size: 16px; font-weight: 600; line-height: 19px; color: var(--text-2); }
+.oa-start button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 9px 15px; border: 1px solid #c9cbcd; border-radius: 4px; font-weight: 600; color: var(--text-2); }
+.oa-start button:hover { background: var(--bg-2); }
+.oa-list { margin: -8px -8px 0; }
+.oa-list button + h3 { margin-top: 17px; }
+.oa-foot { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 16px 16px; }
+.oa-tag { padding: 4px; border-radius: 99px; background: var(--bg-2); font-size: 13px; line-height: 16px; color: var(--link); }
+.oa-foot small { width: 100%; font-size: 11px; line-height: 13px; text-align: center; color: var(--text-3); }
+/* no room beside the page, so it covers it */
+@media (max-width: 1100px) {
+  .oa { position: absolute; z-index: 3; top: 0; right: 0; bottom: 0; width: min(360px, 100%); margin: 0; transform: translateX(100%); }
+  .oa-open #oa, .os-open #os { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oa { transition: none; }
+}

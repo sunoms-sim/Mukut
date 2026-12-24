@@ -1,0 +1,10 @@
+/* Fonts */
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url(../../assets/fonts/lato-normal.woff2) format("woff2"); }
+@font-face { font-family: Lato; font-weight: 500; font-display: swap; src: url(../../assets/fonts/lato-medium.woff2) format("woff2"); }
+@font-face { font-family: Lato; font-weight: 600; font-display: swap; src: url(../../assets/fonts/lato-semibold.woff2) format("woff2"); }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url(../../assets/fonts/lato-bold.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url(../../assets/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Bangla; font-weight: 400; font-display: swap; unicode-range: U+0964-0965, U+0980-09F2, U+09F4-09FF, U+200C-200D; src: url(../../assets/fonts/noto-sans-bengali-bengali-400-normal.woff2) format("woff2"); }
+/* Only used for the taka sign */
+@font-face { font-family: Taka; font-weight: 400; font-display: swap; unicode-range: U+09F3; src: url(../../assets/fonts/noto-sans-bengali-bengali-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Taka; font-weight: 700; font-display: swap; unicode-range: U+09F3; src: url(../../assets/fonts/noto-sans-bengali-bengali-700-normal.woff2) format("woff2"); }

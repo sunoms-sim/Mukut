@@ -52,7 +52,7 @@ const settingControl = (label, kind, value) => {
 function drawSettings() {
   $("settings-page").innerHTML = `<h2>General Settings</h2><p>Changes apply to everyone in XYZ Builders. Last updated 12 Dec 2026 by Mahmudul Hasan.</p>` +
     SETTINGS.map(([title, rows]) => `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${rows.map(([label, kind, value, { info } = {}]) => `
-      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="assets/logo-large.png" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? icon(kind === "locked" ? "info-disabled" : "info") : ""}</span>${settingControl(label, kind, value)}</div>`).join("")}</details>`).join("");
+      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="assets/images/logo-large.png" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? icon(kind === "locked" ? "info-disabled" : "info") : ""}</span>${settingControl(label, kind, value)}</div>`).join("")}</details>`).join("");
 }
 drawSettings();
 

@@ -1,0 +1,16 @@
+/* Entry form: a new purchase order */
+#en-send { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.in-entry .od-info { position: relative; }
+.en-vendor { position: absolute; top: 24px; right: 0; max-width: 180px; padding: 6px; border-radius: 4px 0 0 4px; background: var(--brand); color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.en-vendor.fresh { animation: search-in .2s ease-out; }
+.en-vendor span { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 400; line-height: 16px; color: #a3a6a9; }
+.en-vendor:hover { background: #263a47; }
+.en-vendor[aria-expanded="true"] { display: none; }
+.od-empty { padding: 48px 24px; text-align: center; color: var(--text-3); }
+.od-totals .less b { color: var(--success); }
+.oe-sums p > span { width: 64px; margin-right: 12px; }
+.oe-sums p > b { margin-left: auto; }
+.oe-sums .oe-box { width: 56px; height: 28px; margin-right: 4px; padding: 0 7px; text-align: right; }
+.oe-sums i { display: flex; gap: 2px; padding: 2px; border-radius: 4px; background: var(--bg-3); }
+.oe-sums i button { width: 26px; height: 24px; border-radius: 4px; font-size: 12px; font-style: normal; font-weight: 500; line-height: 16px; text-align: center; color: var(--text-3); }
+.oe-sums i [aria-checked="true"], .cz-seg [aria-checked="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px #0f12141a; }

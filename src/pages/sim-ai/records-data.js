@@ -1,4 +1,4 @@
-// Scheduled tasks and Prompt library: the sample data and what each page is made of. They are drawn in ai-records.js,
+// Scheduled tasks and Prompt library: the sample data and what each page is made of. They are drawn in pages/sim-ai/records.js,
 // with the same list, details and form as the pages in Apps. Changes last until the page is refreshed.
 const AGENTS = ["Sales agent", "Purchase agent", "Inventory agent", "Finance agent"];
 const ME = "Mustak Hossain";

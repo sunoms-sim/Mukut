@@ -31,8 +31,44 @@
       document.documentElement.classList.add("boot");
       setTimeout(() => document.documentElement.classList.remove("boot"), 4000);
     </script>
-    <link rel="icon" href="assets/logo.png" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="assets/images/logo.png" />
+    <!-- Styles: base, then components and pages. The order matters: later files may refine earlier ones. -->
+    <link rel="stylesheet" href="src/base/fonts.css" />
+    <link rel="stylesheet" href="src/base/base.css" />
+    <link rel="stylesheet" href="src/base/layout.css" />
+    <link rel="stylesheet" href="src/components/primary-nav/primary-nav.css" />
+    <link rel="stylesheet" href="src/components/secondary-nav/secondary-nav.css" />
+    <link rel="stylesheet" href="src/components/menu/menu.css" />
+    <link rel="stylesheet" href="src/components/page-header/page-header.css" />
+    <link rel="stylesheet" href="src/components/chat-box/chat-box.css" />
+    <link rel="stylesheet" href="src/pages/home/overview.css" />
+    <link rel="stylesheet" href="src/pages/sim-ai/sim-ai.css" />
+    <link rel="stylesheet" href="src/pages/sim-ai/chat.css" />
+    <link rel="stylesheet" href="src/components/overlay/overlay.css" />
+    <link rel="stylesheet" href="src/components/search/search.css" />
+    <link rel="stylesheet" href="src/components/quick-add/quick-add.css" />
+    <link rel="stylesheet" href="src/components/profile/profile.css" />
+    <link rel="stylesheet" href="src/components/alerts/alerts.css" />
+    <link rel="stylesheet" href="src/components/quick-access/quick-access.css" />
+    <link rel="stylesheet" href="src/pages/settings/settings.css" />
+    <link rel="stylesheet" href="src/pages/reports/reports.css" />
+    <link rel="stylesheet" href="src/pages/reports/profit-loss.css" />
+    <link rel="stylesheet" href="src/components/secondary-nav/apps-menu.css" />
+    <link rel="stylesheet" href="src/components/table/table.css" />
+    <link rel="stylesheet" href="src/pages/apps/order-details.css" />
+    <link rel="stylesheet" href="src/components/ai-panel/ai-panel.css" />
+    <link rel="stylesheet" href="src/pages/apps/order-panels.css" />
+    <link rel="stylesheet" href="src/components/form/form.css" />
+    <link rel="stylesheet" href="src/pages/apps/order-edit.css" />
+    <link rel="stylesheet" href="src/pages/apps/order-entry.css" />
+    <link rel="stylesheet" href="src/components/customization-panel/customization-panel.css" />
+    <link rel="stylesheet" href="src/components/toast/toast.css" />
+    <link rel="stylesheet" href="src/pages/sim-ai/records.css" />
+    <link rel="stylesheet" href="src/pages/home/dashboard.css" />
+    <link rel="stylesheet" href="src/components/skeleton/skeleton.css" />
+    <link rel="stylesheet" href="src/components/secondary-nav/shortcuts.css" />
+    <link rel="stylesheet" href="src/pages/apps/order-print.css" />
+    <link rel="stylesheet" href="src/base/motion.css" />
   </head>
   <body>
     <nav class="rail" aria-label="Main">
@@ -40,14 +76,14 @@
       <div id="rail-top" class="rail-group"></div>
       <div class="rail-spacer"></div>
       <div id="rail-bottom" class="rail-group"></div>
-      <button class="avatar" type="button" aria-label="Your profile"><img src="assets/avatar.png" alt="" /></button>
+      <button class="avatar" type="button" aria-label="Your profile"><img src="assets/images/avatar.png" alt="" /></button>
     </nav>
 
     <aside class="side" id="side" aria-label="Home">
       <div class="side-head">
-        <img src="assets/logo.png" width="24" height="24" alt="" />
+        <img src="assets/images/logo.png" width="24" height="24" alt="" />
         <strong>XYZ builder</strong>
-        <button class="collapse" id="collapse" type="button" aria-label="Collapse sidebar" aria-controls="side"><img src="assets/sidebar.svg" width="16" height="16" alt="" /></button>
+        <button class="collapse" id="collapse" type="button" aria-label="Collapse sidebar" aria-controls="side"><img src="assets/icons/sidebar.svg" width="16" height="16" alt="" /></button>
       </div>
       <div data-view="Home">
       <h2 class="group">Home</h2>
@@ -58,21 +94,21 @@
       <div data-view="SIM AI" hidden>
       <h2 class="group">SIM AI</h2>
       <div id="ai-nav"></div>
-      <h2 class="group fold"><button type="button" aria-expanded="true" aria-controls="ai-pinned">Pinned<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <h2 class="group fold"><button type="button" aria-expanded="true" aria-controls="ai-pinned">Pinned<img src="assets/icons/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
       <div class="fold-body"><div id="ai-pinned"></div></div>
-      <h2 class="group fold"><button type="button" aria-expanded="true" aria-controls="ai-recent">Recent chats<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <h2 class="group fold"><button type="button" aria-expanded="true" aria-controls="ai-recent">Recent chats<img src="assets/icons/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
       <div class="fold-body"><div id="ai-recent"></div></div>
       </div>
       <div data-view="Apps" hidden>
-      <label class="ap-find"><input id="app-find" type="search" autocomplete="off" aria-label="Find app or page" placeholder="Find app/docs…" /><img src="assets/app-filter.svg" width="16" height="16" alt="" /></label>
+      <label class="ap-find"><input id="app-find" type="search" autocomplete="off" aria-label="Find app or page" placeholder="Find app/docs…" /><img src="assets/icons/app-filter.svg" width="16" height="16" alt="" /></label>
       <div id="app-list"></div>
       </div>
       <div data-view="Report" hidden>
       <h2 class="group">Report</h2>
       <div id="rep-nav"></div>
-      <h2 class="group rep-gap fold"><button type="button" aria-expanded="true" aria-controls="rep-pinned">Pinned<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <h2 class="group rep-gap fold"><button type="button" aria-expanded="true" aria-controls="rep-pinned">Pinned<img src="assets/icons/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
       <div class="fold-body"><div id="rep-pinned"></div></div>
-      <h2 class="group rep-gap fold"><button type="button" aria-expanded="true" aria-controls="rep-recent">Recent<img src="assets/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
+      <h2 class="group rep-gap fold"><button type="button" aria-expanded="true" aria-controls="rep-recent">Recent<img src="assets/icons/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
       <div class="fold-body"><div id="rep-recent"></div></div>
       </div>
       <div data-view="Setting" hidden>
@@ -83,33 +119,33 @@
 
     <main class="page">
       <header class="page-head">
-        <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side"><img class="expand-logo" src="assets/logo.png" alt="" /><img class="expand-icon" src="assets/sidebar.svg" width="16" height="16" alt="" /></button>
+        <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side"><img class="expand-logo" src="assets/images/logo.png" alt="" /><img class="expand-icon" src="assets/icons/sidebar.svg" width="16" height="16" alt="" /></button>
         <div class="crumb" id="crumb" hidden><button type="button" data-all-reports>Standard reports</button><span>/</span></div>
         <div class="crumb" id="od-crumb" hidden><button type="button" id="od-back"></button><span>/</span></div>
         <div class="crumb" id="ar-crumb" hidden><button type="button" id="ar-back"></button><span>/</span></div>
         <h1 id="page-title">Overview</h1>
-        <button class="po-switch" id="po-view" type="button" data-view="Apps" aria-label="View: list" hidden><img src="assets/list-view.svg" width="16" height="16" alt="" /></button>
-        <button class="set-ai" type="button" data-view="Setting,Report,Apps" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/ai-14.svg" width="14" height="14" alt="" />AI</button>
+        <button class="po-switch" id="po-view" type="button" data-view="Apps" aria-label="View: list" hidden><img src="assets/icons/list-view.svg" width="16" height="16" alt="" /></button>
+        <button class="set-ai" type="button" data-view="Setting,Report,Apps" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/icons/ai-14.svg" width="14" height="14" alt="" />AI</button>
         <div class="set-actions" data-view="Setting" hidden>
           <button class="set-apply" id="set-apply" type="button">Apply</button>
-          <button class="set-close" id="set-close" type="button" aria-label="Close settings"><img src="assets/close-red.svg" width="16" height="16" alt="" /></button>
+          <button class="set-close" id="set-close" type="button" aria-label="Close settings"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
-        <button class="primary" id="page-primary" type="button"><img src="assets/plus-inverse.svg" width="16" height="16" alt="" /><span id="page-action">Customize</span></button>
-        <button class="set-close po-more" id="po-more" type="button" data-view="Apps" aria-label="Table options" aria-haspopup="menu" aria-expanded="false" hidden><img src="assets/more-dark.svg" width="16" height="16" alt="" /></button>
+        <button class="primary" id="page-primary" type="button"><img src="assets/icons/plus-inverse.svg" width="16" height="16" alt="" /><span id="page-action">Customize</span></button>
+        <button class="set-close po-more" id="po-more" type="button" data-view="Apps" aria-label="Table options" aria-haspopup="menu" aria-expanded="false" hidden><img src="assets/icons/more-dark.svg" width="16" height="16" alt="" /></button>
         <div class="set-actions" id="od-actions" hidden>
           <button class="set-apply" type="button">Receive</button>
           <button class="od-convert" type="button">Convert to Bill</button>
-          <button class="set-close" id="od-close" type="button" aria-label="Close order"><img src="assets/close-red.svg" width="16" height="16" alt="" /></button>
+          <button class="set-close" id="od-close" type="button" aria-label="Close order"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
         <div class="set-actions" id="en-actions" hidden>
-          <button class="set-apply" id="en-send" type="button"><img src="assets/en-send.svg" width="16" height="16" alt="" /><span>Send<span class="en-long"> for Approval</span></span></button>
+          <button class="set-apply" id="en-send" type="button"><img src="assets/icons/en-send.svg" width="16" height="16" alt="" /><span>Send<span class="en-long"> for Approval</span></span></button>
           <button class="od-convert" id="en-draft" type="button">Save<span class="en-long"> as Draft</span></button>
-          <button class="set-close" id="en-close" type="button" aria-label="Close entry"><img src="assets/close-red.svg" width="16" height="16" alt="" /></button>
+          <button class="set-close" id="en-close" type="button" aria-label="Close entry"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
         <div class="set-actions" id="ar-actions" hidden></div>
         <div class="set-actions pl-actions" id="pl-actions" hidden>
-          <button class="set-close" id="pl-more" type="button" aria-label="More options"><img src="assets/more-dark.svg" width="16" height="16" alt="" /></button>
-          <button class="set-close" type="button" data-all-reports aria-label="Close report"><img src="assets/close-red.svg" width="16" height="16" alt="" /></button>
+          <button class="set-close" id="pl-more" type="button" aria-label="More options"><img src="assets/icons/more-dark.svg" width="16" height="16" alt="" /></button>
+          <button class="set-close" type="button" data-all-reports aria-label="Close report"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
       </header>
 
@@ -118,11 +154,11 @@
           <p class="greeting">Good afternoon !</p>
           <div class="chat-wrap" id="chat-wrap"><span class="oa-tag" id="chat-tag" hidden></span>
           <form class="chat-box" id="chat">
-            <button class="round" type="button" aria-label="Add attachment"><img src="assets/chat-add.svg" width="16" height="16" alt="" /></button>
+            <button class="round" type="button" aria-label="Add attachment"><img src="assets/icons/chat-add.svg" width="16" height="16" alt="" /></button>
             <input id="prompt" type="text" autocomplete="off" aria-label="Ask anything" placeholder="Ask anything… Use @ to call a record and / for features." />
-            <span class="busy-text" role="status"><img src="assets/spinner.svg" width="16" height="16" alt="" />SIM AI is responding…</span>
-            <button class="round mic" type="button" aria-label="Use voice"><img src="assets/chat-mic.svg" width="16" height="16" alt="" /></button>
-            <button class="send" id="send" type="submit" aria-label="Send" disabled><img src="assets/chat-send.svg" width="18" height="18" alt="" /></button>
+            <span class="busy-text" role="status"><img src="assets/icons/spinner.svg" width="16" height="16" alt="" />SIM AI is responding…</span>
+            <button class="round mic" type="button" aria-label="Use voice"><img src="assets/icons/chat-mic.svg" width="16" height="16" alt="" /></button>
+            <button class="send" id="send" type="submit" aria-label="Send" disabled><img src="assets/icons/chat-send.svg" width="18" height="18" alt="" /></button>
             <button class="stop" id="stop" type="button" aria-label="Stop response"><i></i></button>
           </form>
           </div>
@@ -130,7 +166,7 @@
         </section>
 
         <section class="snapshot" data-view="Home">
-          <h2><img src="assets/snapshot.svg" width="14" height="14" alt="" />Snapshot</h2>
+          <h2><img src="assets/icons/snapshot.svg" width="14" height="14" alt="" />Snapshot</h2>
           <div class="kpis" id="kpis"></div>
         </section>
 
@@ -152,7 +188,7 @@
         <section class="rep" id="rep-page" data-view="Report" aria-label="Standard reports" hidden>
           <div class="rep-head">
             <h2>Standard reports</h2><span id="rep-count">24</span>
-            <label><img src="assets/search.svg" width="16" height="16" alt="" /><input id="rep-search" type="search" autocomplete="off" aria-label="Search reports" placeholder="Search reports" /></label>
+            <label><img src="assets/icons/search.svg" width="16" height="16" alt="" /><input id="rep-search" type="search" autocomplete="off" aria-label="Search reports" placeholder="Search reports" /></label>
           </div>
           <div class="rep-list" id="rep-list"></div>
         </section>
@@ -167,24 +203,24 @@
     <div class="scrim" id="scrim" hidden></div>
     <div class="search" id="search" role="dialog" aria-label="Search" hidden>
       <div class="search-bar">
-        <img src="assets/search.svg" width="18" height="18" alt="" />
+        <img src="assets/icons/search.svg" width="18" height="18" alt="" />
         <input id="search-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-body" aria-autocomplete="list" aria-label="Search" placeholder="Search records, reports, people… or ask AI" />
-        <button type="button" class="search-close" data-close aria-label="Close search"><img src="assets/close.svg" width="16" height="16" alt="" /></button>
+        <button type="button" class="search-close" data-close aria-label="Close search"><img src="assets/icons/close.svg" width="16" height="16" alt="" /></button>
       </div>
       <div class="search-body" id="search-body"></div>
     </div>
     <div class="quick" id="quick" role="dialog" aria-labelledby="quick-title" tabindex="-1" hidden>
       <div class="quick-head">
         <h2 id="quick-title">Quick add</h2>
-        <button type="button" data-close aria-label="Close quick add"><img src="assets/close.svg" width="16" height="16" alt="" /></button>
+        <button type="button" data-close aria-label="Close quick add"><img src="assets/icons/close.svg" width="16" height="16" alt="" /></button>
       </div>
       <div class="quick-body" id="quick-body"></div>
     </div>
     <div class="drawer" id="me" role="dialog" aria-label="Profile menu" tabindex="-1" hidden>
       <div class="me-head">
-        <span class="me-photo"><img src="assets/photo.png" width="40" height="40" alt="" /><img class="me-presence" src="assets/presence.svg" width="16" height="16" alt="Online" /></span>
+        <span class="me-photo"><img src="assets/images/photo.png" width="40" height="40" alt="" /><img class="me-presence" src="assets/icons/presence.svg" width="16" height="16" alt="Online" /></span>
         <div class="me-id"><strong>Mustak Hossain</strong><small>mustak@xyzbuilders.com</small></div>
-        <button type="button" class="me-close" data-close aria-label="Close profile menu"><img src="assets/close.svg" width="16" height="16" alt="" /></button>
+        <button type="button" class="me-close" data-close aria-label="Close profile menu"><img src="assets/icons/close.svg" width="16" height="16" alt="" /></button>
       </div>
       <div class="me-menu" id="me-menu"></div>
       <div class="me-spaces">
@@ -192,12 +228,12 @@
         <h3>XYZ builder</h3>
         <div id="me-spaces" role="radiogroup" aria-label="Workspace"></div>
       </div>
-      <div class="me-foot"><button type="button" class="me-item" data-me="Log out"><img src="assets/me-logout.svg" width="16" height="16" alt="" /><span>Log out</span></button></div>
+      <div class="me-foot"><button type="button" class="me-item" data-me="Log out"><img src="assets/icons/me-logout.svg" width="16" height="16" alt="" /><span>Log out</span></button></div>
     </div>
     <div class="drawer" id="alerts" role="dialog" aria-labelledby="alerts-title" tabindex="-1" hidden>
       <div class="al-head">
         <h2 id="alerts-title">Alerts</h2>
-        <button type="button" data-close aria-label="Close alerts"><img src="assets/close-18.svg" width="18" height="18" alt="" /></button>
+        <button type="button" data-close aria-label="Close alerts"><img src="assets/icons/close-18.svg" width="18" height="18" alt="" /></button>
       </div>
       <div class="al-tabs" id="alerts-tabs" role="tablist" aria-label="Alerts"></div>
       <div class="al-body" id="alerts-body" role="tabpanel"></div>
@@ -205,39 +241,47 @@
     <div class="drawer" id="access" role="dialog" aria-labelledby="access-title" tabindex="-1" hidden>
       <div class="qa-head">
         <h2 id="access-title">Quick Access</h2>
-        <button type="button" data-close aria-label="Close quick access"><img src="assets/close.svg" width="16" height="16" alt="" /></button>
+        <button type="button" data-close aria-label="Close quick access"><img src="assets/icons/close.svg" width="16" height="16" alt="" /></button>
       </div>
       <div class="qa-body" id="access-body"></div>
     </div>
-    <script src="app.js"></script>
-    <script src="overlay.js"></script>
-    <script src="toast.js"></script>
-    <script src="table.js"></script>
-    <script src="chat-demo.js"></script>
-    <script src="views.js"></script>
-    <script src="ai-pages.js"></script>
-    <script src="chat.js"></script>
-    <script src="search.js"></script>
-    <script src="quick-add.js"></script>
-    <script src="profile.js"></script>
-    <script src="alerts.js"></script>
-    <script src="quick-access.js"></script>
-    <script src="settings.js"></script>
-    <script src="apps.js"></script>
-    <script src="shortcuts.js"></script>
-    <script src="order-details.js"></script>
-    <script src="apps-ai.js"></script>
-    <script src="order-panels.js"></script>
-    <script src="order-edit.js"></script>
-    <script src="order-entry.js"></script>
-    <script src="order-print.js"></script>
-    <script src="profit-loss.js"></script>
-    <script src="reports.js"></script>
-    <script src="rail.js"></script>
-    <script src="dashboard.js"></script>
-    <script src="approvals.js"></script>
-    <script src="side-more.js"></script>
-    <script src="ai-records.js"></script>
-    <script src="skeleton.js"></script>
+    <!-- Scripts: the order matters, because a file uses what the files before it set up -->
+    <script src="src/base/helpers.js"></script>
+    <script src="src/components/primary-nav/primary-nav.js"></script>
+    <script src="src/components/secondary-nav/secondary-nav.js"></script>
+    <script src="src/pages/home/overview.js"></script>
+    <script src="src/components/overlay/overlay.js"></script>
+    <script src="src/components/toast/toast.js"></script>
+    <script src="src/components/table/table.js"></script>
+    <script src="src/pages/sim-ai/chat-samples.js"></script>
+    <script src="src/base/router.js"></script>
+    <script src="src/pages/sim-ai/sim-ai.js"></script>
+    <script src="src/pages/sim-ai/records-data.js"></script>
+    <script src="src/pages/sim-ai/chat.js"></script>
+    <script src="src/components/search/search.js"></script>
+    <script src="src/components/quick-add/quick-add.js"></script>
+    <script src="src/components/profile/profile.js"></script>
+    <script src="src/components/alerts/alerts.js"></script>
+    <script src="src/components/quick-access/quick-access.js"></script>
+    <script src="src/pages/settings/settings.js"></script>
+    <script src="src/components/secondary-nav/apps-menu.js"></script>
+    <script src="src/pages/apps/orders-list.js"></script>
+    <script src="src/components/secondary-nav/shortcuts.js"></script>
+    <script src="src/pages/apps/order-details.js"></script>
+    <script src="src/components/ai-panel/ai-panel.js"></script>
+    <script src="src/pages/apps/order-panels.js"></script>
+    <script src="src/pages/apps/order-edit.js"></script>
+    <script src="src/pages/apps/order-entry.js"></script>
+    <script src="src/pages/apps/order-print.js"></script>
+    <script src="src/pages/reports/profit-loss.js"></script>
+    <script src="src/pages/reports/reports.js"></script>
+    <script src="src/components/secondary-nav/menu-motion.js"></script>
+    <script src="src/components/primary-nav/primary-nav-motion.js"></script>
+    <script src="src/pages/home/dashboard.js"></script>
+    <script src="src/pages/home/my-approvals.js"></script>
+    <script src="src/components/menu/menu.js"></script>
+    <script src="src/components/secondary-nav/more-menu.js"></script>
+    <script src="src/pages/sim-ai/records.js"></script>
+    <script src="src/components/skeleton/skeleton.js"></script>
   </body>
 </html>

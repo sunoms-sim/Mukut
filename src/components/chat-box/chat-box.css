@@ -1,0 +1,24 @@
+/* The box to ask SIM AI, on Overview and in a chat */
+.greeting { padding: 8px 0; font-size: 32px; font-weight: 700; line-height: 40px; letter-spacing: -.005em; }
+.chat-box { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); transition: box-shadow .15s, border-color .15s; }
+.chat-box:hover, .chat-box:focus-within { border-color: var(--bg-icon); box-shadow: 0 4px 20px #00000014; }
+.chat-box input { flex: 1; min-width: 0; font-size: 16px; line-height: 24px; outline: 0; text-overflow: ellipsis; }
+.chat-box input::placeholder { color: var(--text-3); opacity: 1; }
+.round { padding: 6px; border-radius: 50%; }
+.round:hover { background: var(--bg-2); }
+.send { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--brand); }
+.send:not(:disabled) img { filter: brightness(0) invert(1); }
+.send:disabled { background: var(--bg-3); cursor: default; }
+.busy-text, .stop { display: none; }
+.chat-box.busy { background: var(--bg-2); border-color: #c9cbcd; box-shadow: none; }
+.chat-box.busy input, .chat-box.busy .mic, .chat-box.busy .send { display: none; }
+.busy .busy-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; color: var(--text-3); }
+.busy-text img { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.busy .stop { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--brand); }
+.stop i { width: 12px; height: 12px; border-radius: 2px; background: #fff; }
+.chat-note { position: absolute; top: calc(100% + 8px); font-size: 12px; line-height: 16px; color: var(--text-3); }
+.snapshot h2 { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+@media (max-width: 760px) {
+  .greeting { font-size: 26px; }
+}

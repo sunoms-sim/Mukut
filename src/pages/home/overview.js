@@ -1,10 +1,4 @@
-// Sample data from the design. Replace with real data when a backend exists.
-const RAIL_TOP = [
-  ["Search", "nav-search"], ["Quick Add", "nav-quick-add"], ["Home", "nav-home", { active: true }],
-  ["SIM AI", "nav-ai"], ["Apps", "nav-apps"], ["Report", "nav-report"], ["Quick Access", "nav-quick-access"],
-];
-const RAIL_BOTTOM = [["Setting", "nav-settings"], ["Alerts", "nav-alerts", { badge: 2 }]];
-const SIDE_HOME = [["Overview", "overview", true], ["Dashboard", "dashboard"], ["My approvals", "my-approvals"]];
+// Home: Overview, with its Snapshot graphs and cards. Sample data from the design.
 const AS_OF = "As of 13/12/2026, 12:18 PM";
 const KPIS = [
   { label: "Sales this month", series: [31.5, 36.8, 34.2, 30.9, 37.4, 41.6, 39.2, 45.1, 42.9, 48.2], unit: "lakh", value: "৳ 48.2L", delta: "▲ 12.4%", trend: "up", compared: "Compared to November 2026" },
@@ -26,30 +20,6 @@ const CARDS = [
     ["Sales by branch", "report", "Yesterday"], ["BL-0934 · Delta Cement", "payables", "Yesterday"],
     ["JV-0221 · Depreciation Nov 2026", "journal", "15 Dec 2026"]] },
 ];
-
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-// Icon sizes are written out, so the page (and its skeleton) is laid out right before the pictures arrive. Icons not listed are 16 px.
-const ICON_SIZES = {
-  14: "add-filter ai-14 ai-avatar arrow-link en-arrow en-card finding helpful mark-read not-helpful op-minus op-plus os-check os-ok os-open os-star os-warn page-next page-next-off page-prev-off regenerate remove select-chevron",
-  12: "ai-small en-lock od-info open-link select-chevron-12 sort-down",
-  18: "chat-send close-18 toast-ok",
-  20: "nav-ai nav-ai-active nav-alerts nav-alerts-active nav-apps nav-apps-active nav-home nav-home-default nav-quick-access nav-quick-access-active nav-quick-add nav-quick-add-active nav-report nav-report-active nav-search nav-search-active nav-settings nav-settings-active",
-};
-const iconSize = Object.fromEntries(Object.entries(ICON_SIZES).flatMap(([size, names]) => names.split(" ").map((name) => [name, size])));
-const icon = (name) => `<img src="assets/${name}.svg" width="${iconSize[name] || 16}" height="${iconSize[name] || 16}" alt="" />`;
-// An icon in the sidebar: grey, and in the brand color on hover and for the open page (styles.css)
-const sideIcon = (name) => `<i class="ap-icon" style="--icon:url(assets/${name}.svg)"></i>`;
-
-const railItem = ([label, img, { active, badge } = {}]) => `
-  <button type="button" class="rail-item${active ? " active" : ""}" aria-label="${esc(label)}"${active ? ' aria-current="page"' : ""}>
-    ${icon(img)}${badge ? `<span class="badge">${badge}</span>` : ""}
-  </button>`;
-$("rail-top").innerHTML = RAIL_TOP.map(railItem).join("");
-$("rail-bottom").innerHTML = RAIL_BOTTOM.map(railItem).join("");
-
-$("side-home").innerHTML = SIDE_HOME.map(([label, img, active]) => `
-  <button type="button" class="side-item${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${sideIcon(img)}<span>${esc(label)}</span></button>`).join("");
 
 // How far down the graph each value sits (0 = top, 1 = bottom), leaving room for the fade below.
 const sparkY = (series) => {
@@ -123,19 +93,7 @@ document.querySelectorAll(".spark").forEach((el, n) => {
   });
 });
 
-function setSidebar(open, moveFocus = true) {
-  document.body.classList.toggle("side-closed", !open);
-  if (moveFocus) $(open ? "collapse" : "expand").focus({ preventScroll: true });
-}
-$("collapse").addEventListener("click", () => setSidebar(false));
-$("expand").addEventListener("click", () => setSidebar(true));
-
 $("prompt").addEventListener("input", (e) => {
   $("send").disabled = !e.target.value.trim();
   $("chat-note").textContent = "";
 });
-
-// On phones the sidebar covers the page, so start with it closed.
-if (window.matchMedia("(max-width: 760px)").matches) {
-  document.body.classList.add("side-closed");
-}

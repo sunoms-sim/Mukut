@@ -1,0 +1,15 @@
+/* The page area beside the menus, and a page that makes room for a side panel */
+.page { isolation: isolate; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 40px; padding: 24px 32px; }
+.body::before, .body::after { content: ""; margin: auto; } /* centres when there is room, scrolls when not */
+.body::before { margin-bottom: -40px; }
+.body::after { margin-top: -40px; }
+.chat { position: relative; width: 100%; max-width: 776px; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.view-report .body, .view-apps .body { overflow: hidden; }
+:is(.view-report, .view-apps) .body::before, :is(.view-report, .view-apps) .body::after { display: none; }
+.od-split { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.od-split .od-card { min-width: 0; }
+.od-split .po-box { flex: 1; min-width: 0; align-self: flex-start; max-height: 100%; } /* a short list stays short */
+@media (max-width: 760px) {
+  .body { padding: 16px; }
+}

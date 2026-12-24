@@ -1,0 +1,15 @@
+/* Toast message in the top right corner */
+.toasts { position: fixed; z-index: 5; top: 76px; right: 24px; width: min(380px, calc(100vw - 32px)); }
+.toast { display: flex; align-items: flex-start; gap: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 8px 24px #0f12141f; animation: toast-in .25s cubic-bezier(.2, .8, .2, 1); transition: opacity .2s, transform .2s; }
+.toast.leaving { opacity: 0; transform: translateX(16px); }
+@keyframes toast-in { from { opacity: 0; transform: translateX(24px); } }
+.toast i { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #1f9d5524; }
+.toast div { flex: 1; min-width: 0; padding-top: 2px; }
+.toast strong { display: block; font-weight: 500; line-height: 20px; }
+.toast p { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-2); }
+.toast button { height: 28px; flex-shrink: 0; padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--link); }
+.toast .toast-close { padding: 6px; }
+.toast button:hover { background: var(--bg-2); }
+@media (max-width: 760px) {
+  .toasts { top: 72px; right: 16px; }
+}
