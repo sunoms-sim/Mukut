@@ -1,129 +1,100 @@
-// The Scheduled tasks and Prompt library pages. Changes last until the page is refreshed.
-const pageForm = (title, fields, save) => `<form class="panel fade"><div class="panel-head">${esc(title)}</div><div class="form">${fields}
-  <div class="msg-actions wide"><button type="submit" class="main">${esc(save)}</button><button type="button" data-cancel>Cancel</button></div></div></form>`;
-const options = (list) => list.map((o) => `<option>${esc(o)}</option>`).join("");
+// Scheduled tasks and Prompt library: the sample data and what each page is made of. They are drawn in ai-records.js,
+// with the same list, details and form as the pages in Apps. Changes last until the page is refreshed.
 const AGENTS = ["Sales agent", "Purchase agent", "Inventory agent", "Finance agent"];
+const ME = "Mustak Hossain";
 
 /* ---------- Scheduled tasks ---------- */
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const REPEATS = ["Every day", "Working days (Sun–Thu)", ...DAYS.map((d) => `Every ${d}`), "First day of the month"];
-let tasks = [
-  { name: "Late orders summary", about: "List late sales orders and the amount at risk", agent: "Sales agent", repeat: "Working days (Sun–Thu)", time: "09:00", on: true },
-  { name: "Low stock check", about: "Find items below their reorder level at Gazipur", agent: "Inventory agent", repeat: "Every day", time: "08:30", on: true },
-  { name: "Overdue bills reminder", about: "List bills past their due date", agent: "Finance agent", repeat: "Every Sunday", time: "10:00", on: true },
-  { name: "Supplier delivery follow-up", about: "Draft follow-ups for purchase orders due this week", agent: "Purchase agent", repeat: "Every Wednesday", time: "11:00", on: false },
-  { name: "Monthly revenue report", about: "Compare revenue with plan by branch", agent: "Finance agent", repeat: "First day of the month", time: "09:30", on: true },
-];
+const DELIVERY = ["In the app", "In the app and by email", "By email"], ON_FAIL = ["Try again after 15 minutes", "Tell me right away", "Skip until the next run"];
+const TASK = { by: ME, on: true, deliver: "In the app", people: ME, onFail: ON_FAIL[0], runs: 0, failed: 0 };
+// results: a short line for each earlier run, newest first; answer: what the last run said
+const tasks = [
+  { id: "TASK-0008", name: "Late orders summary", about: "List late sales orders and the amount at risk.", agent: "Sales agent", repeat: "Working days (Sun–Thu)", time: "09:00", runs: 42, failed: 1, deliver: DELIVERY[1], people: "Mustak Hossain, Rahim Uddin",
+    results: ["17 orders late · ৳ 6,12,400", "15 orders late · ৳ 5,48,000", "15 orders late · ৳ 5,31,500"], answer: ["17 sales orders are late. Together they are worth ৳ 6,12,400 across 9 customers.", "Meghna Traders has the largest one: SO-2026-1184, 4 days late.", "Shipping 11 of them by 24 Dec keeps December within 1% of plan."] },
+  { id: "TASK-0007", name: "Low stock check", about: "Find items below their reorder level at Gazipur.", agent: "Inventory agent", repeat: "Every day", time: "08:30", runs: 58, by: "Kamrul Islam", people: "Kamrul Islam",
+    results: ["12 items below reorder level", "11 items below reorder level", "9 items below reorder level"], answer: ["12 items are below their reorder level in Gazipur.", "The most urgent is Stretch film, 500 mm: 85 rolls left, about 4 days of use.", "A reorder for all 12 items would cost about ৳ 2,40,000."] },
+  { id: "TASK-0006", name: "Overdue bills reminder", about: "List bills past their due date and suggest which to pay first.", agent: "Finance agent", repeat: "Every Sunday", time: "10:00", runs: 11, by: "Fatema Begum", deliver: DELIVERY[1], people: "Fatema Begum",
+    results: ["4 bills overdue · ৳ 2,18,600", "3 bills overdue · ৳ 1,32,400", "3 bills overdue · ৳ 1,29,000"], answer: ["4 bills are past their due date, worth ৳ 2,18,600.", "Pay BILL-2026-0318 from Padma Packaging first: ৳ 86,200, due 10 Nov."] },
+  { id: "TASK-0005", name: "Supplier delivery follow-up", about: "Draft follow-ups for purchase orders due this week.", agent: "Purchase agent", repeat: "Every Wednesday", time: "11:00", on: false, runs: 9, results: ["3 drafts ready to send", "5 drafts ready to send", "2 drafts ready to send"], answer: ["3 purchase orders are due this week. A follow-up for each vendor is ready to send."] },
+  { id: "TASK-0004", name: "Monthly revenue report", about: "Compare revenue with plan by branch.", agent: "Finance agent", repeat: "First day of the month", time: "09:30", runs: 5, deliver: DELIVERY[2], people: "Management team",
+    results: ["৳ 6.10 Cr · 2% above plan", "৳ 5.94 Cr · on plan", "৳ 5.71 Cr · 3% below plan"], answer: ["Revenue last month was ৳ 6.10 Cr, 2% above plan.", "Dhaka HQ led with ৳ 1.32 Cr. Sylhet was 8% below its plan."] },
+  { id: "TASK-0003", name: "Daily cash position", about: "Show the balance of every bank account and the payments due today.", agent: "Finance agent", repeat: "Working days (Sun–Thu)", time: "08:00", runs: 63, failed: 4, by: "Fatema Begum", people: "Fatema Begum", broken: true,
+    results: ["City Bank did not answer", "৳ 32.1L in 4 accounts", "৳ 31.6L in 4 accounts"], answer: ["This run did not finish: City Bank did not answer.", "SIM AI tries again at the next run. Your other accounts are not affected."] },
+  { id: "TASK-0002", name: "Quotation follow-ups", about: "Draft a reminder for customers who haven't replied to a quotation in 5 days.", agent: "Sales agent", repeat: "Every Monday", time: "10:30", runs: 7, by: "Rahim Uddin", people: "Rahim Uddin",
+    results: ["6 reminders drafted", "4 reminders drafted", "8 reminders drafted"], answer: ["6 quotations have had no reply for 5 days or more. A reminder for each one is ready to send."] },
+  { id: "TASK-0001", name: "Pending approvals digest", about: "Tell me what is waiting for my approval, oldest first.", agent: "Purchase agent", repeat: "Every day", time: "17:00", runs: 71, on: false,
+    results: ["24 requests waiting", "21 requests waiting", "22 requests waiting"], answer: ["24 requests are waiting for your approval. 2 of them are overdue."] },
+].map((t) => ({ ...TASK, ...t }));
+
 const clock12 = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
-function nextRun({ repeat, time }) {
-  const [h, m] = time.split(":").map(Number), now = new Date();
-  for (let i = 0; i <= 31; i += 1) {
+// The nearest times a task runs: the next ones, or with step -1 the last ones
+function runTimes({ repeat, time }, count, step) {
+  const [h, m] = time.split(":").map(Number), now = new Date(), found = [];
+  for (let i = 0; Math.abs(i) <= 400 && found.length < count; i += step) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, h, m), day = d.getDay();
     const due = repeat === "Every day" || (repeat.startsWith("Working") && day < 5) || repeat === `Every ${DAYS[day]}` || (repeat.startsWith("First") && d.getDate() === 1);
-    if (due && d > now) return `${i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}, ${clock12(time)}`;
+    if (due && (step > 0 ? d > now : d <= now)) found.push(d);
   }
-  return "—";
+  return found;
 }
-const scheduledEl = $("ai-scheduled");
-scheduledEl.innerHTML = `<p class="intro">SIM AI can repeat a question for you and have the answer ready on time.</p><div class="slot"></div><div class="list"></div>`;
-function drawTasks() {
-  const on = tasks.filter((t) => t.on).length;
-  scheduledEl.querySelector(".list").innerHTML = tasks.length ? `<div class="panel"><div class="panel-head">Your tasks<span class="count">${tasks.length}</span></div>
-    <div class="table tasks"><div><div class="task cols"><span>Task</span><span>Agent</span><span>Repeats</span><span>Next run</span><span class="controls">On / off</span></div>
-    ${tasks.map((t, i) => `<div class="task${t.on ? "" : " off"}"><div>${esc(t.name)}<small>${esc(t.about)}</small></div><span>${esc(t.agent)}</span><span>${esc(t.repeat)}<small>${clock12(t.time)}</small></span><span>${t.on ? esc(nextRun(t)) : "Paused"}</span>
-      <span class="controls"><button type="button" class="switch" role="switch" aria-checked="${t.on}" aria-label="${esc(t.name)}" data-toggle="${i}"></button><button type="button" class="tool" data-delete="${i}" aria-label="Delete ${esc(t.name)}">${icon("remove")}</button></span></div>`).join("")}
-    </div></div><div class="panel-foot"><small>${on} on · ${tasks.length - on} paused</small></div></div>` : `<p class="empty">No scheduled tasks. Click New task to add one.</p>`;
+const dayOf = (d, year = true) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(year && { year: "numeric" }) });
+const timeOf = (d) => clock12(`${d.getHours()}:${d.getMinutes()}`);
+function whenText(d) {
+  const today = new Date(), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5);
+  return `${{ "-1": "Yesterday", 0: "Today", 1: "Tomorrow" }[days] ?? dayOf(d, d.getFullYear() !== today.getFullYear())}, ${timeOf(d)}`;
 }
-drawTasks();
-scheduledEl.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-toggle], [data-delete], [data-cancel]");
-  if (!el) return;
-  if (el.dataset.toggle) {
-    tasks[+el.dataset.toggle].on = !tasks[+el.dataset.toggle].on;
-    drawTasks();
-    scheduledEl.querySelector(`[data-toggle="${el.dataset.toggle}"]`).focus();
-  } else if (el.dataset.delete) { tasks.splice(+el.dataset.delete, 1); drawTasks(); }
-  else scheduledEl.querySelector(".slot").innerHTML = "";
-});
-scheduledEl.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = Object.fromEntries(new FormData(e.target));
-  tasks.unshift({ name: f.name.trim(), about: f.about.trim(), agent: f.agent, repeat: f.repeat, time: f.time, on: true });
-  scheduledEl.querySelector(".slot").innerHTML = "";
-  drawTasks();
-});
-function newTask() {
-  scheduledEl.querySelector(".slot").innerHTML = pageForm("New task", `
-    <label>Task name<input name="name" required maxlength="60" pattern=".*\\S.*" /></label>
-    <label>Agent<select name="agent">${options(AGENTS)}</select></label>
-    <label>Repeats<select name="repeat">${options(REPEATS)}</select></label>
-    <label>Time<input name="time" type="time" value="09:00" required /></label>
-    <label class="wide">What should SIM AI do?<textarea name="about" required maxlength="200"></textarea></label>`, "Save task");
-  scrollPageUp(scheduledEl);
-}
+const nextRun = (t) => (t.on ? runTimes(t, 1, 1)[0] : null);
+const stateOf = (t) => (t.on ? "Active" : "Paused");
+const lastState = (t) => (!t.runs ? "Not run yet" : t.broken ? "Failed" : "Completed");
+const RUN_DOT = { Active: "#1f9d55", Paused: "#c9cbcd", Completed: "#1f9d55", Failed: "#d93b3b", "Not run yet": "#c9cbcd" };
+const pill = (text) => `<span class="po-status" style="--dot:${RUN_DOT[text]}">${text}</span>`;
+// The last five runs, newest first. Runs started by hand come before the planned ones.
+const runsOf = (t) => [...(t.byHand ?? []), ...runTimes(t, Math.min(5, t.runs - (t.byHand?.length ?? 0)), -1).map((at, i) => ({ at, result: t.results[i % t.results.length], ok: !(i === 0 && t.broken) }))].slice(0, 6);
 
 /* ---------- Prompt library ---------- */
-const PROMPT_ICONS = { Sales: "result-bill", Purchase: "result-purchase", Inventory: "result-product", Finance: "result-report" };
+const PROMPT_GROUPS = ["Sales", "Purchase", "Inventory", "Finance"];
 const prompts = [
-  ["Sales", "Late orders this week", "Which orders are late this week, and how much are they worth?"],
-  ["Sales", "Follow up on a quotation", "Draft a friendly follow-up to a customer who hasn't replied to our quotation."],
-  ["Sales", "Top customers this month", "Who are my top 10 customers this month, and how do they compare with last month?"],
-  ["Purchase", "Approvals waiting", "Which POs are waiting for approval?"],
-  ["Purchase", "Compare supplier quotes", "Compare the supplier quotes for this item by price, lead time and past delivery."],
-  ["Purchase", "Chase a late delivery", "Write a polite message to a vendor asking for a new delivery date."],
-  ["Inventory", "Low stock by warehouse", "Show low stock items in Gazipur and suggest order quantities."],
-  ["Inventory", "Slow-moving items", "Which items haven't sold in the last 90 days, and what are they worth?"],
-  ["Inventory", "Plan a stock count", "Make a stock count plan for the Gazipur warehouse for next week."],
-  ["Finance", "Overdue bills", "Show overdue bills and suggest which to pay first."],
-  ["Finance", "Cash flow for 30 days", "Forecast cash in and cash out for the next 30 days."],
-  ["Finance", "VAT return checklist", "Give me a checklist for this month's VAT return."],
-];
-let promptFilter = "All";
-const promptsEl = $("ai-prompts");
-promptsEl.innerHTML = `<div class="filters"><input class="find" type="search" placeholder="Find a prompt" aria-label="Find a prompt" />
-  ${["All", ...Object.keys(PROMPT_ICONS)].map((c) => `<button type="button" class="chip" data-filter="${c}" aria-pressed="${c === "All"}">${c}</button>`).join("")}</div><div class="slot"></div><div class="prompts"></div>`;
-function drawPrompts() {
-  const find = promptsEl.querySelector(".find").value.trim().toLowerCase();
-  const shown = prompts.map((p, i) => [p, i]).filter(([p]) => (promptFilter === "All" || p[0] === promptFilter) && `${p[1]} ${p[2]}`.toLowerCase().includes(find));
-  const grid = promptsEl.querySelector(".prompts");
-  grid.innerHTML = shown.map(([[group, title, text], i]) => `<button type="button" class="insight" data-use="${i}">
-    <span class="insight-from"><i>${icon(PROMPT_ICONS[group])}</i>${group}</span>
-    <span class="insight-text"><strong>${esc(title)}</strong><span>${esc(text)}</span></span>
-    <span class="insight-action">Use prompt${icon("arrow-link")}</span></button>`).join("") || `<p class="empty" style="grid-column:1/-1">No prompts match. Try another word or group.</p>`;
-}
-drawPrompts();
-promptsEl.addEventListener("input", (e) => { if (e.target.matches(".find")) drawPrompts(); });
-promptsEl.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-use], [data-filter], [data-cancel]");
-  if (!el) return;
-  if (el.dataset.use) { goTo("SIM AI"); setPrompt(prompts[+el.dataset.use][2]); }
-  else if (el.dataset.filter) {
-    promptFilter = el.dataset.filter;
-    promptsEl.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
-    drawPrompts();
-  } else promptsEl.querySelector(".slot").innerHTML = "";
-});
-promptsEl.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = Object.fromEntries(new FormData(e.target));
-  prompts.unshift([f.group, f.title.trim(), f.text.trim()]);
-  promptsEl.querySelector(".slot").innerHTML = "";
-  promptsEl.querySelector(".find").value = "";
-  promptsEl.querySelector('[data-filter="All"]').click();
-});
-function newPrompt() {
-  promptsEl.querySelector(".slot").innerHTML = pageForm("New prompt", `
-    <label>Title<input name="title" required maxlength="60" pattern=".*\\S.*" /></label>
-    <label>Group<select name="group">${options(Object.keys(PROMPT_ICONS))}</select></label>
-    <label class="wide">Prompt<textarea name="text" required maxlength="400"></textarea></label>`, "Save prompt");
-  scrollPageUp(promptsEl);
-}
-function scrollPageUp(el) {
-  document.querySelector(".body").scrollTop = 0;
-  el.querySelector("form input").focus();
-}
+  ["Sales", "Late orders this week", "Which orders are late this week, and how much are they worth?", ME, 48],
+  ["Sales", "Follow up on a quotation", "Draft a friendly follow-up to a customer who hasn't replied to our quotation.", "Rahim Uddin", 31],
+  ["Sales", "Top customers this month", "Who are my top 10 customers this month, and how do they compare with last month?", ME, 22],
+  ["Purchase", "Approvals waiting", "Which POs are waiting for approval?", ME, 64],
+  ["Purchase", "Compare supplier quotes", "Compare the supplier quotes for this item by price, lead time and past delivery.", "Kamrul Islam", 37],
+  ["Purchase", "Chase a late delivery", "Write a polite message to a vendor asking for a new delivery date.", "Kamrul Islam", 19],
+  ["Inventory", "Low stock by warehouse", "Show low stock items in Gazipur and suggest order quantities.", "Kamrul Islam", 52],
+  ["Inventory", "Slow-moving items", "Which items haven't sold in the last 90 days, and what are they worth?", "Nusrat Jahan", 14],
+  ["Inventory", "Plan a stock count", "Make a stock count plan for the Gazipur warehouse for next week.", "Nusrat Jahan", 8],
+  ["Finance", "Overdue bills", "Show overdue bills and suggest which to pay first.", "Fatema Begum", 41],
+  ["Finance", "Cash flow for 30 days", "Forecast cash in and cash out for the next 30 days.", "Fatema Begum", 27],
+  ["Finance", "VAT return checklist", "Give me a checklist for this month's VAT return.", "Fatema Begum", 11],
+].map(([group, name, about, by, used], i) => ({ id: `PRM-${String(i + 1).padStart(3, "0")}`, group, name, about, by, used }));
 
+/* ---------- What each page is made of ---------- */
+// columns: [heading, value to sort by, what to show, first click sorts upwards]; filters and groups: name -> value
+// lead and facts: the details view; form: rows of fields [key, label, kind, choices or hint]
+const byName = (key) => (x) => x[key];
 const AI_PAGES = {
-  scheduled: { title: "Scheduled tasks", action: "New task", el: scheduledEl, onAction: newTask },
-  prompts: { title: "Prompt library", action: "New prompt", el: promptsEl, onAction: newPrompt },
+  scheduled: {
+    title: "Scheduled tasks", action: "New task", noun: "task", items: tasks, start: () => ({ ...TASK, name: "", about: "", agent: "", repeat: "", time: "09:00", results: ["Answer ready"], answer: ["This task has not run yet."] }),
+    columns: [["Task ID", byName("id")], ["Task", byName("name"), (t) => esc(t.name), true], ["Agent", byName("agent"), byName("agent"), true], ["Repeats", byName("repeat"), byName("repeat"), true],
+      ["Next run", (t) => +(nextRun(t) ?? 8e15), (t) => (nextRun(t) ? whenText(nextRun(t)) : "—"), true], ["Last run", lastState, (t) => pill(lastState(t)), true], ["Status", stateOf, (t) => pill(stateOf(t)), true]],
+    filters: { Agent: byName("agent"), Repeats: byName("repeat"), Status: stateOf }, groups: { Agent: byName("agent"), Status: stateOf, "Last run": lastState },
+    button: "View", more: (t) => [["pause", t.on ? "Pause" : "Resume"], ["edit", "Edit"], ["delete", "Delete", "danger"]],
+    lead: "Task", facts: (t) => [[["Agent", t.agent], ["Created by", t.by]], [["Repeats", t.repeat], ["Time", clock12(t.time)]], [["Next run", nextRun(t) ? whenText(nextRun(t)) : "Paused"], ["Last run", runsOf(t)[0] ? whenText(runsOf(t)[0].at) : "Not run yet"]], [["What SIM AI does", t.about]]],
+    form: [[["name", "Task name", "text", "Enter task name"]], [["agent", "Agent", "select", AGENTS], ["repeat", "Repeats", "select", REPEATS]], [["time", "Time", "time"], ["people", "Send the answer to", "text", "Enter names"]], [["about", "What should SIM AI do?", "area", "Enter what SIM AI should do"]]],
+    tabs: ["Run history", "Last result", "Notifications"], formTabs: ["Start from a prompt", "Notifications"],
+    badges: (t) => `<span class="od-open${t.on ? "" : " off"}">${stateOf(t)}</span><span>Runs : ${t.runs}</span><span>Failed : ${t.failed}</span>`,
+    actions: (t) => [["run", "Run now", true], ["pause", t.on ? "Pause" : "Resume"]], save: 'Schedule<span class="en-long"> task</span>', saved: ["Task scheduled", (t) => (t.name ? `${t.name} · ${t.repeat}, ${clock12(t.time)}` : "SIM AI will run it on time.")],
+  },
+  prompts: {
+    title: "Prompt library", action: "New prompt", noun: "prompt", items: prompts, start: () => ({ name: "", about: "", group: "", by: ME, used: 0 }),
+    columns: [["Prompt ID", byName("id")], ["Title", byName("name"), (p) => esc(p.name), true], ["Group", byName("group"), byName("group"), true], ["Prompt", byName("about"), (p) => esc(p.about), true], ["Created by", byName("by"), (p) => esc(p.by), true], ["Used", byName("used"), (p) => (p.used === 1 ? "1 time" : `${p.used} times`)]],
+    filters: { Group: byName("group"), "Created by": byName("by") }, groups: { Group: byName("group"), "Created by": byName("by") },
+    button: "Use", more: () => [["open", "View"], ["edit", "Edit"], ["delete", "Delete", "danger"]],
+    lead: "Prompt", facts: (p) => [[["Group", p.group], ["Created by", p.by]], [["Prompt", p.about]]],
+    form: [[["name", "Title", "text", "Enter title"], ["group", "Group", "select", PROMPT_GROUPS]], [["about", "Prompt", "area", "Enter what to ask SIM AI"]]],
+    tabs: [], formTabs: [], badges: (p) => `<span>Used : ${p.used}</span>`,
+    actions: () => [["use", "Use prompt", true]], save: "Save prompt", saved: ["Prompt saved", (p) => p.name || "You can find it in the Prompt library."],
+  },
 };
+for (const [key, page] of Object.entries(AI_PAGES)) page.onAction = () => goTo("SIM AI", `${key}/new`);

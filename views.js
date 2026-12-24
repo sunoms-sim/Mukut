@@ -80,7 +80,7 @@ function syncView() {
   const [page, sub, detail] = location.hash.split("/");
   showOverlay(null);
   showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
-  openChat(page === "#ai" ? sub : null);
+  openChat(page === "#ai" ? sub : null, detail);
   if (window.openDashboard) openDashboard(page);
   if (window.openApprovals) openApprovals(page === "#approvals");
   if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these load later and open themselves the first time

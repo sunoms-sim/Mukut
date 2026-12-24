@@ -65,7 +65,7 @@ const RECURRING_ORDERS = { title: "Recurring orders", kind: "runs", sorted: "Ord
 
 const fieldRows = (rows) => rows.map((cells) => `<dl class="od-row">${cells.map((fields) => `<div>${fields.map(([label, value]) => `<div class="od-field"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</div>`).join("")}</dl>`).join("");
 const foldButton = (title) => `<button type="button" class="od-fold" aria-expanded="true" aria-label="${title}">${icon("od-fold")}</button>`;
-function orderTable({ title, kind, sorted, heads, rows }) {
+function orderTable({ title, kind, sorted, heads, rows, filters = ["Status", "Vendor"] }) {
   const cell = (v, i) => {
     if (i === 0) return `<th scope="row">${v}</th>`;
     if (Array.isArray(v)) return `<td><span class="po-status" style="--dot:${v[1]}">${v[0]}</span></td>`;
@@ -73,7 +73,7 @@ function orderTable({ title, kind, sorted, heads, rows }) {
     return `<td${i === 1 || i === heads.length - 1 ? ' class="od-strong"' : ""}>${esc(v)}</td>`;
   };
   return `<section class="od-box"><div class="od-bar"><h3>${title}</h3>
-      <div class="od-filters"><button type="button" class="od-drop">Status${icon("select-chevron")}</button><button type="button" class="od-drop">Vendor${icon("select-chevron")}</button><button type="button" class="po-add">${icon("add-filter")}More filter</button></div>
+      <div class="od-filters">${filters.map((f) => `<button type="button" class="od-drop">${f}${icon("select-chevron")}</button>`).join("")}<button type="button" class="po-add">${icon("add-filter")}More filter</button></div>
       <button type="button" class="od-tool" aria-label="Search ${title.toLowerCase()}">${icon("search")}</button><button type="button" class="od-tool" aria-label="Columns">${icon("columns")}</button>${foldButton(title)}</div>
     <div class="od-scroll"><table class="od-table od-${kind}"><thead><tr><th scope="col"><input type="checkbox" class="po-tick" data-od-all aria-label="Select all" /></th>${heads.map((h) => `<th scope="col"${h === sorted ? ' class="od-sorted"' : ""}>${h}${h === sorted ? icon("sort-down") : ""}</th>`).join("")}<th scope="col">Action</th></tr></thead>
     <tbody>${rows.map((r) => `<tr><td><input type="checkbox" class="po-tick" aria-label="Select ${r[0]}" /></td>${r.map(cell).join("")}<td><span class="po-do"><button type="button" class="po-view" aria-label="View ${r[0]}">View</button><button type="button" class="po-dots" aria-label="More actions for ${r[0]}">${icon("more-vertical")}</button></span></td></tr>`).join("")}</tbody></table></div></section>`;

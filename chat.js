@@ -146,7 +146,7 @@ function showChatTag() {
 }
 // Called whenever the address changes. The id is a chat or an AI page such as "scheduled".
 // Anything else shows the New chat page.
-function openChat(id) {
+function openChat(id, detail) {
   nextAbout = {};
   const next = (id && chats[id]) || null, changed = next !== chat || (id && AI_PAGES[id] ? id : null) !== openPage;
   if (next !== chat) stopReply();
@@ -167,7 +167,7 @@ function openChat(id) {
   $("composer-note").textContent = DISCLAIMER;
   if (chat && chat.el.parentElement !== $("threads")) $("threads").append(chat.el); // it was in the side panel in Apps
   for (const c of Object.values(chats)) if (c.el.parentElement === $("threads")) c.el.hidden = c !== chat;
-  for (const [key, p] of Object.entries(AI_PAGES)) p.el.hidden = key !== openPage;
+  if (window.openAiPage) openAiPage(openPage, detail); // it loads later and opens itself the first time
   let found = false; // a chat can be listed twice (pinned and recent): highlight the first
   document.querySelectorAll("#side [data-chat], #side [data-new-chat]").forEach((b) => {
     const on = !found && (inside ? b.dataset.chat === id : "newChat" in b.dataset);
