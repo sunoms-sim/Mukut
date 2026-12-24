@@ -9,6 +9,7 @@ for (const img of rail.querySelectorAll(".rail-item img")) new Image().src = img
 const railTop = (el) => el.getBoundingClientRect().top - rail.getBoundingClientRect().top;
 // Called whenever another page or panel is highlighted. The profile photo has its own ring instead of the tile.
 function placeRail(glide = true) {
+  markSide();
   const item = rail.querySelector(".rail-item.active");
   const jump = !glide || !railMark.classList.contains("on");
   railMark.classList.toggle("on", Boolean(item));
@@ -17,6 +18,12 @@ function placeRail(glide = true) {
   railMark.style.transform = `translateY(${railTop(item)}px)`;
   if (jump) { railMark.offsetTop; railMark.classList.remove("still"); }
 }
+// The line under the sidebar's header. In Apps the search box stays too, so there is none.
+function markSide() {
+  const menu = [...$("side").children].find((el) => el.dataset.view && el.offsetParent);
+  $("side").classList.toggle("scrolled", Boolean(menu && menu.scrollTop > 0));
+}
+$("side").addEventListener("scroll", markSide, true);
 placeRail(false);
 addEventListener("resize", () => placeRail(false));
 
