@@ -170,7 +170,4 @@ function changeOrders(list, what) {
   showToast(done.length === 1 ? `Order ${title}` : `${plural(done.length, "order")} ${title}`, what === "copy" ? `${ORDERS[0][0]} is a draft copy of ${one}` : skipped ? `${skipped} not waiting for approval, so left as they were` : done.length === 1 ? `${done[0][0]} · ${done[0][1]}` : "Undo to put them back", ["Undo", () => { ORDERS.splice(0, ORDERS.length, ...before); orderList.draw(); }]);
 }
 
-// Other places that lead here
-[...document.querySelectorAll("#side-shortcuts .side-item")].find((b) => b.textContent.trim() === "Purchase orders").addEventListener("click", () => goTo("Apps", "purchase-orders"));
-
 { const [page, sub] = location.hash.split("/"); openAppPage(page === "#apps" ? sub : ""); }

@@ -5,7 +5,6 @@ const RAIL_TOP = [
 ];
 const RAIL_BOTTOM = [["Setting", "nav-settings"], ["Alerts", "nav-alerts", { badge: 2 }]];
 const SIDE_HOME = [["Overview", "overview", true], ["Dashboard", "dashboard"], ["My approvals", "my-approvals"]];
-const SHORTCUTS = ["Requests for quote", "Purchase orders", "Vendors", "Sales orders", "Customers"];
 const AS_OF = "As of 13/12/2026, 12:18 PM";
 const KPIS = [
   { label: "Sales this month", series: [31.5, 36.8, 34.2, 30.9, 37.4, 41.6, 39.2, 45.1, 42.9, 48.2], unit: "lakh", value: "৳ 48.2L", delta: "▲ 12.4%", trend: "up", compared: "Compared to November 2026" },
@@ -51,8 +50,6 @@ $("rail-bottom").innerHTML = RAIL_BOTTOM.map(railItem).join("");
 
 $("side-home").innerHTML = SIDE_HOME.map(([label, img, active]) => `
   <button type="button" class="side-item${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${sideIcon(img)}<span>${esc(label)}</span></button>`).join("");
-$("side-shortcuts").innerHTML = SHORTCUTS.map((label) => `
-  <button type="button" class="side-item"><span>${esc(label)}</span></button>`).join("");
 
 // How far down the graph each value sits (0 = top, 1 = bottom), leaving room for the fade below.
 const sparkY = (series) => {
