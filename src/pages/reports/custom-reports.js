@@ -12,6 +12,8 @@ const openCustomReport = (id) => goTo("Report", `custom/${id.toLowerCase()}`);
 // The same list as Standard reports, with the date of the last change beside each name. The newest change comes first.
 $("cr-page").innerHTML = `<div class="rep-head" id="cr-head"><h2>Custom reports</h2><span id="cr-count"></span><label>${icon("search")}<input id="cr-search" type="search" autocomplete="off" aria-label="Search custom reports" placeholder="Search reports" /></label></div>
   <div class="rep-list" id="cr-list"></div>`;
+const pinRowOf = (r) => $("side").querySelector(`[data-custom-report="${r.id}"]`)?.closest(".side-row"); // its line under Pinned or Recent in the side menu
+const isPinned = (r) => pinRowOf(r)?.parentElement.id === "rep-pinned";
 function drawCustomList() {
   const find = $("cr-search").value.trim(), list = customReports.filter((r) => r.name.toLowerCase().includes(find.toLowerCase())).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const none = !customReports.length;
@@ -19,7 +21,7 @@ function drawCustomList() {
   $("cr-head").hidden = none;
   if (!$("cr-page").hidden) $("page-primary").hidden = none; // the empty page has its own button
   $("cr-list").innerHTML = list.length ? `<div><div class="cr-heads"><span>Report name</span><span>Last changed</span></div>${list.map((r) => `
-    <div class="cr-row" data-id="${r.id}"><button type="button" class="rep-item"><span class="row-label">${esc(r.name)}</span><time>${shortDate(r.date)}</time>${icon("chevron-right")}</button><button type="button" class="cr-dots" aria-label="More for ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}</button></div>`).join("")}</div>`
+    <div class="cr-row" data-id="${r.id}"><button type="button" class="rep-item"><span class="row-label">${esc(r.name)}${isPinned(r) ? `<i title="Pinned">${icon("cz-pin")}</i>` : ""}</span><time>${shortDate(r.date)}</time>${icon("chevron-right")}</button><button type="button" class="cr-dots" aria-label="More for ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}</button></div>`).join("")}</div>`
     : none ? `<div class="cr-empty"><i>${icon("report")}</i><h2>No custom reports yet</h2><p>Choose what you want to see, and save it here to open it any time.</p><div><button type="button" class="primary" data-cr-go="custom/new">${icon("plus-inverse")}Create report</button><button type="button" class="od-convert" data-cr-go="ai">${icon("ai-14")}Build with AI</button></div></div>`
     : `<p class="rep-none">No reports match “${esc(find)}”.</p>`;
 }
@@ -30,7 +32,7 @@ $("cr-list").addEventListener("click", (e) => {
   if (go) return goTo("Report", go);
   const r = customReports.find((x) => x.id === e.target.closest(".cr-row")?.dataset.id), dots = e.target.closest(".cr-dots");
   if (!r) return;
-  if (dots) popMenu(dots, "Report options", [["copy", "Duplicate"], ["delete", "Delete", "danger"]], (what) => (what === "copy" ? copyReport(r) : deleteReport(r)), e.detail === 0);
+  if (dots) popMenu(dots, "Report options", [["pin", isPinned(r) ? "Unpin" : "Pin"], ["rename", "Rename"], ["copy", "Duplicate"], ["delete", "Delete", "danger"]], (what) => ({ pin: pinReport, rename: renameInList, copy: copyReport, delete: deleteReport })[what](r), e.detail === 0);
   else openCustomReport(r.id);
 });
 const nextReportId = () => `CR-${String(Math.max(0, ...customReports.map((r) => +r.id.slice(3))) + 1).padStart(4, "0")}`;
@@ -41,11 +43,36 @@ function copyReport(r) {
   drawCustomList();
   showToast("Report duplicated", customReports[0].name);
 }
+// Pinned reports are in the side menu, under Pinned. Unpinned there or here, they move to Recent.
+function pinReport(r) {
+  const row = pinRowOf(r), on = !isPinned(r);
+  if (row) pinRow(row);
+  else {
+    $("rep-pinned").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" data-custom-report="${r.id}"><span class="row-label">${esc(r.name)}</span></button>`);
+    unfold($("rep-pinned"));
+    setTimeout(() => growRow(pinRowOf(r))); // it gets its ⋮ button first
+    setTimeout(drawCustomList);
+  }
+  showToast(on ? "Report pinned" : "Report unpinned", r.name);
+}
+$("side").addEventListener("click", (e) => { const item = e.target.closest("[data-custom-report]"); if (item) openCustomReport(item.dataset.customReport); });
+function renameReport(r, name) {
+  Object.assign(r, { name, date: REPORT_TODAY });
+  logReport(r.id, "renamed this report");
+  if (pinRowOf(r)) nameRow(pinRowOf(r), name);
+  drawCustomList();
+  if (builder?.item === r) { builder.def.name = name; drawBuilder(); } // it is open
+}
+function renameInList(r) {
+  const rowOf = () => $("cr-list").querySelector(`[data-id="${r.id}"]`);
+  renameBox(rowOf(), r.name, (name) => renameReport(r, name), () => rowOf()?.querySelector(".rep-item"));
+}
 function deleteReport(r) {
-  const before = [...customReports];
+  const before = [...customReports], row = pinRowOf(r), list = row?.parentElement, after = row?.nextElementSibling;
+  row?.remove();
   customReports.splice(customReports.indexOf(r), 1);
   drawCustomList();
-  showToast("Report deleted", r.name, ["Undo", () => { customReports.splice(0, customReports.length, ...before); drawCustomList(); }]);
+  showToast("Report deleted", r.name, ["Undo", () => { customReports.splice(0, customReports.length, ...before); if (row) list.insertBefore(row, after?.parentElement === list ? after : null); drawCustomList(); }]);
 }
 
 /* ---------- The builder ---------- */
@@ -197,6 +224,7 @@ function saveReport() {
   if (item) {
     Object.assign(item, structuredClone(def), { name, date: REPORT_TODAY });
     logReport(item.id, "changed this report");
+    if (pinRowOf(item)) nameRow(pinRowOf(item), name);
     showReport(item);
     drawCustomList();
     return showToast("Changes saved", name);
@@ -255,6 +283,10 @@ function openCustom(on, detail) {
     $("page-title").textContent = "Custom reports";
     $("page-action").textContent = "New report";
     document.title = "Custom reports · Mukut";
+  }
+  for (const b of $("side").querySelectorAll("[data-custom-report]")) { // an open report is marked in the side menu, in place of Custom reports
+    const here = building && b.dataset.customReport === item?.id, nav = $("rep-nav").querySelector('[data-report="Custom reports"]');
+    for (const [el, active] of [[b, here], ...(here ? [[nav, false]] : [])]) { el.classList.toggle("active", active); if (active) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); }
   }
   if (builderAt !== detail || !building) reportActivity($("rb-page"), null);
   if (!building) { builder = null; builderAt = ""; return; }

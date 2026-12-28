@@ -12,6 +12,9 @@
 .cr-row { position: relative; }
 .cr-row .rep-item { padding-left: 12px; }
 .cr-row .rep-item > .row-label { flex: 1; }
+.cr-row .row-label i { display: inline-block; margin-left: 6px; vertical-align: -2px; }
+.cr-row.renaming .row-label { visibility: hidden; }
+.cr-row .side-rename { inset: 2px auto 2px 4px; width: calc(100% - 152px); height: auto; }
 .cr-row time { color: var(--text-3); }
 .cr-dots { position: absolute; right: 2px; top: 4px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; opacity: 0; }
 .cr-row:is(:hover, .on) .rep-item { background: var(--bg-3); }

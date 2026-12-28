@@ -42,11 +42,13 @@ function pinRow(row) {
     unfold(to);
     growRow(row);
     row.querySelector(".side-item").focus({ preventScroll: true, focusVisible: false });
+    if (row.querySelector("[data-custom-report]")) drawCustomList(); // shows which ones are pinned
   });
 }
 // The name turns into a text box in the same place. Enter or a click elsewhere saves, Esc cancels, and an empty name keeps the old one.
-function renameRow(row) {
-  const item = row.querySelector(".side-item"), label = item.querySelector("span"), before = label.textContent, input = document.createElement("input");
+// row: what the box lies over; save gets the new name; back: gets the focus after a key. Also used by the list of custom reports.
+function renameBox(row, before, save, back) {
+  const input = document.createElement("input");
   Object.assign(input, { type: "text", className: "side-rename", value: before, maxLength: 80, autocomplete: "off", spellcheck: false });
   input.setAttribute("aria-label", `New name for ${before}`);
   row.classList.add("renaming");
@@ -54,18 +56,14 @@ function renameRow(row) {
   input.focus();
   input.select();
   let done = false;
-  const finish = (save, back) => {
+  const finish = (keep, byKey) => {
     if (done) return;
     done = true;
     const name = input.value.trim();
-    if (save && name) {
-      label.textContent = name;
-      row.querySelector(".side-more").setAttribute("aria-label", `More options for ${name}`);
-      if (chats[item.dataset.chat]) chats[item.dataset.chat].title = name; // also in the side panel's history
-    }
     row.classList.remove("renaming");
     input.remove();
-    if (back) item.focus({ preventScroll: true, focusVisible: false });
+    if (keep && name && name !== before) save(name);
+    if (byKey) back()?.focus({ preventScroll: true, focusVisible: false });
   };
   input.addEventListener("keydown", (e) => {
     if (e.isComposing) return;
@@ -73,16 +71,29 @@ function renameRow(row) {
   });
   input.addEventListener("blur", () => finish(true));
 }
+function nameRow(row, name) {
+  row.querySelector(".side-item span").textContent = name;
+  row.querySelector(".side-more").setAttribute("aria-label", `More options for ${name}`);
+}
+function renameRow(row) {
+  const item = row.querySelector(".side-item"), { chat: id, customReport } = item.dataset;
+  renameBox(row, itemTitle(row), (name) => {
+    nameRow(row, name);
+    if (chats[id]) chats[id].title = name; // also in the side panel's history
+    if (customReport) renameReport(customReports.find((r) => r.id === customReport), name);
+  }, () => item);
+}
 function deleteRow(row) {
   const list = row.parentElement, after = row.nextElementSibling, [pinned, , kind] = pairOf(row), title = itemTitle(row), { chat: id } = row.querySelector(".side-item").dataset;
   const wasOpen = Boolean(id) && location.hash === `#ai/${id}`;
-  shrinkRow(row, () => row.remove());
+  shrinkRow(row, () => { row.remove(); drawCustomList(); });
   if (wasOpen) goTo("SIM AI"); // its page goes too: start fresh
   if (id) for (const place of Object.values(aiPlaces)) if (place.chat?.id === id) place.chat = null;
   showToast(kind === "chat" ? "Chat deleted" : `Removed from ${list.id === pinned ? "Pinned" : "Recent"}`, title, ["Undo", () => {
     list.insertBefore(row, after?.parentElement === list ? after : null);
     unfold(list);
     growRow(row);
+    drawCustomList();
     if (wasOpen) goTo("SIM AI", id);
   }]);
 }
