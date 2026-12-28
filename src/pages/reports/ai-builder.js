@@ -137,7 +137,7 @@ function openAiBuilder(on) {
   $("ab-page").hidden = !on;
   if (!on) { $("ab-crumb").hidden = $("ab-actions").hidden = true; return; }
   document.body.classList.add("in-report");
-  $("page-primary").hidden = document.querySelector(".page-head .set-ai").hidden = true; // SIM AI is already here
+  $("page-primary").hidden = true;
   drawAiPage();
   if (matchMedia("(hover: hover)").matches) $("ab-input").focus({ preventScroll: true });
 }

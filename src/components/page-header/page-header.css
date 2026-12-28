@@ -28,17 +28,16 @@ body:not(.side-closed) .expand { width: 0; margin-right: calc(-1 * var(--gap)); 
 .view-report .primary img { display: none; }
 @media (max-width: 760px) {
   .view-report .page-head { --gap: 8px; }
-  .view-report .page-head h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .view-report .set-ai, .view-report .primary { flex-shrink: 0; padding: 0 12px; }
+  .view-report .page-head h1 { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view-report .primary { flex-shrink: 0; padding: 0 12px; }
   .view-report .primary { height: 40px; }
 }
 .crumb { display: flex; gap: 8px; margin-right: -4px; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--text-3); white-space: nowrap; }
 .crumb button:hover { color: var(--text); text-decoration: underline; }
 .page-head .pl-actions { margin-left: -4px; }
 @media (max-width: 760px) {
-  .in-report .crumb, .in-report .set-ai { display: none; }
+  .in-report .crumb { display: none; }
   .in-report .page-head .pl-actions { margin-left: 0; }
-  .in-report .page-head h1:has(~ .set-ai) { flex: 1 1 0; }
 }
 .po-switch { width: 38px; height: 30px; display: grid; place-items: center; flex-shrink: 0; margin-left: -4px; border: 1px solid var(--bg-icon); border-radius: 8px; }
 .po-switch:hover { background: var(--bg-2); }
