@@ -5,6 +5,10 @@ const KPIS = [
   { label: "Cash & bank", series: [35.8, 38.4, 37.1, 33.9, 35.2, 36.9, 34.3, 31.6, 32.8, 32.1], unit: "lakh", value: "৳ 32.1L", delta: "▼ 3.1%", trend: "down", compared: "Compared to 9 Nov 2026" },
   { label: "Gross margin", series: [28.9, 28.4, 29.6, 31.2, 30.8, 29.1, 28.7, 29.5, 30.2, 31.4], unit: "percent", value: "31.4%", delta: "▲ 1.2", trend: "up", compared: "Compared to November 2026" },
   { label: "Receivables", series: [20.4, 19.1, 16.2, 15.4, 16.8, 19.3, 18.7, 16.5, 17.9, 18.6], unit: "lakh", value: "৳ 18.6L", delta: "▲ 4.0%", trend: "up", compared: "Compared to November 2026" },
+  // Not shown until they are turned on in Customize
+  { off: true, label: "Payables", series: [13.1, 14.6, 15.8, 14.9, 13.7, 14.2, 16.1, 16.8, 15.3, 14.9], unit: "lakh", value: "৳ 14.9L", delta: "▼ 2.6%", trend: "up", compared: "Compared to November 2026" },
+  { off: true, label: "Expenses this month", series: [27.4, 28.9, 30.6, 29.8, 31.0, 33.0, 32.0, 35.0, 34.0, 35.6], unit: "lakh", value: "৳ 35.6L", delta: "▲ 4.7%", trend: "down", compared: "Compared to November 2026" },
+  { off: true, label: "Inventory value", series: [168, 171, 176, 173, 169, 172, 178, 181, 179, 184], unit: "lakh", value: "৳ 1.84 Cr", delta: "▲ 2.8%", trend: "up", compared: "Compared to November 2026" },
 ];
 // Months for the KPI series above. Each graph is drawn from its own series.
 const MONTHS = ["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => m + " 2026");
@@ -41,7 +45,18 @@ const sparkline = (series, id) => {
   </svg>`;
 };
 
-$("kpis").innerHTML = KPIS.map((k, n) => `
+// Draws what is turned on, in the chosen order. layout: { kpis, cards }, each a list of [name, on] (customize-overview.js).
+const FIRST_OVERVIEW = { kpis: KPIS.map((k) => [k.label, !k.off]), cards: CARDS.map((c) => [c.title, true]) };
+function drawOverview(layout) {
+  const pick = (list, all, name) => list.filter(([, on]) => on).map(([n]) => all.find((x) => x[name] === n));
+  const kpis = pick(layout.kpis, KPIS, "label"), cards = pick(layout.cards, CARDS, "title");
+  $("kpis").style.setProperty("--in-row", kpis.length < 5 ? Math.max(1, kpis.length) : kpis.length < 7 ? 3 : 4);
+  $("kpis").innerHTML = kpis.map(kpiCard).join("");
+  $("cards").innerHTML = cards.map(overviewCard).join("");
+  $("kpis").querySelectorAll(".spark").forEach((el, n) => readSpark(el, kpis[n]));
+}
+
+const kpiCard = (k, n) => `
   <article class="kpi">
     <div class="kpi-head"><h3>${esc(k.label)}</h3><button type="button" aria-label="More options for ${esc(k.label)}">${icon("more-vertical")}</button></div>
     <p class="kpi-value">${esc(k.value)} <span class="${k.trend}">${esc(k.delta)}</span></p>
@@ -49,7 +64,7 @@ $("kpis").innerHTML = KPIS.map((k, n) => `
       ${sparkline(k.series, "spark-" + n)}<i class="spark-line"></i><i class="spark-dot"></i><span class="spark-tip" role="status"></span>
     </div>
     <p class="kpi-note">${AS_OF}<br />${esc(k.compared)}</p>
-  </article>`).join("");
+  </article>`;
 
 const row = (kind, [label, img, end]) => `
   <button type="button" class="row">
@@ -57,14 +72,14 @@ const row = (kind, [label, img, end]) => `
     ${kind === "actions" ? `<span class="count">${end}</span>` : ""}
     ${kind === "recent" ? `<span class="when">${esc(end)}</span>` : icon("chevron-right")}
   </button>`;
-$("cards").innerHTML = CARDS.map((c) => `
+const overviewCard = (c) => `
   <section class="card ${c.kind}">
     <div class="card-head"><h2>${esc(c.title)}</h2><button type="button" class="link"><span>${esc(c.link)}</span>${icon("arrow-right")}</button></div>
     <div class="rows">${c.rows.map((r) => row(c.kind, r)).join("")}</div>
-  </section>`).join("");
+  </section>`;
 
-document.querySelectorAll(".spark").forEach((el, n) => {
-  const k = KPIS[n], ys = sparkY(k.series), last = MONTHS.length - 1;
+function readSpark(el, k) { // the value of the month under the pointer
+  const ys = sparkY(k.series), last = MONTHS.length - 1;
   const [line, dot, tip] = [".spark-line", ".spark-dot", ".spark-tip"].map((s) => el.querySelector(s));
   let at = last;
   const show = (i) => {
@@ -91,7 +106,8 @@ document.querySelectorAll(".spark").forEach((el, n) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (step) { e.preventDefault(); show(at + step); }
   });
-});
+}
+drawOverview(FIRST_OVERVIEW);
 
 $("prompt").addEventListener("input", (e) => {
   $("send").disabled = !e.target.value.trim();
