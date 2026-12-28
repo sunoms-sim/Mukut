@@ -3,6 +3,12 @@
 /* The list: Standard reports (reports.css), with a second column */
 .cr-heads { display: flex; justify-content: space-between; align-items: center; height: 40px; margin-bottom: 4px; padding: 0 32px 0 12px; border-radius: 4px; background: var(--bg-2); font-weight: 600; }
 .cr-heads span:last-child, .cr-row time { flex: 0 0 104px; }
+.cr-empty { margin: auto; padding: 24px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cr-empty > i { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 16px; border-radius: 50%; background: var(--bg-2); }
+.cr-empty h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
+.cr-empty p { max-width: 320px; margin: 4px 0 20px; color: var(--text-3); }
+.cr-empty div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cr-empty button { display: flex; align-items: center; gap: 8px; height: 40px; }
 .cr-row { position: relative; }
 .cr-row .rep-item { padding-left: 12px; }
 .cr-row .rep-item > .row-label { flex: 1; }

@@ -10,24 +10,29 @@ const openCustomReport = (id) => goTo("Report", `custom/${id.toLowerCase()}`);
 
 /* ---------- The list ---------- */
 // The same list as Standard reports, with the date of the last change beside each name. The newest change comes first.
-$("cr-page").innerHTML = `<div class="rep-head"><h2>Custom reports</h2><span id="cr-count"></span><label>${icon("search")}<input id="cr-search" type="search" autocomplete="off" aria-label="Search custom reports" placeholder="Search reports" /></label></div>
+$("cr-page").innerHTML = `<div class="rep-head" id="cr-head"><h2>Custom reports</h2><span id="cr-count"></span><label>${icon("search")}<input id="cr-search" type="search" autocomplete="off" aria-label="Search custom reports" placeholder="Search reports" /></label></div>
   <div class="rep-list" id="cr-list"></div>`;
 function drawCustomList() {
   const find = $("cr-search").value.trim(), list = customReports.filter((r) => r.name.toLowerCase().includes(find.toLowerCase())).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const none = !customReports.length;
   $("cr-count").textContent = list.length;
+  $("cr-head").hidden = none;
+  if (!$("cr-page").hidden) $("page-primary").hidden = none; // the empty page has its own button
   $("cr-list").innerHTML = list.length ? `<div><div class="cr-heads"><span>Report name</span><span>Last changed</span></div>${list.map((r) => `
     <div class="cr-row" data-id="${r.id}"><button type="button" class="rep-item"><span class="row-label">${esc(r.name)}</span><time>${shortDate(r.date)}</time>${icon("chevron-right")}</button><button type="button" class="cr-dots" aria-label="More for ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}</button></div>`).join("")}</div>`
-    : `<p class="rep-none">${find ? `No reports match “${esc(find)}”.` : "No custom reports yet. Click New report to make one."}</p>`;
+    : none ? `<div class="cr-empty"><i>${icon("report")}</i><h2>No custom reports yet</h2><p>Choose what you want to see, and save it here to open it any time.</p><div><button type="button" class="primary" data-cr-go="custom/new">${icon("plus-inverse")}Create report</button><button type="button" class="od-convert" data-cr-go="ai">${icon("ai-14")}Build with AI</button></div></div>`
+    : `<p class="rep-none">No reports match “${esc(find)}”.</p>`;
 }
 drawCustomList();
 $("cr-search").addEventListener("input", drawCustomList);
 $("cr-list").addEventListener("click", (e) => {
+  const go = e.target.closest("[data-cr-go]")?.dataset.crGo;
+  if (go) return goTo("Report", go);
   const r = customReports.find((x) => x.id === e.target.closest(".cr-row")?.dataset.id), dots = e.target.closest(".cr-dots");
   if (!r) return;
   if (dots) popMenu(dots, "Report options", [["copy", "Duplicate"], ["delete", "Delete", "danger"]], (what) => (what === "copy" ? copyReport(r) : deleteReport(r)), e.detail === 0);
   else openCustomReport(r.id);
 });
-for (const r of customReports) reportLogs[r.id] = [[shortDate(r.date), [["event", "os-check", `${r.by} created this report`, "3:15 PM"]]]];
 const nextReportId = () => `CR-${String(Math.max(0, ...customReports.map((r) => +r.id.slice(3))) + 1).padStart(4, "0")}`;
 function copyReport(r) {
   const id = nextReportId();
@@ -241,9 +246,9 @@ let customOpen = false;
 function openCustom(on, detail) {
   const item = customReports.find((r) => r.id.toLowerCase() === detail) ?? null, building = on && Boolean(item || detail === "new"), list = on && !building;
   if (list && !customOpen) { $("cr-search").value = ""; $("cr-list").scrollTop = 0; }
-  if (list) drawCustomList();
   customOpen = list;
   $("cr-page").hidden = !list;
+  if (list) drawCustomList();
   $("rb-page").hidden = $("rb-crumb").hidden = $("rb-actions").hidden = !building;
   document.body.classList.toggle("in-custom", on);
   if (list) {

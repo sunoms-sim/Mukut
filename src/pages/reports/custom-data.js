@@ -85,13 +85,7 @@ const newReport = (source = "Sales") => ({
   name: "", source, period: "This year", from: `${REPORT_TODAY.slice(0, 4)}-01-01`, to: REPORT_TODAY, basis: "Accrual", compare: COMPARES[0], filters: [], rows: [...REPORT_SOURCES[source].rows], cols: [...REPORT_SOURCES[source].cols], sort: "",
   show: { org: true, logo: true, time: true, mark: false, chart: false, total: true }, paper: "A4", turn: "Portrait", margins: { Top: 12, Bottom: 12, Left: 12, Right: 12 }, by: ME, date: REPORT_TODAY,
 });
-const customReports = [
-  { name: "Sales by customer", source: "Sales", rows: ["Customer"], cols: ["Revenue", "Gross profit", "Margin", "Share of revenue"], date: "2026-12-21" },
-  { name: "Quarterly sales by branch", source: "Sales", period: "This year", compare: COMPARES[2], rows: ["Quarter", "Branch"], cols: ["Revenue", "Gross profit"], by: "Rahim Uddin", date: "2026-12-17" },
-  { name: "Vendor spend by warehouse", source: "Purchase orders", rows: ["Vendor", "Warehouse"], cols: ["Order value", "Orders", "Average order"], by: "Kamrul Islam", date: "2026-12-10" },
-  { name: "Expenses against budget", source: "Expenses", period: "Last quarter", compare: COMPARES[1], rows: ["Category"], cols: ["Spending", "Budget", "Budget used"], by: "Fatema Begum", date: "2026-12-03" },
-  { name: "Material use by month", source: "Stock", rows: ["Month"], cols: ["Received", "Used", "Value used"], by: "Nusrat Jahan", date: "2026-11-24" },
-].map((r, i) => ({ ...newReport(r.source), ...r, id: `CR-${String(5 - i).padStart(4, "0")}` }));
+const customReports = []; // none at first; the ones people save are kept until the page is refreshed
 
 /* ---------- Working a report out ---------- */
 function readReport(def) {
