@@ -1,6 +1,6 @@
 // The table every list uses: Apps (orders-list.js), My approvals (my-approvals.js), Scheduled tasks and Prompt library (pages/sim-ai/records.js).
 // It has filters, grouping, search, sorting, paging, ticking rows for bulk actions, resizing columns, CSV export and the Customization panel.
-// Which columns show, their order and width, frozen columns, row height and rows per page are remembered in this browser, for each page.
+// Which columns show, their order and width, frozen columns and rows per page are remembered in this browser, for each page.
 const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
 const plural = (n, noun) => `${n.toLocaleString("en-IN")} ${noun}${n === 1 ? "" : "s"}`;
 const ACTION = "Action", PAGE_SIZES = [8, 16, 32, 64], PAGE_SIZE = 16; // rows per page
@@ -105,7 +105,7 @@ function makeTable(root, spec) {
   const filterButton = (name) => () => [...root.querySelectorAll("[data-filter]")].find((b) => b.dataset.filter === name);
 
   /* What is remembered */
-  const freshLayout = () => ({ columns: names.map((name) => [name, !byName.get(name)?.off]), widths: {}, compact: false, size: PAGE_SIZE });
+  const freshLayout = () => ({ columns: names.map((name) => [name, !byName.get(name)?.off]), widths: {}, size: PAGE_SIZE });
   const storeKey = () => `mukut-table/${spec.page()}`;
   function loadLayout() {
     const fresh = freshLayout();
@@ -180,7 +180,7 @@ function makeTable(root, spec) {
     clearTimeout(loadTimer);
     scroll.removeAttribute("aria-busy");
     rows.classList.remove("po-ready");
-    const list = visible(), ids = new Set(list.map(spec.idOf)), group = byName.get(view.group), cols = shownColumns(), { size, compact } = view.layout;
+    const list = visible(), ids = new Set(list.map(spec.idOf)), group = byName.get(view.group), cols = shownColumns(), { size } = view.layout;
     for (const id of view.picked) if (!ids.has(id)) view.picked.delete(id); // only rows that can be seen stay ticked
     // A folded group is one line, however many rows it has
     const lines = [], groups = new Map();
@@ -196,7 +196,6 @@ function makeTable(root, spec) {
     const pages = Math.max(1, Math.ceil(lines.length / size));
     view.page = Math.max(1, Math.min(view.page, pages));
     const from = (view.page - 1) * size, shown = lines.slice(from, from + size), onPage = shown.filter((l) => l.x).map((l) => spec.idOf(l.x)), ticked = onPage.filter((id) => view.picked.has(id)).length;
-    table.classList.toggle("tb-compact", compact);
     head.innerHTML = `<tr><th scope="col" class="fz-t">${tick(onPage.length && ticked === onPage.length, `Select all ${spec.noun}s on this page`, "data-all")}</th>${cols.map((name, i) => {
       const on = name === view.sort.by, edge = `<span class="tb-size" data-size="${name}" title="Drag to resize, double-click to reset"></span>`;
       return `<th scope="col" class="${freezeOf(i, cols.length).trim()}"${on ? ` aria-sort="${view.sort.up ? "ascending" : "descending"}"` : ""}>${name === ACTION ? name : `<button type="button" data-sort="${name}">${name}${on ? icon("sort-down") : ""}</button>`}${edge}</th>`;
@@ -300,19 +299,29 @@ function makeTable(root, spec) {
   }
 
   /* Export: what the filters show, or the ticked rows, with the columns as they are on screen */
-  function exportCsv(list = visible()) {
-    const cols = shownColumns().filter((n) => n !== ACTION).map((n) => byName.get(n));
+  const dataColumns = () => shownColumns().filter((n) => n !== ACTION).map((n) => byName.get(n));
+  function saveCsv(name, lines) {
     const cell = (v) => { // a leading = + - @ would run as a formula in Excel
       const s = String(v ?? ""), safe = typeof v === "string" && /^[=+\-@\t]/.test(s) ? `'${s}` : s;
       return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
     };
-    const text = [cols.map((c) => c.name), ...list.map((x) => cols.map((c) => c.out(x)))].map((line) => line.map(cell).join(",")).join("\r\n");
-    const a = document.createElement("a"), name = `${spec.page()}.csv`;
-    a.href = URL.createObjectURL(new Blob(["\ufeff", text], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff", lines.map((line) => line.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
     a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function exportCsv(list = visible()) {
+    const cols = dataColumns(), name = `${spec.page()}.csv`;
+    saveCsv(name, [cols.map((c) => c.name), ...list.map((x) => cols.map((c) => c.out(x)))]);
     showToast(`${plural(list.length, spec.noun)} exported`, name);
+  }
+  const template = () => saveCsv(`${spec.page()}-template.csv`, [spec.columns.map((c) => c.name)]); // for Import
+  function printList(title) { // every page of the list, as filtered, sorted and grouped
+    const cols = dataColumns(), list = visible(), text = document.createElement("i"), filters = Object.keys(view.filters).filter(isOn).map(chipText);
+    const cell = (html) => { text.innerHTML = html; return `<td>${esc(text.textContent.trim())}</td>`; };
+    const total = spec.sum && list.length ? `<tr class="pg-sum"><td colspan="${cols.length}">Total ${taka(list.reduce((sum, x) => sum + spec.sum(x), 0))}</td></tr>` : "";
+    printSheet(title, [plural(list.length, spec.noun), ...filters, view.find.trim() && `Search: ${view.find.trim()}`].filter(Boolean).join(" · "), `<tr>${cols.map((c) => `<th>${c.name}</th>`).join("")}</tr>`, list.map((x) => `<tr>${cols.map((c) => cell(c.show(x))).join("")}</tr>`).join("") + total);
   }
 
   /* Customization panel. Nothing changes until Apply. */
@@ -454,14 +463,9 @@ function makeTable(root, spec) {
   view.layout = loadLayout();
   const api = {
     root, scroll, rows, draw, reset, load, exportCsv, customize, spec, view,
-    toggleRows() { view.layout.compact = !view.layout.compact; keepLayout(); drawRows(); },
+    template, print: printList,
   };
   tables.push(api);
   draw();
   return api;
 }
-// The ⋮ button in the page header
-$("po-more").addEventListener("click", (e) => {
-  const t = shownTable();
-  if (t) popMenu($("po-more"), "Table options", [["export", "Export CSV"], ["rows", t.view.layout.compact ? "Normal rows" : "Compact rows"]], (what) => (what === "export" ? t.exportCsv() : t.toggleRows()), e.detail === 0);
-});
