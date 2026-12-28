@@ -45,7 +45,7 @@ const sparkline = (series, id) => {
   </svg>`;
 };
 
-// Draws what is turned on, in the chosen order. layout: { kpis, cards }, each a list of [name, on] (customize-overview.js).
+// Draws what is turned on, in the chosen order. layout: { kpis, cards }, each a list of [name, on] (customize.js).
 const FIRST_OVERVIEW = { kpis: KPIS.map((k) => [k.label, !k.off]), cards: CARDS.map((c) => [c.title, true]) };
 function drawOverview(layout) {
   const pick = (list, all, name) => list.filter(([, on]) => on).map(([n]) => all.find((x) => x[name] === n));

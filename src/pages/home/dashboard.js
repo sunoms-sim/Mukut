@@ -98,35 +98,37 @@ function drawAges({ data, keys }, w) {
 }
 
 const { blue, orange, green, yellow, pink, grey } = DASH_COLOURS;
+// open: where View details goes
 const DASHBOARD = [
   ["Category 1", [
-    { title: "Revenue by month", note: "As of 10/12/2026 · December is month to date", draw: drawYears, legend: [["2026", blue], ["2025", orange]],
+    { title: "Revenue by month", open: ["Report", "profit-loss"], note: "As of 10/12/2026 · December is month to date", draw: drawYears, legend: [["2026", blue], ["2025", orange]],
       years: { 2025: { colour: orange, values: [30, 31, 35, 34, 37, 40, 38, 41, 40, 44, 43, 45] }, 2026: { colour: blue, values: [34, 36, 41, 39, 44, 46, 42, 46, 44, 51, 49, 38] } } },
-    { title: "Revenue by branch", note: "As of 10/12/2026", draw: drawColumns, data: [["Dhaka HQ", 132], ["Gazipur", 78], ["Chattogram", 50], ["Narayanganj", 31], ["Sylhet", 24]] },
-    { title: "Sales by channel", note: "As of 10/12/2026", draw: drawDonut, centre: ["৳ 48.2L", "this month"], data: [["Direct sales", 46, blue], ["Distributors", 28, orange], ["Online store", 16, green], ["Retail POS", 10, yellow]] },
+    { title: "Revenue by branch", open: ["Apps", "invoices"], note: "As of 10/12/2026", draw: drawColumns, data: [["Dhaka HQ", 132], ["Gazipur", 78], ["Chattogram", 50], ["Narayanganj", 31], ["Sylhet", 24]] },
+    { title: "Sales by channel", open: ["Apps", "sales-orders"], note: "As of 10/12/2026", draw: drawDonut, centre: ["৳ 48.2L", "this month"], data: [["Direct sales", 46, blue], ["Distributors", 28, orange], ["Online store", 16, green], ["Retail POS", 10, yellow]] },
   ]],
   ["Category 2", [
-    { title: "Income and expenses by month", note: "As of 10/12/2026 · *December is month to date", draw: drawGroups, legend: [["Income", blue], ["Expenses", orange]], keys: [["Income", blue], ["Expenses", orange]],
+    { title: "Income and expenses by month", open: ["Report", "profit-loss"], note: "As of 10/12/2026 · *December is month to date", draw: drawGroups, legend: [["Income", blue], ["Expenses", orange]], keys: [["Income", blue], ["Expenses", orange]],
       data: [["Jul", 42, 31], ["Aug", 46, 33], ["Sep", 44, 32], ["Oct", 51, 35], ["Nov", 49, 34], ["Dec*", 31, 22]] },
-    { title: "Budget used · FY to date", note: "As of 10/12/2026", draw: drawGauge, share: 72, about: "৳ 3.6 Cr of ৳ 5.0 Cr budget" },
-    { title: "Cash movement · November", note: "As of 30/11/2026 · ৳ lakh", draw: drawSteps, legend: [["In", blue], ["Out", orange], ["Balance", grey]],
+    { title: "Budget used · FY to date", open: ["Apps", "financial-statements"], note: "As of 10/12/2026", draw: drawGauge, share: 72, about: "৳ 3.6 Cr of ৳ 5.0 Cr budget" },
+    { title: "Cash movement · November", open: ["Apps", "bank-reconciliation"], note: "As of 30/11/2026 · ৳ lakh", draw: drawSteps, legend: [["In", blue], ["Out", orange], ["Balance", grey]],
       data: [["Opening", 28.4, true], ["Collections", 41.2], ["Suppliers", -22.6], ["Payroll", -9.8], ["Taxes", -3.1], ["Other", -1.9], ["Closing", 32.2, true]] },
   ]],
   ["Category 3", [
-    { title: "Top products by revenue", note: "As of 10/12/2026", draw: drawBars, data: [["Corrugated carton 5-ply", 42], ["Kraft paper roll", 31], ["Poly bag 50 µ", 22], ["Label stickers", 15], ["Packing tape", 9]] },
-    { title: "Inventory value by category", note: "As of 10/12/2026", draw: drawTiles, total: "Total ৳ 1.84 Cr", data: [["Packaging", 42, blue], ["Raw paper", 26, orange], ["Inks & chemicals", 14, green], ["Spare parts", 10, yellow], ["Other", 8, pink]] },
-    { title: "Receivables by age", note: "As of 10/12/2026", draw: drawAges, keys: [["Current", "#84b9f3"], ["1–30 days", "#338ced"], ["31–60 days", "#1b64be"], ["60+ days", "#0e3d7e"]], keysBelow: true,
+    { title: "Top products by revenue", open: ["Apps", "sales-orders"], note: "As of 10/12/2026", draw: drawBars, data: [["Corrugated carton 5-ply", 42], ["Kraft paper roll", 31], ["Poly bag 50 µ", 22], ["Label stickers", 15], ["Packing tape", 9]] },
+    { title: "Inventory value by category", open: ["Apps", "stock-overview"], note: "As of 10/12/2026", draw: drawTiles, total: "Total ৳ 1.84 Cr", data: [["Packaging", 42, blue], ["Raw paper", 26, orange], ["Inks & chemicals", 14, green], ["Spare parts", 10, yellow], ["Other", 8, pink]] },
+    { title: "Receivables by age", open: ["Apps", "invoices"], note: "As of 10/12/2026", draw: drawAges, keys: [["Current", "#84b9f3"], ["1–30 days", "#338ced"], ["31–60 days", "#1b64be"], ["60+ days", "#0e3d7e"]], keysBelow: true,
       data: [["Dhaka HQ", 5.2, 1.8, .8, .4], ["Gazipur", 2.9, 1.2, .6, .4], ["Chattogram", 2.2, .9, .5, .4], ["Sylhet", .8, .4, .2, .1]] },
   ]],
 ];
 
 const dashKeys = (keys) => keys.map(([name, colour]) => `<span><i style="background:${colour}"></i>${esc(name)}</span>`).join("");
+const dashCard = (c, s, i) => `<article class="dash-card"><div class="dash-head"><h3>${esc(c.title)}</h3>${c.legend ? `<div class="dash-keys">${dashKeys(c.legend)}</div>` : ""}<button type="button" class="dash-more" data-dash="${s}-${i}" aria-haspopup="menu" aria-expanded="false" aria-label="More options for ${esc(c.title)}">${icon("more-vertical")}</button></div>
+    <div class="dash-plot" data-chart="${s}-${i}"></div><p>${esc(c.note)}</p></article>`;
 $("dash-page").innerHTML = `<div class="po-bar"><div>${["Filter 1", "Filter 2", "Filter 3"].map((f) => `<button type="button" class="po-drop">${f}${icon("select-chevron")}</button>`).join("")}<button type="button" class="po-add">${icon("add-filter")}Add filter</button></div>
   <button type="button" class="po-cols" aria-label="Columns">${icon("columns")}</button></div>`
-  + DASHBOARD.map(([name, charts], s) => `<section class="dash-group"><h2><button type="button" aria-expanded="true" aria-controls="dash-${s}">${name}${icon("od-fold")}</button></h2>
-  <div class="dash-fold" id="dash-${s}"><div class="dash-row">${charts.map((c, i) => `<article class="dash-card"><div class="dash-head"><h3>${esc(c.title)}</h3>${c.legend ? `<div class="dash-keys">${dashKeys(c.legend)}</div>` : ""}<button type="button" class="dash-more" aria-label="More options for ${esc(c.title)}">${icon("more-vertical")}</button></div>
-    <div class="dash-plot" data-chart="${s}-${i}"></div><p>${esc(c.note)}</p></article>`).join("")}</div></div></section>`).join("")
-  + '<div class="dash-tip" id="dash-tip" hidden></div>';
+  + DASHBOARD.map(([name], s) => `<section class="dash-group"><h2><button type="button" aria-expanded="true" aria-controls="dash-${s}">${name}${icon("od-fold")}</button></h2>
+  <div class="dash-fold" id="dash-${s}"><div class="dash-row"></div></div></section>`).join("")
+  + '<p class="dash-none" id="dash-none" hidden>No charts to show. Turn them on in Customize.</p><div class="dash-tip" id="dash-tip" hidden></div>';
 
 // Read out for screen readers instead of the drawing
 const dashSummary = (c) => c.years ? Object.entries(c.years).map(([y, { values }]) => `${y}: ${values.map((v, i) => `${YEAR[i]} ${v}`).join(", ")}`).join(". ") : c.share ? `${c.share}%, ${c.about}` : c.data.map((d) => d.filter((v) => typeof v === "number" || !/^#/.test(v)).filter((v) => v !== true).join(" ")).join(", ");
@@ -140,6 +142,20 @@ function drawCharts() {
     plot.innerHTML = `<svg width="${w}" height="${high}" role="img" aria-label="${esc(`${c.title}. ${dashSummary(c)}`)}">${c.draw(c.about ? { ...c, note: c.about } : c, w)}</svg>${c.keysBelow ? `<div class="dash-keys">${dashKeys(c.keys)}</div>` : ""}`;
   }
 }
+// Puts in the charts that are turned on, in the chosen order. layout: one list of [title, on] for each group (customize.js).
+const FIRST_DASHBOARD = DASHBOARD.map(([, charts]) => charts.map((c) => [c.title, true]));
+function drawDashboard(layout) {
+  const groups = [...$("dash-page").querySelectorAll(".dash-group")];
+  groups.forEach((group, s) => {
+    const charts = DASHBOARD[s][1], shown = layout[s].filter(([, on]) => on).map(([title]) => charts.findIndex((c) => c.title === title)), row = group.querySelector(".dash-row");
+    group.hidden = !shown.length;
+    row.style.setProperty("--in-row", shown.length || 1);
+    row.innerHTML = shown.map((i) => dashCard(charts[i], s, i)).join("");
+  });
+  $("dash-none").hidden = groups.some((group) => !group.hidden);
+  drawCharts();
+}
+drawDashboard(FIRST_DASHBOARD);
 document.fonts.ready.then(() => { // names are measured, so draw again once the real font is there
   $("dash-page").querySelectorAll(".dash-plot").forEach((plot) => { delete plot.dataset.w; });
   drawCharts();

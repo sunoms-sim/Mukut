@@ -47,7 +47,7 @@
   .kpis { grid-template-columns: 1fr; }
 }
 
-/* Customize: the pop-up under the page header */
+/* Customize, on Overview and Dashboard: the pop-up under the page header */
 .sc.ov { max-height: min(720px, calc(100dvh - 88px)); }
 .ov .cz { flex: 1; min-height: 0; position: static; width: auto; border: 0; border-radius: 0; box-shadow: none; transform: none; visibility: visible; transition: none; }
 .ov .cz-body { padding: 20px 24px; }
