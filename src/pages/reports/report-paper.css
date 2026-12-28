@@ -4,6 +4,8 @@
 .rb-bar small { font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
 .rb-bar .pg-link { min-width: 0; margin-left: 8px; font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rb-bar .op-zoom { flex-shrink: 0; margin-left: auto; }
+.rb-bar .rb-all { flex-shrink: 0; margin-left: auto; }
+.rb-bar .rb-all:not([hidden]) + .op-zoom { margin-left: 8px; }
 .rb-canvas { flex: 1; min-height: 0; padding: 24px; overflow: auto; outline-offset: -2px; background: var(--bg-3); }
 .rb-paper { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 4px 16px #0f12141f; }
 /* The report itself, on the page and in print */
@@ -20,6 +22,20 @@
 .rb-table thead th { background: var(--bg-2); font-weight: 600 !important; color: var(--text) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .rb-table :is(.rb-group, .rb-total) > * { font-weight: 600 !important; color: var(--text) !important; }
 .rb-table .rb-total > * { border-top: 1px solid var(--text); border-bottom: 1px solid var(--text) !important; }
+/* With the mouse: the row under the pointer, and rows that open and close */
+.rb-paper tbody tr { transition: background-color .12s; }
+.rb-paper tbody tr:hover, .rb-paper tbody tr:hover > * { background-color: var(--bg-2); }
+.rb-paper tbody :is(.rb-group, .pl-section):has([data-fold]) { cursor: pointer; }
+.rb-paper tbody tr[data-in]:not([hidden]) { animation: rb-row .18s ease-out; }
+@keyframes rb-row { from { opacity: 0; } }
+.rb-fold { display: inline-flex; align-items: center; gap: 4px; margin-left: -4px; border-radius: 2px; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.rb-fold img { width: 14px; height: 14px; transition: transform .15s; }
+.rb-fold[aria-expanded="false"] img { transform: rotate(-90deg); }
+.rb-print .rb-fold { margin: 0; }
+.rb-print .rb-fold img { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rb-paper tbody tr[data-in]:not([hidden]) { animation: none; }
+}
 .rb-table small { display: block; font-size: 11px; font-weight: 400; line-height: 14px; color: var(--text-3); }
 .rb-table tr { break-inside: avoid; }
 .rb-mark { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; font-size: 88px; font-weight: 700; line-height: 1; color: #30485814; white-space: nowrap; pointer-events: none; }

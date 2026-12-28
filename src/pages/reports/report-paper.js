@@ -4,11 +4,20 @@ const PAPERS = { A4: [210, 297], A3: [297, 420], Letter: [216, 279], Legal: [216
 
 /* ---------- The paper ---------- */
 // el gets a bar (tools on the left, zoom on the right) and the paper under it.
+// Rows with others under them can be closed by a click: foldName() makes their name, and data-in on a row lists what it is under. What is closed stays closed until fit().
 // show(html, { paper, turn, margins }) draws the report and says if its table is too wide; fit() goes back to the zoom that fits
 function paperView(el, label, tools) {
-  el.innerHTML = `<div class="rb-bar">${tools}<span class="op-zoom"><button type="button" data-paper-zoom="-10" aria-label="Zoom out">${icon("op-minus")}</button><b></b><button type="button" data-paper-zoom="10" aria-label="Zoom in">${icon("op-plus")}</button></span></div>
+  el.innerHTML = `<div class="rb-bar">${tools}<button type="button" class="pg-link rb-all" hidden></button><span class="op-zoom"><button type="button" data-paper-zoom="-10" aria-label="Zoom out">${icon("op-minus")}</button><b></b><button type="button" data-paper-zoom="10" aria-label="Zoom in">${icon("op-plus")}</button></span></div>
     <div class="rb-canvas" tabindex="0" role="region" aria-label="${label}"><div class="rb-paper"></div></div>`;
   const canvas = el.querySelector(".rb-canvas"), paper = el.querySelector(".rb-paper"), size = el.querySelector(".op-zoom b");
+  const all = el.querySelector(".rb-all"), closed = new Set();
+  const folds = () => [...paper.querySelectorAll("[data-fold]")];
+  const drawFolds = () => {
+    for (const b of folds()) b.setAttribute("aria-expanded", !closed.has(b.dataset.fold));
+    for (const tr of paper.querySelectorAll("tr[data-in]")) tr.hidden = tr.dataset.in.split("|").some((id) => closed.has(id));
+    all.hidden = !folds().length;
+    all.textContent = folds().every((b) => closed.has(b.dataset.fold)) ? "Expand all" : "Collapse all";
+  };
   let zoom = null, width = 0; // null: as wide as fits
   const drawZoom = () => {
     if (!width || !canvas.clientWidth) return;
@@ -22,14 +31,26 @@ function paperView(el, label, tools) {
     zoom = Math.min(150, Math.max(30, Math.round((parseInt(size.textContent) + step) / 10) * 10));
     drawZoom();
   });
+  paper.addEventListener("click", (e) => { // anywhere on the row, unless its text is being selected
+    const id = e.target.closest("tr")?.querySelector("[data-fold]")?.dataset.fold;
+    if (!id || String(getSelection())) return;
+    if (!closed.delete(id)) closed.add(id);
+    drawFolds();
+  });
+  all.addEventListener("click", () => {
+    const open = all.textContent === "Expand all";
+    for (const b of folds()) if (open) closed.delete(b.dataset.fold); else closed.add(b.dataset.fold);
+    drawFolds();
+  });
   new ResizeObserver(drawZoom).observe(canvas);
   return {
     canvas, paper,
-    fit() { zoom = null; drawZoom(); canvas.scrollTo(0, 0); },
+    fit() { zoom = null; closed.clear(); drawFolds(); drawZoom(); canvas.scrollTo(0, 0); },
     show(html, { paper: name, turn, margins: { Top, Right, Bottom, Left } }) {
       const [w, h] = turn === "Portrait" ? PAPERS[name] : [...PAPERS[name]].reverse();
       width = w * MM;
       paper.innerHTML = html;
+      drawFolds();
       paper.style.setProperty("--page", `${h * MM}px`);
       Object.assign(paper.style, { width: `${width}px`, minHeight: `${h * MM}px`, padding: [Top, Right, Bottom, Left].map((n) => `${n * MM}px`).join(" ") });
       drawZoom();
@@ -37,9 +58,11 @@ function paperView(el, label, tools) {
     },
   };
 }
-function printPaper(html, { paper, turn, margins: { Top, Right, Bottom, Left } }) {
+const foldName = (id, name) => `<button type="button" class="rb-fold" data-fold="${esc(id)}">${icon("rep-chevron")}${esc(name)}</button>`;
+// Prints what is on the screen, so closed rows stay closed
+function printPaper(view, { paper, turn, margins: { Top, Right, Bottom, Left } }) {
   const [w, h] = PAPERS[paper];
-  printPage(`${w}mm ${h}mm`, turn.toLowerCase(), `${Top}mm ${Right}mm ${Bottom}mm ${Left}mm`, `<div class="rb-print">${html}</div>`);
+  printPage(`${w}mm ${h}mm`, turn.toLowerCase(), `${Top}mm ${Right}mm ${Bottom}mm ${Left}mm`, `<div class="rb-print">${view.paper.innerHTML}</div>`);
 }
 const paperTime = () => new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).replace(/ [ap]m$/, (s) => s.toUpperCase());
 const paperTop = ({ logo = true, org = true, time = true } = {}) => (logo || org || time ? `<div class="rb-top">${logo ? '<img src="assets/images/logo.png" width="28" height="28" alt="" />' : ""}${org ? "<strong>XYZ builder</strong>" : ""}${time ? `<time>${paperTime()}</time>` : ""}</div>` : "");

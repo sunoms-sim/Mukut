@@ -44,10 +44,12 @@ reportLogs["profit-loss"] = [["Yesterday", [["event", "os-check", "Fatema Begum 
 
 function plSheet() {
   const money = (n) => `৳ ${n.toFixed(2)} Cr`, compared = PL_FILTERS[1][1][plCompare];
+  let section = ""; // the one the next lines are in, up to its total
   const line = ([kind, row]) => {
-    if (kind === "section") return `<tr class="pl-section"><th scope="colgroup" colspan="8">${esc(row[0])}</th></tr>`;
+    if (kind === "section") { section = row[0]; return `<tr class="pl-section"><th scope="colgroup" colspan="8">${foldName(section, section)}</th></tr>`; }
+    if (kind !== "line") section = "";
     const f = plFigures(row);
-    return `<tr class="${{ total: "rb-group", key: "rb-group pl-key", net: "rb-total" }[kind] ?? "pl-line"}"><th scope="row">${esc(row[0])}</th><td>${money(f.now)}</td><td>${money(f.previous)}</td><td>${money(f.prior)}</td><td>${signed(f.change, `${Math.abs(f.change).toFixed(1)}%`)}</td><td>${money(f.budget)}</td><td${f.variance < 0 ? ' class="pl-minus"' : ""}>${signed(f.variance, `৳ ${Math.abs(f.variance).toFixed(2)}`)}</td><td>${f.share.toFixed(1)}%</td></tr>`;
+    return `<tr class="${{ total: "rb-group", key: "rb-group pl-key", net: "rb-total" }[kind] ?? "pl-line"}"${section ? ` data-in="${esc(section)}"` : ""}><th scope="row">${esc(row[0])}</th><td>${money(f.now)}</td><td>${money(f.previous)}</td><td>${money(f.prior)}</td><td>${signed(f.change, `${Math.abs(f.change).toFixed(1)}%`)}</td><td>${money(f.budget)}</td><td${f.variance < 0 ? ' class="pl-minus"' : ""}>${signed(f.variance, `৳ ${Math.abs(f.variance).toFixed(2)}`)}</td><td>${f.share.toFixed(1)}%</td></tr>`;
   };
   const chart = plChart && paperChart("Key figures", [["Revenue", plRevenue], ["Gross profit", plGross], ["Operating profit", plOperating], ["Net profit", plNet]].map(([name, row]) => [name, row[1], row[2 + plCompare]]), { text: money, short: money, compared: true });
   return `${paperTop()}<h1>${esc(PL_TITLE)}</h1><p class="rb-facts">01 Jul 2026 – 30 Sep 2026 · Accrual basis · Compared with ${compared}</p>${chart || ""}
@@ -76,7 +78,8 @@ $("pl-bar").addEventListener("click", (e) => {
 });
 function printProfitLoss() {
   logReport("profit-loss", "printed this report");
-  printPaper(plSheet(), PL_PAPER);
+  plPaper.show(plSheet(), PL_PAPER); // with the time of printing
+  printPaper(plPaper, PL_PAPER);
 }
 $("pl-more").addEventListener("click", (e) => openPageMenu($("pl-more"), { export: exportReport, email: () => openMail($("pl-more"), "profit-loss", PL_TITLE), activity: () => reportActivity($("pl-page"), "profit-loss") }, e.detail === 0));
 

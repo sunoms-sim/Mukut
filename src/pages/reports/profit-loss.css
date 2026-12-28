@@ -19,6 +19,7 @@
 .pl-table .pl-line td:nth-child(2) { font-weight: 600 !important; color: var(--text) !important; }
 .pl-table .pl-section th { padding-top: 12px !important; font-size: 11px; font-weight: 700 !important; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3) !important; }
 .pl-table .pl-key > * { background: var(--bg-2); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rb-paper .pl-table .pl-key:hover > * { background: var(--bg-3); }
 .pl-table .pl-minus { color: var(--error) !important; }
 @media (max-width: 760px) {
   .rb-bar:has(.pl-bar) { flex-wrap: wrap; }

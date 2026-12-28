@@ -115,9 +115,9 @@ function sheetChart(def, { rows, before }) { // the first column, for the main g
 function reportSheet(def, result) {
   const source = REPORT_SOURCES[def.source], { show } = def, kinds = def.cols.map((name) => source.columns[name][0]);
   const cells = (list) => list.map((c, i) => { const change = result.before && changeOf(kinds[i], c); return `<td>${figure(kinds[i], c.now)}${result.before ? `<small>${change === null ? "—" : signed(round(change, 1), `${Math.abs(change).toFixed(1)}${kinds[i] === "percent" ? " pts" : "%"}`)}</small>` : ""}</td>`; }).join("");
-  const line = (r) => `<tr class="${r.under.length ? "rb-group" : ""}"><th scope="row" style="padding-left:${8 + r.level * 16}px">${esc(r.name)}</th>${cells(r.cells)}</tr>${r.under.map(line).join("")}`;
+  const line = (r, above = []) => { const id = [...above.slice(-1), r.name].join(" / "); return `<tr class="${r.under.length ? "rb-group" : ""}"${above.length ? ` data-in="${esc(above.join("|"))}"` : ""}><th scope="row" style="padding-left:${8 + r.level * 16}px">${r.under.length ? foldName(id, r.name) : esc(r.name)}</th>${cells(r.cells)}</tr>${r.under.map((x) => line(x, [...above, id])).join("")}`; };
   const facts = [`${shortDate(result.from)} – ${shortDate(result.to)}`, source.basis && `${def.basis} basis`, result.before && `Compared with ${shortDate(result.before[0])} – ${shortDate(result.before[1])}`, ...def.filters.filter(([, value]) => value).map(([dim, value]) => `${dim}: ${value}`)].filter(Boolean);
-  return `${show.mark ? '<div class="rb-mark" aria-hidden="true">XYZ builder</div>' : ""}${paperTop(show)}<h1>${esc(reportName(def))}</h1><p class="rb-facts">${facts.map(esc).join(" · ")}</p>${result.rows.length ? `${show.chart ? sheetChart(def, result) : ""}<table class="rb-table"><thead><tr><th scope="col">${esc(def.rows.join(" / "))}</th>${def.cols.map((name) => `<th scope="col">${esc(name)}</th>`).join("")}</tr></thead><tbody>${result.rows.map(line).join("")}${show.total ? `<tr class="rb-total"><th scope="row">Total</th>${cells(result.total)}</tr>` : ""}</tbody></table>` : '<p class="rb-none">Nothing in this period. Choose other dates or remove a filter.</p>'}`;
+  return `${show.mark ? '<div class="rb-mark" aria-hidden="true">XYZ builder</div>' : ""}${paperTop(show)}<h1>${esc(reportName(def))}</h1><p class="rb-facts">${facts.map(esc).join(" · ")}</p>${result.rows.length ? `${show.chart ? sheetChart(def, result) : ""}<table class="rb-table"><thead><tr><th scope="col">${esc(def.rows.join(" / "))}</th>${def.cols.map((name) => `<th scope="col">${esc(name)}</th>`).join("")}</tr></thead><tbody>${result.rows.map((r) => line(r)).join("")}${show.total ? `<tr class="rb-total"><th scope="row">Total</th>${cells(result.total)}</tr>` : ""}</tbody></table>` : '<p class="rb-none">Nothing in this period. Choose other dates or remove a filter.</p>'}`;
 }
 function drawSheet() {
   const { def } = builder, result = builder.result = readReport(def), wide = builderPaper.show(reportSheet(def, result), def);
@@ -210,7 +210,8 @@ function exportCustom() { // one line for each lowest row, with its groups besid
 }
 function printCustom() {
   if (builder.viewing) logReport(builder.item.id, "printed this report");
-  printPaper(reportSheet(builder.def, builder.result), builder.def);
+  drawSheet(); // with the time of printing
+  printPaper(builderPaper, builder.def);
 }
 $("rb-close").addEventListener("click", () => goTo("Report", "custom"));
 $("rb-crumb").addEventListener("click", (e) => { if (e.target.matches("button")) goTo("Report", "custom"); });
