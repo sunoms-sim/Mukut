@@ -1,14 +1,14 @@
-// Home: Overview, with its Snapshot graphs and cards. Sample data from the design.
+// Home: Overview, with its Snapshot graphs and cards. Sample data from the design. open: where View details goes.
 const AS_OF = "As of 13/12/2026, 12:18 PM";
 const KPIS = [
-  { label: "Sales this month", series: [31.5, 36.8, 34.2, 30.9, 37.4, 41.6, 39.2, 45.1, 42.9, 48.2], unit: "lakh", value: "৳ 48.2L", delta: "▲ 12.4%", trend: "up", compared: "Compared to November 2026" },
-  { label: "Cash & bank", series: [35.8, 38.4, 37.1, 33.9, 35.2, 36.9, 34.3, 31.6, 32.8, 32.1], unit: "lakh", value: "৳ 32.1L", delta: "▼ 3.1%", trend: "down", compared: "Compared to 9 Nov 2026" },
-  { label: "Gross margin", series: [28.9, 28.4, 29.6, 31.2, 30.8, 29.1, 28.7, 29.5, 30.2, 31.4], unit: "percent", value: "31.4%", delta: "▲ 1.2", trend: "up", compared: "Compared to November 2026" },
-  { label: "Receivables", series: [20.4, 19.1, 16.2, 15.4, 16.8, 19.3, 18.7, 16.5, 17.9, 18.6], unit: "lakh", value: "৳ 18.6L", delta: "▲ 4.0%", trend: "up", compared: "Compared to November 2026" },
+  { label: "Sales this month", open: ["Apps", "sales-orders"], series: [31.5, 36.8, 34.2, 30.9, 37.4, 41.6, 39.2, 45.1, 42.9, 48.2], unit: "lakh", value: "৳ 48.2L", delta: "▲ 12.4%", trend: "up", compared: "Compared to November 2026" },
+  { label: "Cash & bank", open: ["Apps", "bank-reconciliation"], series: [35.8, 38.4, 37.1, 33.9, 35.2, 36.9, 34.3, 31.6, 32.8, 32.1], unit: "lakh", value: "৳ 32.1L", delta: "▼ 3.1%", trend: "down", compared: "Compared to 9 Nov 2026" },
+  { label: "Gross margin", open: ["Report", "gross-profit"], series: [28.9, 28.4, 29.6, 31.2, 30.8, 29.1, 28.7, 29.5, 30.2, 31.4], unit: "percent", value: "31.4%", delta: "▲ 1.2", trend: "up", compared: "Compared to November 2026" },
+  { label: "Receivables", open: ["Apps", "invoices"], series: [20.4, 19.1, 16.2, 15.4, 16.8, 19.3, 18.7, 16.5, 17.9, 18.6], unit: "lakh", value: "৳ 18.6L", delta: "▲ 4.0%", trend: "up", compared: "Compared to November 2026" },
   // Not shown until they are turned on in Customize
-  { off: true, label: "Payables", series: [13.1, 14.6, 15.8, 14.9, 13.7, 14.2, 16.1, 16.8, 15.3, 14.9], unit: "lakh", value: "৳ 14.9L", delta: "▼ 2.6%", trend: "up", compared: "Compared to November 2026" },
-  { off: true, label: "Expenses this month", series: [27.4, 28.9, 30.6, 29.8, 31.0, 33.0, 32.0, 35.0, 34.0, 35.6], unit: "lakh", value: "৳ 35.6L", delta: "▲ 4.7%", trend: "down", compared: "Compared to November 2026" },
-  { off: true, label: "Inventory value", series: [168, 171, 176, 173, 169, 172, 178, 181, 179, 184], unit: "lakh", value: "৳ 1.84 Cr", delta: "▲ 2.8%", trend: "up", compared: "Compared to November 2026" },
+  { off: true, label: "Payables", open: ["Apps", "bills"], series: [13.1, 14.6, 15.8, 14.9, 13.7, 14.2, 16.1, 16.8, 15.3, 14.9], unit: "lakh", value: "৳ 14.9L", delta: "▼ 2.6%", trend: "up", compared: "Compared to November 2026" },
+  { off: true, label: "Expenses this month", open: ["Apps", "expense-claims"], series: [27.4, 28.9, 30.6, 29.8, 31.0, 33.0, 32.0, 35.0, 34.0, 35.6], unit: "lakh", value: "৳ 35.6L", delta: "▲ 4.7%", trend: "down", compared: "Compared to November 2026" },
+  { off: true, label: "Inventory value", open: ["Apps", "stock-overview"], series: [168, 171, 176, 173, 169, 172, 178, 181, 179, 184], unit: "lakh", value: "৳ 1.84 Cr", delta: "▲ 2.8%", trend: "up", compared: "Compared to November 2026" },
 ];
 // Months for the KPI series above. Each graph is drawn from its own series.
 const MONTHS = ["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => m + " 2026");
@@ -58,7 +58,7 @@ function drawOverview(layout) {
 
 const kpiCard = (k, n) => `
   <article class="kpi">
-    <div class="kpi-head"><h3>${esc(k.label)}</h3><button type="button" aria-label="More options for ${esc(k.label)}">${icon("more-vertical")}</button></div>
+    <div class="kpi-head"><h3>${esc(k.label)}</h3><button type="button" class="kpi-more" data-kpi="${esc(k.label)}" aria-haspopup="menu" aria-expanded="false" aria-label="More options for ${esc(k.label)}">${icon("more-vertical")}</button></div>
     <p class="kpi-value">${esc(k.value)} <span class="${k.trend}">${esc(k.delta)}</span></p>
     <div class="spark ${k.trend}" tabindex="0" role="group" aria-label="${esc(k.label)} by month. Use the left and right arrow keys to read values.">
       ${sparkline(k.series, "spark-" + n)}<i class="spark-line"></i><i class="spark-dot"></i><span class="spark-tip" role="status"></span>

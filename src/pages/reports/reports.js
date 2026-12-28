@@ -41,8 +41,11 @@ document.addEventListener("click", (e) => {
   drawReports();
 });
 $("page-primary").addEventListener("click", () => { if (currentView !== "Report") return; if (openedReport) printStatement(); else goTo("Report", "custom/new"); });
-document.querySelector(".card.reports .link").addEventListener("click", () => goTo("Report")); // "All reports" on Overview
-[...document.querySelectorAll(".card.reports .row")].find((b) => PL_NAMES.includes(b.textContent.trim())).addEventListener("click", () => goTo("Report", "profit-loss"));
+$("cards").addEventListener("click", (e) => { // the reports card on Overview, which Customize can draw again
+  const b = e.target.closest(".card.reports button");
+  if (b?.matches(".link")) goTo("Report");
+  else if (b && PL_NAMES.includes(b.textContent.trim())) goTo("Report", "profit-loss");
+});
 
 // Switches between the list (#report) and the reports that open (#report/profit-loss, #report/gross-profit).
 let openedReport = false;

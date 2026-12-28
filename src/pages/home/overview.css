@@ -4,6 +4,8 @@
 .kpi { height: 222px; display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); transition: box-shadow .15s, border-color .15s; }
 .kpi:hover { position: relative; z-index: 1; border-color: var(--bg-icon); box-shadow: 0 1px 2px #0f17290d, 0 6px 16px #0f172914; }
 .kpi-head { display: flex; justify-content: space-between; align-items: center; }
+.kpi-more { margin: -4px; padding: 4px; border-radius: 4px; }
+.kpi-more:is(:hover, [aria-expanded="true"]) { background: var(--bg-3); }
 .kpi-value { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; line-height: 32px; letter-spacing: -.0025em; white-space: nowrap; }
 .kpi-value span { font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: 0; }
 .up { color: var(--success); }
