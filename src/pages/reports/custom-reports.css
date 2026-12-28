@@ -1,0 +1,99 @@
+/* Custom reports: the builder. Settings on the left, the sheet of paper on the right. */
+.in-custom .primary img { display: block; }
+.rb { flex: 1; min-height: 0; display: flex; gap: 16px; }
+.rb-set, .rb-view { min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.rb-set { flex: 0 0 360px; }
+.rb-view { flex: 1; min-width: 0; }
+.rb-parts, .rb-bar { flex-shrink: 0; display: flex; align-items: center; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.rb-parts .cz-seg button { height: 28px; font-size: 12px; line-height: 16px; white-space: nowrap; }
+.rb-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 20px 16px; overflow-y: auto; }
+.rb-body > * { flex-shrink: 0; }
+.rb .cz-foot { padding: 12px 16px; }
+#rb-next { margin-left: auto; }
+.rb .oe-box { height: 36px; }
+.rb .oe-box.oe-empty { height: 36px !important; }
+.rb .oe-field > small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.rb .cz-seg button { font-size: 12px; line-height: 16px; }
+.rb-body .cz-seg button { height: 30px; }
+.rb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rb-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rb-list:empty { display: none; }
+.rb-list li { display: flex; align-items: center; gap: 4px; border-radius: 4px; background: var(--bg); }
+.rb-list li.dragging { opacity: .6; }
+.rb-list .cz-grip { flex-shrink: 0; margin-left: -6px; }
+.rb-list .oe-box { flex: 1; min-width: 0; width: auto; }
+.rb-list .oe-box + .oe-box { margin-left: 4px; }
+.rb-drop { flex-shrink: 0; width: 32px; height: 32px; display: grid; place-items: center; margin-right: -4px; border-radius: 4px; }
+.rb-drop:not(:disabled):hover { background: #fdf0f0; }
+.rb-drop:disabled { opacity: .35; cursor: default; }
+.rb-add { height: 32px; margin: 4px 0 0 -8px; font-size: 12px; font-weight: 500; line-height: 16px; }
+.rb-add:disabled { display: none; }
+.rb-shown { margin: 0; padding: 0; list-style: none; }
+.rb-shown li { display: flex; align-items: center; justify-content: space-between; height: 36px; color: var(--text-2); }
+.rb-shown .switch { width: 32px; height: 18px; }
+.rb-shown .switch::before { width: 14px; height: 14px; }
+.rb-shown .switch[aria-checked="true"]::before { transform: translateX(14px); }
+.rb-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rb-four span { display: block; margin-bottom: 4px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.rb-four input { -moz-appearance: textfield; appearance: textfield; }
+.rb-four input::-webkit-inner-spin-button { display: none; }
+/* Preview */
+.rb-bar { gap: 8px; }
+.rb-bar strong { font-weight: 600; }
+.rb-bar small { font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
+.rb-bar .pg-link { min-width: 0; margin-left: 8px; font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-bar .op-zoom { flex-shrink: 0; margin-left: auto; }
+.rb-canvas { flex: 1; min-height: 0; padding: 24px; overflow: auto; outline-offset: -2px; background: var(--bg-3); }
+.rb-paper { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 4px 16px #0f12141f; }
+/* The report itself, on the page and in print */
+:is(.rb-paper, .rb-print) { font-size: 12px; line-height: 16px; color: var(--text-2); }
+.rb-top { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--bg-icon); }
+.rb-top strong { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--text); }
+.rb-top time { margin-left: auto; font-size: 11px; color: var(--text-3); }
+:is(.rb-paper, .rb-print) h1 { font-size: 20px; font-weight: 600; line-height: 28px; color: var(--text); overflow-wrap: anywhere; }
+.rb-facts { margin: 4px 0 20px; color: var(--text-3); }
+.rb-none { padding: 64px 0; text-align: center; color: var(--text-3); }
+.rb-table { position: relative; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rb-paper .rb-table :is(th, td), .pg-sheet .rb-table :is(th, td) { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; font-weight: 400; white-space: nowrap; color: var(--text-2); }
+.rb-table tr > th:first-child { text-align: left !important; white-space: normal !important; color: var(--text) !important; }
+.rb-table thead th { background: var(--bg-2); font-weight: 600 !important; color: var(--text) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rb-table :is(.rb-group, .rb-total) > * { font-weight: 600 !important; color: var(--text) !important; }
+.rb-table .rb-total > * { border-top: 1px solid var(--text); border-bottom: 1px solid var(--text) !important; }
+.rb-table small { display: block; font-size: 11px; font-weight: 400; line-height: 14px; color: var(--text-3); }
+.rb-table tr { break-inside: avoid; }
+.rb-mark { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; font-size: 88px; font-weight: 700; line-height: 1; color: #30485814; white-space: nowrap; pointer-events: none; }
+.rb-paper .rb-mark { bottom: auto; height: var(--page); transform: rotate(-30deg); }
+.rb-chart { position: relative; margin: 0 0 24px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; break-inside: avoid; }
+.rb-chart figcaption { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 11px; color: var(--text-3); }
+.rb-chart figcaption b { margin-right: auto; font-size: 12px; font-weight: 600; color: var(--text); }
+.rb-chart figcaption span:not(.most) { display: flex; align-items: center; gap: 6px; }
+.rb-chart figcaption span:not(.most)::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #c9cbcd; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rb-chart figcaption .now::before { background: var(--brand) !important; }
+.rb-chart p { display: grid; grid-template-columns: 150px 1fr 72px; align-items: center; gap: 12px; min-height: 22px; }
+.rb-chart p > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-chart p > b { font-weight: 500; text-align: right; color: var(--text); white-space: nowrap; }
+.rb-chart i { display: flex; flex-direction: column; gap: 2px; }
+.rb-chart :is(u, s) { display: block; width: var(--part); min-width: 1px; height: 10px; border-radius: 0 2px 2px 0; background: var(--brand); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rb-chart s { order: 1; height: 5px; background: #c9cbcd; }
+.rb-chart.up > div { display: flex; align-items: flex-end; gap: 6px; }
+.rb-chart.up p { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: center; }
+.rb-chart.up p > b { order: -1; font-size: 10px; line-height: 12px; text-align: center; white-space: normal; }
+.rb-chart.up p > span { order: 1; font-size: 10px; line-height: 12px; color: var(--text-3); text-overflow: clip; }
+.rb-chart.up i { flex-direction: row; align-items: flex-end; justify-content: center; gap: 2px; height: 96px; border-bottom: 1px solid var(--bg-icon); }
+.rb-chart.up :is(u, s) { width: 24px; height: var(--part); min-width: 0; min-height: 1px; flex-shrink: 1; border-radius: 2px 2px 0 0; }
+.rb-chart.up s { order: 0; width: 10px; }
+@media print {
+  .rb-print .rb-mark { position: fixed; transform: rotate(-30deg); }
+}
+@media (max-width: 1180px) {
+  .rb-set { flex-basis: 312px; }
+}
+@media (max-width: 760px) {
+  .rb { flex-direction: column; margin: -16px; padding: 16px; overflow-y: auto; }
+  .rb-set, .rb-view { flex: none; }
+  .rb-view { height: 70dvh; }
+  .in-custom.view-apps .page-head .primary { padding: 12px; } /* room for the title */
+  .in-custom.view-apps .page-head .primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rb-canvas { padding: 12px; }
+  .rb-bar .pg-link { display: none; }
+}

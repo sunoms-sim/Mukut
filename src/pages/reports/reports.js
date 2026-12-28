@@ -1,4 +1,4 @@
-// Report page, opened from the chart icon in the left rail. Report names from the design; the reports themselves aren't built yet.
+// Report page, opened from the chart icon in the left rail. Report names from the design. Profit & loss (profit-loss.js) and Custom reports (custom-reports.js) can be opened.
 const REPORT_NAV = [["Standard reports", "payables"], ["Custom reports", "report"], ["AI report builder", "set-ai"]];
 const REPORT_PINNED = ["Profit & loss · Nov 2026", "Gross profit · Nov 2026"];
 const REPORT_RECENT = [
@@ -38,22 +38,24 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const name = el.dataset.report;
   if (PL_NAMES.includes(name)) return goTo("Report", "profit-loss");
+  if (name === "Custom reports") return goTo("Report", "custom");
   if (name) return; // no page for this report yet
-  if (openedReport) return goTo("Report");
+  if (openedReport || route()[1] === "custom") return goTo("Report");
   $("rep-search").value = "";
   drawReports();
 });
-$("page-primary").addEventListener("click", () => { if (currentView === "Report" && openedReport) exportReport(); });
+$("page-primary").addEventListener("click", () => { if (currentView !== "Report") return; if (openedReport) exportReport(); else goTo("Report", "custom/new"); });
 document.querySelector(".card.reports .link").addEventListener("click", () => goTo("Report")); // "All reports" on Overview
 [...document.querySelectorAll(".card.reports .row")].find((b) => PL_NAMES.includes(b.textContent.trim())).addEventListener("click", () => goTo("Report", "profit-loss"));
 
 // Switches between the list (#report) and the Profit & loss report (#report/profit-loss).
 let openedReport = false;
 function openReport(id) {
+  const custom = id === "custom";
   openedReport = id === "profit-loss";
   $("pl-page").hidden = $("pl-actions").hidden = $("crumb").hidden = !openedReport;
   document.body.classList.toggle("in-report", openedReport);
-  $("rep-page").hidden = openedReport || currentView !== "Report";
+  $("rep-page").hidden = openedReport || custom || currentView !== "Report";
   if (openedReport) {
     $("page-title").textContent = PL_TITLE;
     $("page-action").textContent = "Export";
@@ -62,8 +64,10 @@ function openReport(id) {
   }
   const mark = (b, on) => { b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
   const list = $("rep-nav").querySelector("[data-all-reports]");
-  mark(list, !openedReport);
+  mark(list, !openedReport && !custom);
   const item = [...$("side").querySelectorAll("[data-report]")].find((b) => b.dataset.report === PL_TITLE); // wherever it is: pinned, recent, or deleted
   if (item) mark(item, openedReport);
+  mark($("rep-nav").querySelector('[data-report="Custom reports"]'), custom);
+  if (window.openCustom) openCustom(custom, route()[2]); // it loads later and opens itself the first time
 }
 { const [page, sub] = route(); openReport(page === "#report" ? sub : ""); }

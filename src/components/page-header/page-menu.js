@@ -14,14 +14,17 @@ function openPageMenu(button, on, byKey) { // on: { export, import, print }, the
 }
 $("po-more").addEventListener("click", (e) => {
   const t = shownTable();
-  if (t) openPageMenu($("po-more"), { export: () => t.exportCsv(), import: () => openImport(t), print: () => t.print(pageName()) }, e.detail === 0);
+  if (t) openPageMenu($("po-more"), { export: () => t.exportCsv(), import: t.spec.importing && (() => openImport(t)), print: () => t.print(pageName()) }, e.detail === 0);
 });
 $("pl-more").addEventListener("click", (e) => openPageMenu($("pl-more"), { export: exportReport, print: () => printSheet(pageName(), "Figures in ৳ crore", $("pl-head").innerHTML, $("pl-rows").innerHTML, "portrait") }, e.detail === 0));
 
 /* ---------- Print: a clean sheet with only the table. It is removed after printing. ---------- */
 function printSheet(title, note, head, rows, turn = "landscape") {
+  printPage("A4", turn, "12mm", `<header><h1>${esc(title)}</h1><p>XYZ builder · ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} · ${esc(note)}</p></header><table><thead>${head}</thead><tbody>${rows}</tbody></table>`);
+}
+function printPage(paper, turn, margin, html) {
   document.querySelector(".pg-sheet")?.remove();
-  document.body.insertAdjacentHTML("beforeend", `<section class="pg-sheet"><style>@page { size: A4 ${turn}; margin: 12mm; }</style><header><h1>${esc(title)}</h1><p>XYZ builder · ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} · ${esc(note)}</p></header><table><thead>${head}</thead><tbody>${rows}</tbody></table></section>`);
+  document.body.insertAdjacentHTML("beforeend", `<section class="pg-sheet"><style>@page { size: ${paper} ${turn}; margin: ${margin}; }</style>${html}</section>`);
   print();
 }
 addEventListener("afterprint", () => document.querySelector(".pg-sheet")?.remove());
