@@ -1,4 +1,4 @@
-/* The More menu in the page header, its Send feedback pop-up (.pg-drop and .pg-link are also in Import), and the printed sheet */
+/* The More menu in the page header, its Help and Send feedback pop-ups (.pg-drop and .pg-link are also in Import), and the printed sheet */
 .side-menu.pg-menu { width: 152px; }
 .sc.pg { inset: auto; width: min(400px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 88px); margin: 0; border: 1px solid var(--line); box-shadow: 0 1px 2px #0f172914, 0 12px 32px #0f172929; }
 .sc.pg::backdrop { background: none; }
@@ -16,6 +16,14 @@
 .pg .cz-seg { flex: none; }
 .pg .cz-seg button { height: 32px; }
 #pg-text { height: 120px; resize: none; }
+.pg-answers { flex: 1; min-height: 0; padding: 8px 0; overflow-y: auto; }
+.pg-answers summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; font-weight: 500; cursor: pointer; list-style: none; }
+.pg-answers summary::-webkit-details-marker { display: none; }
+.pg-answers summary:hover { background: var(--bg-2); }
+.pg-answers summary:focus-visible { outline-offset: -2px; }
+.pg-answers summary img { flex-shrink: 0; transition: transform .2s; }
+.pg-answers [open] summary img { transform: rotate(180deg); }
+.pg-answers p { padding: 4px 48px 12px 24px; color: var(--text-2); }
 @media (max-width: 760px) { /* room for the More button beside the title */
   .in-ai-list .page-head .primary { padding: 12px; }
   .in-ai-list .page-head .primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

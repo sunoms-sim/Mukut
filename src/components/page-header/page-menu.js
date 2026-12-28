@@ -1,4 +1,4 @@
-// The More button (⋮) in the page header: Export, Import, Print and Send feedback.
+// The More button (⋮) in the page header: Export, Import, Print, Help and Send feedback.
 // Lists do this with their table (components/table/table.js) and components/import; opened reports in pages/reports.
 const feedbackKinds = ["Idea", "Problem", "Question"];
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feedback" aria-labelledby="pg-feedback-title">
@@ -10,7 +10,7 @@ document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feed
 const pageName = () => $("page-title").textContent;
 function openPageMenu(button, on, byKey) { // on: { steps, export, import, print, email, activity }, the ones this page has
   const items = [["steps", "Edit in steps"], ["export", "Export"], ["import", "Import"], ["print", "Print"], ["email", "Send by email"], ["activity", "Activity"]].filter(([what]) => on[what]);
-  popMenu(button, "More options", [...items, ["feedback", "Send feedback"]], (what) => (what === "feedback" ? openFeedback(button) : on[what]()), byKey, "pg-menu");
+  popMenu(button, "More options", [...items, ["help", "Help"], ["feedback", "Send feedback"]], (what) => (what === "help" ? openHelp(button, on) : what === "feedback" ? openFeedback(button) : on[what]()), byKey, "pg-menu");
 }
 $("po-more").addEventListener("click", (e) => {
   const t = shownTable();
@@ -29,12 +29,12 @@ function printPage(paper, turn, margin, html) {
 addEventListener("afterprint", () => document.querySelector(".pg-sheet")?.remove());
 
 /* ---------- Feedback. A demo: nothing is sent. ---------- */
-let feedbackFrom = null;
+let popFrom = null;
 function pickFeedback(kind) { for (const b of $("pg-kinds").children) { b.setAttribute("aria-checked", b.dataset.pgKind === kind); b.tabIndex = b.dataset.pgKind === kind ? 0 : -1; } }
 function clearFeedback() { pickFeedback(feedbackKinds[0]); $("pg-text").value = ""; $("pg-send").disabled = true; } // only after sending, so a click beside the pop-up loses nothing
 clearFeedback();
 function openFeedback(button) {
-  feedbackFrom = button;
+  popFrom = button;
   openUnderHeader($("pg-feedback"), button);
   $("pg-text").focus();
 }
@@ -59,6 +59,31 @@ $("pg-send").addEventListener("click", () => {
   clearFeedback();
   showToast("Thanks for your feedback", `About ${pageName()}`);
 });
-$("pg-feedback").addEventListener("close", () => feedbackFrom.focus({ preventScroll: true, focusVisible: false }));
 
-$("pg-feedback").addEventListener("click", (e) => { if (e.target === $("pg-feedback") || e.target.closest("[data-pg-close]")) $("pg-feedback").close(); }); // the dimmed page counts as the dialog itself
+/* ---------- Help: short answers about what this page can do ---------- */
+document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-help" aria-labelledby="pg-help-title">
+  <header><h2 id="pg-help-title">Help</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
+  <div class="pg-answers" id="pg-answers"></div></dialog>`);
+function helpAnswers(on) {
+  const list = Boolean(shownTable()), it = list ? "this list" : "this report";
+  return [
+    list && ["How do I find a record?", "Use the filters above the table. Add filter gives you more of them, and Group by puts similar rows together."],
+    list && ["How do I change the columns?", "Click the Customize columns button above the table. There you can show, hide and move columns."],
+    on.steps && ["How do I change this report?", "Open More (⋮) and choose Edit in steps, or write what you want to change in the chat."],
+    on.import && ["How do I import records?", "Open More (⋮) and choose Import. Upload your file, match its columns, then review the records before you add them."],
+    on.export && [`How do I export ${it}?`, `Open More (⋮) and choose Export. You get a CSV file that opens in Excel${list ? ", with the filters you have on" : ""}.`],
+    on.print && [`How do I print ${it}?`, "Open More (⋮) and choose Print. You can also save it as a PDF from there."],
+    on.email && ["How do I send it by email?", "Open More (⋮) and choose Send by email. Add the email addresses, then send."],
+    on.activity && ["Who worked on this report?", "Open More (⋮) and choose Activity to see changes and comments."],
+  ].filter(Boolean);
+}
+function openHelp(button, on) {
+  popFrom = button;
+  $("pg-answers").innerHTML = helpAnswers(on).map(([ask, answer], i) => `<details name="pg-help"${i ? "" : " open"}><summary>${ask}${icon("oe-chevron")}</summary><p>${answer}</p></details>`).join("");
+  openUnderHeader($("pg-help"), button);
+}
+
+for (const el of [$("pg-feedback"), $("pg-help")]) {
+  el.addEventListener("close", () => popFrom.focus({ preventScroll: true, focusVisible: false }));
+  el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-pg-close]")) el.close(); }); // the dimmed page counts as the dialog itself
+}
