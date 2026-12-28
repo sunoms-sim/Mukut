@@ -39,7 +39,7 @@
 .fold:has([aria-expanded="false"]) + .fold-body { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
 .fold:has([aria-expanded="false"]) + .fold-body > div { opacity: 0; }
 .fold-body > div:empty::before { content: attr(data-empty); display: block; padding: 8px 8px 10px; font-size: 12px; line-height: 16px; color: var(--text-3); }
-/* A favorite or recent item, with its More button on hover */
+/* A pinned, favorite or recent item, with its More button on hover */
 .side-row { position: relative; transition: height .22s cubic-bezier(.3, .7, .2, 1), opacity .18s; }
 .side-row.moving { overflow: hidden; }
 .side-row .side-item { margin-bottom: 0; }

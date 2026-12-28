@@ -27,7 +27,7 @@ const RESULT_PAGES = {
 };
 // Besides records, a search finds the lists in Apps and the chats in SIM AI by name.
 const searchLists = () => APPS.flat().flatMap(([app, img, pages]) => pages.map((name) => ({ group: "Lists", icon: img, title: name, meta: app, open: ["Apps", pageSlug(name) === FIRST_PAGE ? "" : pageSlug(name)] })));
-const searchChats = () => ["ai-favorites", "ai-recent"].flatMap((from) => [...$(from).querySelectorAll("[data-chat]")].map((b) => ({ group: "SIM AI chats", icon: "ai", title: b.textContent.trim(), meta: from === "ai-favorites" ? "Pinned chat" : "Recent chat", open: ["SIM AI", b.dataset.chat] })));
+const searchChats = () => ["ai-pinned", "ai-recent"].flatMap((from) => [...$(from).querySelectorAll("[data-chat]")].map((b) => ({ group: "SIM AI chats", icon: "ai", title: b.textContent.trim(), meta: from === "ai-pinned" ? "Pinned chat" : "Recent chat", open: ["SIM AI", b.dataset.chat] })));
 const TRY_ASKING = ["Which POs are waiting for approval?", "Show overdue bills", "Low stock items in Gazipur"];
 const FILLER = new Set(["a", "all", "by", "for", "in", "month", "my", "of", "show", "the", "this"]);
 
