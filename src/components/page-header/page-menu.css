@@ -16,6 +16,7 @@
 .pg .cz-seg { flex: none; }
 .pg .cz-seg button { height: 32px; }
 #pg-text { height: 120px; resize: none; }
+.sc#pg-help { max-height: min(640px, calc(100dvh - 88px)); }
 .pg-answers { flex: 1; min-height: 0; padding: 8px 0; overflow-y: auto; }
 .pg-answers summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; font-weight: 500; cursor: pointer; list-style: none; }
 .pg-answers summary::-webkit-details-marker { display: none; }
@@ -23,7 +24,13 @@
 .pg-answers summary:focus-visible { outline-offset: -2px; }
 .pg-answers summary img { flex-shrink: 0; transition: transform .2s; }
 .pg-answers [open] summary img { transform: rotate(180deg); }
-.pg-answers p { padding: 4px 48px 12px 24px; color: var(--text-2); }
+.pg-answers details p { padding: 4px 48px 12px 24px; color: var(--text-2); }
+.pg-answers .thread { gap: 20px; padding: 0 24px; overflow-wrap: anywhere; }
+.pg-answers .thread:not(:empty) { margin: 8px 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.pg-answers .ai-body { padding-left: 0; }
+.pg-ask { flex-shrink: 0; padding: 8px 16px 16px; }
+.pg-ask .chat-box { padding: 6px 6px 6px 12px; }
+.pg-ask :is(input, .busy-text) { font-size: 14px; line-height: 20px; }
 @media (max-width: 760px) { /* room for the More button beside the title */
   .in-ai-list .page-head .primary { padding: 12px; }
   .in-ai-list .page-head .primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

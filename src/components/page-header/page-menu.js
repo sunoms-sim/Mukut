@@ -60,28 +60,53 @@ $("pg-send").addEventListener("click", () => {
   showToast("Thanks for your feedback", `About ${pageName()}`);
 });
 
-/* ---------- Help: short answers about what this page can do ---------- */
+/* ---------- Help: short answers about what this page can do, and a box to ask SIM AI ---------- */
+// SIM AI gives the short answer when the question is about one of them, and the demo message for anything else. These talks are not kept.
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-help" aria-labelledby="pg-help-title">
   <header><h2 id="pg-help-title">Help</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
-  <div class="pg-answers" id="pg-answers"></div></dialog>`);
-function helpAnswers(on) {
+  <div class="pg-answers" id="pg-answers"><div id="pg-topics"></div><div class="thread" id="pg-talk" aria-live="polite"></div></div>
+  <div class="pg-ask"><form class="chat-box" id="pg-form"><input id="pg-ask" type="text" autocomplete="off" placeholder="Ask SIM AI for help…" aria-label="Ask SIM AI for help" /><span class="busy-text" role="status">${icon("spinner")}Responding…</span>
+    <button class="send" id="pg-go" type="submit" aria-label="Send" disabled>${icon("chat-send")}</button><button class="stop" id="pg-stop" type="button" aria-label="Stop response"><i></i></button></form></div></dialog>`);
+const helpChat = { scroller: $("pg-answers"), form: $("pg-form"), input: $("pg-ask"), reply: null, shown: () => $("pg-help").open };
+let helpTopics = [];
+function helpAnswers(on) { // [question, answer, words that ask for it]
   const list = Boolean(shownTable()), it = list ? "this list" : "this report";
   return [
-    list && ["How do I find a record?", "Use the filters above the table. Add filter gives you more of them, and Group by puts similar rows together."],
-    list && ["How do I change the columns?", "Click the Customize columns button above the table. There you can show, hide and move columns."],
-    on.steps && ["How do I change this report?", "Open More (⋮) and choose Edit in steps, or write what you want to change in the chat."],
-    on.import && ["How do I import records?", "Open More (⋮) and choose Import. Upload your file, match its columns, then review the records before you add them."],
-    on.export && [`How do I export ${it}?`, `Open More (⋮) and choose Export. You get a CSV file that opens in Excel${list ? ", with the filters you have on" : ""}.`],
-    on.print && [`How do I print ${it}?`, "Open More (⋮) and choose Print. You can also save it as a PDF from there."],
-    on.email && ["How do I send it by email?", "Open More (⋮) and choose Send by email. Add the email addresses, then send."],
-    on.activity && ["Who worked on this report?", "Open More (⋮) and choose Activity to see changes and comments."],
+    list && ["How do I find a record?", "Use the filters above the table. Add filter gives you more of them, and Group by puts similar rows together.", /\b(find|filter|search|group|sort|look for)/i],
+    list && ["How do I change the columns?", "Click the Customize columns button above the table. There you can show, hide and move columns.", /\bcolumn/i],
+    on.steps && ["How do I change this report?", "Open More (⋮) and choose Edit in steps, or write what you want to change in the chat.", /\b(edit|change)/i],
+    on.import && ["How do I import records?", "Open More (⋮) and choose Import. Upload your file, match its columns, then review the records before you add them.", /\b(import|upload)/i],
+    on.export && [`How do I export ${it}?`, `Open More (⋮) and choose Export. You get a CSV file that opens in Excel${list ? ", with the filters you have on" : ""}.`, /\b(export|download|csv|excel)/i],
+    on.print && [`How do I print ${it}?`, "Open More (⋮) and choose Print. You can also save it as a PDF from there.", /\b(print|pdf|paper)/i],
+    on.email && ["How do I send it by email?", "Open More (⋮) and choose Send by email. Add the email addresses, then send.", /\b(e-?mail|send|share)/i],
+    on.activity && ["Who worked on this report?", "Open More (⋮) and choose Activity to see changes and comments.", /\b(activity|who|history|comment)/i],
   ].filter(Boolean);
 }
 function openHelp(button, on) {
   popFrom = button;
-  $("pg-answers").innerHTML = helpAnswers(on).map(([ask, answer], i) => `<details name="pg-help"${i ? "" : " open"}><summary>${ask}${icon("oe-chevron")}</summary><p>${answer}</p></details>`).join("");
+  helpTopics = helpAnswers(on);
+  $("pg-talk").innerHTML = "";
+  setHelpAsk("");
+  $("pg-topics").innerHTML = helpTopics.map(([ask, answer], i) => `<details name="pg-help"${i ? "" : " open"}><summary>${ask}${icon("oe-chevron")}</summary><p>${answer}</p></details>`).join("");
   openUnderHeader($("pg-help"), button);
+  $("pg-answers").scrollTop = 0;
+  if (matchMedia("(hover: hover)").matches) $("pg-ask").focus({ preventScroll: true });
 }
+function setHelpAsk(text) { $("pg-ask").value = text; $("pg-go").disabled = !text.trim(); }
+function askHelp(text) {
+  const question = text.trim(), to = { el: $("pg-talk") };
+  if (!question || helpChat.reply) return;
+  const [, answer] = helpTopics.find(([, , words]) => words.test(question)) ?? [];
+  setHelpAsk("");
+  for (const d of $("pg-topics").children) d.open = false; // room for the answer
+  addQuestion(question, to);
+  write(addAnswer(answer ? { agent: demoReply.agent, secs: 1, text: answer } : demoReply, clock(), to), helpChat);
+}
+$("pg-ask").addEventListener("input", () => setHelpAsk($("pg-ask").value));
+$("pg-form").addEventListener("submit", (e) => { e.preventDefault(); askHelp($("pg-ask").value); });
+$("pg-stop").addEventListener("click", () => stopReply(helpChat));
+$("pg-talk").addEventListener("click", (e) => answerTool(e, helpChat));
+$("pg-help").addEventListener("close", () => stopReply(helpChat));
 
 for (const el of [$("pg-feedback"), $("pg-help")]) {
   el.addEventListener("close", () => popFrom.focus({ preventScroll: true, focusVisible: false }));
