@@ -44,7 +44,7 @@ document.addEventListener("click", (e) => {
   $("rep-search").value = "";
   drawReports();
 });
-$("page-primary").addEventListener("click", () => { if (currentView !== "Report") return; if (openedReport) exportReport(); else goTo("Report", "custom/new"); });
+$("page-primary").addEventListener("click", () => { if (currentView !== "Report") return; if (openedReport) printProfitLoss(); else goTo("Report", "custom/new"); });
 document.querySelector(".card.reports .link").addEventListener("click", () => goTo("Report")); // "All reports" on Overview
 [...document.querySelectorAll(".card.reports .row")].find((b) => PL_NAMES.includes(b.textContent.trim())).addEventListener("click", () => goTo("Report", "profit-loss"));
 
@@ -52,15 +52,16 @@ document.querySelector(".card.reports .link").addEventListener("click", () => go
 let openedReport = false;
 function openReport(id) {
   const custom = id === "custom";
+  if (id !== "profit-loss") reportActivity($("pl-page"), null);
   openedReport = id === "profit-loss";
   $("pl-page").hidden = $("pl-actions").hidden = $("crumb").hidden = !openedReport;
   document.body.classList.toggle("in-report", openedReport);
   $("rep-page").hidden = openedReport || custom || currentView !== "Report";
   if (openedReport) {
     $("page-title").textContent = PL_TITLE;
-    $("page-action").textContent = "Export";
+    $("page-action").textContent = "Print";
     document.title = `${PL_TITLE} · Mukut`;
-    $("pl-box").scrollTo(0, 0);
+    plPaper.fit();
   }
   const mark = (b, on) => { b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
   const list = $("rep-nav").querySelector("[data-all-reports]");

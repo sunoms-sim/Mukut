@@ -1,5 +1,5 @@
 // The More button (⋮) in the page header: Export, Import, Print and Send feedback.
-// Lists do this with their table (components/table/table.js) and components/import, the Profit & loss report with its own figures.
+// Lists do this with their table (components/table/table.js) and components/import; opened reports in pages/reports.
 const feedbackKinds = ["Idea", "Problem", "Question"];
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feedback" aria-labelledby="pg-feedback-title">
   <header><h2 id="pg-feedback-title">Send feedback</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
@@ -8,15 +8,14 @@ document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feed
   <footer class="cz-foot"><button type="button" class="od-convert" data-pg-close>Cancel</button><button type="button" class="set-apply" id="pg-send">Send</button></footer></dialog>`);
 
 const pageName = () => $("page-title").textContent;
-function openPageMenu(button, on, byKey) { // on: { export, import, print }, the ones this page has
-  const items = [["export", "Export"], ["import", "Import"], ["print", "Print"]].filter(([what]) => on[what]);
+function openPageMenu(button, on, byKey) { // on: { export, import, print, email, activity }, the ones this page has
+  const items = [["export", "Export"], ["import", "Import"], ["print", "Print"], ["email", "Send by email"], ["activity", "Activity"]].filter(([what]) => on[what]);
   popMenu(button, "More options", [...items, ["feedback", "Send feedback"]], (what) => (what === "feedback" ? openFeedback(button) : on[what]()), byKey, "pg-menu");
 }
 $("po-more").addEventListener("click", (e) => {
   const t = shownTable();
   if (t) openPageMenu($("po-more"), { export: () => t.exportCsv(), import: t.spec.importing && (() => openImport(t)), print: () => t.print(pageName()) }, e.detail === 0);
 });
-$("pl-more").addEventListener("click", (e) => openPageMenu($("pl-more"), { export: exportReport, print: () => printSheet(pageName(), "Figures in ৳ crore", $("pl-head").innerHTML, $("pl-rows").innerHTML, "portrait") }, e.detail === 0));
 
 /* ---------- Print: a clean sheet with only the table. It is removed after printing. ---------- */
 function printSheet(title, note, head, rows, turn = "landscape") {
@@ -36,11 +35,15 @@ function clearFeedback() { pickFeedback(feedbackKinds[0]); $("pg-text").value = 
 clearFeedback();
 function openFeedback(button) {
   feedbackFrom = button;
-  const el = $("pg-feedback"), head = button.closest("header, .page-head").getBoundingClientRect();
-  el.style.top = `${head.bottom + 8}px`; // just under the page header, ending where the ⋮ button ends
-  el.style.right = `${Math.max(16, document.documentElement.clientWidth - button.getBoundingClientRect().right)}px`;
-  el.showModal();
+  openUnderHeader($("pg-feedback"), button);
   $("pg-text").focus();
+}
+function openUnderHeader(el, button) {
+  const head = button.closest("header, .page-head").getBoundingClientRect();
+  el.style.top = `${head.bottom + 8}px`; // just under the page header, ending where the ⋮ button ends
+  el.showModal();
+  const room = document.documentElement.clientWidth;
+  el.style.right = `${Math.max(16, Math.min(room - 16 - el.offsetWidth, room - button.getBoundingClientRect().right))}px`; // stays on a small screen
 }
 $("pg-text").addEventListener("input", () => { $("pg-send").disabled = !$("pg-text").value.trim(); });
 $("pg-kinds").addEventListener("click", (e) => { if (e.target.dataset.pgKind) pickFeedback(e.target.dataset.pgKind); });

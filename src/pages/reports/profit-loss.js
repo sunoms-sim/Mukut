@@ -37,18 +37,27 @@ function plFigures([, now, previous, prior, budget]) {
 }
 const plHeads = () => ["Account", "Q3 2026", "Q2 2026", "Q1 2026", "Change", "Budget", "vs Budget", "% of revenue"];
 
+const PL_PAPER = { paper: "A4", turn: "Portrait", margins: { Top: 12, Right: 10, Bottom: 12, Left: 10 } };
+const plPaper = paperView($("pl-page").firstElementChild, "Profit and loss", '<div class="pl-bar" id="pl-bar"></div>');
+reportLogs["profit-loss"] = [["Yesterday", [["event", "os-check", "Fatema Begum closed the books for November", "4:35 PM"], ["note", "FB", "Fatema Begum", "4:40 PM", "Freight is a little above budget. The rest looks fine, @Mustak Hossain."]]], ["Today", [["event", "os-star", "SIM AI updated the figures", "10:42 AM"]]]];
+
+function plSheet() {
+  const money = (n) => `৳ ${n.toFixed(2)} Cr`, compared = PL_FILTERS[1][1][plCompare];
+  const line = ([kind, row]) => {
+    if (kind === "section") return `<tr class="pl-section"><th scope="colgroup" colspan="8">${esc(row[0])}</th></tr>`;
+    const f = plFigures(row);
+    return `<tr class="${{ total: "rb-group", key: "rb-group pl-key", net: "rb-total" }[kind] ?? "pl-line"}"><th scope="row">${esc(row[0])}</th><td>${money(f.now)}</td><td>${money(f.previous)}</td><td>${money(f.prior)}</td><td>${signed(f.change, `${Math.abs(f.change).toFixed(1)}%`)}</td><td>${money(f.budget)}</td><td${f.variance < 0 ? ' class="pl-minus"' : ""}>${signed(f.variance, `৳ ${Math.abs(f.variance).toFixed(2)}`)}</td><td>${f.share.toFixed(1)}%</td></tr>`;
+  };
+  const chart = paperChart("Key figures", [["Revenue", plRevenue], ["Gross profit", plGross], ["Operating profit", plOperating], ["Net profit", plNet]].map(([name, row]) => [name, row[1], row[2 + plCompare]]), { text: money, short: money, compared: true });
+  return `${paperTop()}<h1>${esc(PL_TITLE)}</h1><p class="rb-facts">01 Jul 2026 – 30 Sep 2026 · Accrual basis · Compared with ${compared}</p>${chart}
+    <table class="rb-table pl-table"><thead><tr>${plHeads().map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${PL_ROWS.map(line).join("")}</tbody></table>`;
+}
 function drawProfitLoss() {
   $("pl-bar").innerHTML = PL_FILTERS.map(([label, choices, ready], i) => {
     const at = label === "Compare" ? plCompare : 0;
     return `<label class="pl-filter"><span>${label}:</span>${esc(choices[at])}${icon("rep-chevron")}<select aria-label="${label}" data-filter="${i}">${choices.map((c, n) => `<option${n === at ? " selected" : ""}${n >= ready ? " disabled" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
-  }).join("") + `<div class="pl-basis" role="radiogroup" aria-label="Accounting basis"><button type="button" role="radio" aria-checked="true">Accrual</button><button type="button" role="radio" aria-checked="false">Cash</button></div><time>Updated today, 10:42 AM</time>`;
-  $("pl-head").innerHTML = `<tr>${plHeads().map((h) => `<th scope="col"${h === "Change" ? ' class="pl-change"' : /^(vs|%)/.test(h) ? ' class="pl-narrow"' : ""}>${h}</th>`).join("")}</tr>`;
-  const money = (n) => `৳ ${n.toFixed(2)} Cr`;
-  $("pl-rows").innerHTML = PL_ROWS.map(([kind, row]) => {
-    if (kind === "section") return `<tr class="pl-section"><th scope="colgroup" colspan="8">${esc(row[0])}</th></tr>`;
-    const f = plFigures(row);
-    return `<tr class="pl-${kind}"><th scope="row">${esc(row[0])}</th><td>${money(f.now)}</td><td>${money(f.previous)}</td><td>${money(f.prior)}</td><td>${signed(f.change, `${Math.abs(f.change).toFixed(1)}%`)}</td><td>${money(f.budget)}</td><td${f.variance < 0 ? ' class="pl-minus"' : ""}>${signed(f.variance, `৳ ${Math.abs(f.variance).toFixed(2)}`)}</td><td>${f.share.toFixed(1)}%</td></tr>`;
-  }).join("");
+  }).join("") + `<div class="pl-basis" role="radiogroup" aria-label="Accounting basis"><button type="button" role="radio" aria-checked="true">Accrual</button><button type="button" role="radio" aria-checked="false">Cash</button></div>`;
+  plPaper.show(plSheet(), PL_PAPER);
 }
 drawProfitLoss();
 
@@ -58,6 +67,11 @@ $("pl-bar").addEventListener("change", (e) => {
   drawProfitLoss();
   $("pl-bar").querySelector(`[aria-label="${label}"]`).focus({ preventScroll: true });
 });
+function printProfitLoss() {
+  logReport("profit-loss", "printed this report");
+  printPaper(plSheet(), PL_PAPER);
+}
+$("pl-more").addEventListener("click", (e) => openPageMenu($("pl-more"), { export: exportReport, email: () => openMail($("pl-more"), "profit-loss", PL_TITLE), activity: () => reportActivity($("pl-page"), "profit-loss") }, e.detail === 0));
 
 // Downloads the table as a file that opens in Excel or Google Sheets.
 function exportReport() {
@@ -70,6 +84,8 @@ function exportReport() {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff" + [heads, ...lines].map((l) => l.map((c) => (/[",]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n")], { type: "text/csv" }));
   link.download = "Profit and loss Q3 2026.csv";
+  logReport("profit-loss", "exported this report");
+  showToast("Report exported", link.download);
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
