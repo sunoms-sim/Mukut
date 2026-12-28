@@ -32,7 +32,7 @@ const requestDate = (d) => shortDate(d).replace(/^0/, "");
 const requestStatus = (r) => `<span class="po-status" style="--dot:${REQUEST_DOT[r.status]}">${r.status}</span>`;
 const requestList = makeTable($("rq-page"), {
   id: "rq", noun: "request", items: () => REQUESTS, idOf: (r) => r.no, text: (r) => `${r.no} ${r.title} ${r.type} ${r.by} ${r.status}`, page: () => "my-approvals", sum: (r) => r.amount, none: () => "Nothing here right now.",
-  tickWidth: [43, 38.5], actionColumn: { w: [90, 99] }, filters: ["Type", "Requested by", "Status"], groups: ["Type", "Requested by", "Status"], sort: { by: "Submitted", up: false }, size: 10,
+  tickWidth: [43, 38.5], actionColumn: { w: [90, 99] }, filters: ["Type", "Requested by", "Status"], groups: ["Type", "Requested by", "Status"], sort: { by: "Submitted", up: false },
   columns: [
     column("Request", "text", (r) => r.no, { w: [121, 119.5] }),
     column("Title", "text", (r) => r.title, { w: [209, 207], cls: "c-strong" }),

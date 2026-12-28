@@ -3,7 +3,7 @@
 // Which columns show, their order and width, frozen columns, row height and rows per page are remembered in this browser, for each page.
 const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
 const plural = (n, noun) => `${n.toLocaleString("en-IN")} ${noun}${n === 1 ? "" : "s"}`;
-const ACTION = "Action", PAGE_SIZES = [10, 16, 32, 64];
+const ACTION = "Action", PAGE_SIZES = [8, 16, 32, 64], PAGE_SIZE = 16; // rows per page
 const tightTable = matchMedia("(max-width: 1500px)"), phoneTable = matchMedia("(max-width: 760px)");
 const tables = [];
 const shownTable = () => tables.find((t) => t.root.offsetParent);
@@ -83,7 +83,7 @@ addEventListener("resize", () => { if (!phoneTable.matches) closeTablePop(); });
 addEventListener("popstate", () => closeTablePop());
 
 /* ---------- The table ---------- */
-// spec: id (of its parts), noun, items(), idOf(x), columns, filters and groups (column names), sort {by, up}, size,
+// spec: id (of its parts), noun, items(), idOf(x), columns, filters and groups (column names), sort {by, up},
 //   button(x) (its label), press(x, row) for that button, open(x) for a row, more(x) and act(x, what, row) for its menu,
 //   bulk and actAll(items, what) for ticked rows, sum(x) in taka, page() for what is remembered, none() for an empty list
 function makeTable(root, spec) {
@@ -105,7 +105,7 @@ function makeTable(root, spec) {
   const filterButton = (name) => () => [...root.querySelectorAll("[data-filter]")].find((b) => b.dataset.filter === name);
 
   /* What is remembered */
-  const freshLayout = () => ({ columns: names.map((name) => [name, !byName.get(name)?.off]), widths: {}, compact: false, size: spec.size });
+  const freshLayout = () => ({ columns: names.map((name) => [name, !byName.get(name)?.off]), widths: {}, compact: false, size: PAGE_SIZE });
   const storeKey = () => `mukut-table/${spec.page()}`;
   function loadLayout() {
     const fresh = freshLayout();
@@ -113,7 +113,7 @@ function makeTable(root, spec) {
       const saved = JSON.parse(localStorage.getItem(storeKey()));
       const known = saved.columns.filter(([name]) => names.includes(name));
       known.splice(-1, 0, ...fresh.columns.filter(([name]) => !known.some(([n]) => n === name))); // columns added to the table since then
-      if (known.length === names.length && known.some(([, on]) => on) && PAGE_SIZES.includes(saved.size)) return { ...fresh, ...saved, columns: known };
+      if (known.length === names.length && known.some(([, on]) => on)) return { ...fresh, ...saved, columns: known, size: PAGE_SIZES.includes(saved.size) ? saved.size : PAGE_SIZE };
     } catch { /* nothing saved, or not allowed: start with the default */ }
     return fresh;
   }

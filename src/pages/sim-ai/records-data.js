@@ -70,13 +70,13 @@ const prompts = [
 ].map(([group, name, about, by, used], i) => ({ id: `PRM-${String(i + 1).padStart(3, "0")}`, group, name, about, by, used }));
 
 /* ---------- What each page is made of ---------- */
-// size to groups: the list, as table.js wants it
+// tickWidth to groups: the list, as table.js wants it
 // lead and facts: the details view; form: rows of fields [key, label, kind, choices or hint]
 const byName = (key) => (x) => x[key];
 const AI_PAGES = {
   scheduled: {
     title: "Scheduled tasks", action: "New task", noun: "task", items: tasks, start: () => ({ ...TASK, name: "", about: "", agent: "", repeat: "", time: "09:00", results: ["Answer ready"], answer: ["This task has not run yet."] }),
-    size: 10, tickWidth: [38.5, 38.5], actionColumn: { w: [88.5, 88.5] }, sort: { by: "Task ID", up: false },
+    tickWidth: [38.5, 38.5], actionColumn: { w: [88.5, 88.5] }, sort: { by: "Task ID", up: false },
     columns: [
       column("Task ID", "text", byName("id"), { w: [96.5, 96.5] }),
       column("Task", "text", byName("name"), { w: [208, 208], cls: "c-strong" }),
@@ -96,7 +96,7 @@ const AI_PAGES = {
   },
   prompts: {
     title: "Prompt library", action: "New prompt", noun: "prompt", items: prompts, start: () => ({ name: "", about: "", group: "", by: ME, used: 0 }),
-    size: 10, tickWidth: [38.5, 38.5], actionColumn: { w: [73, 73] }, sort: { by: "Prompt ID", up: true },
+    tickWidth: [38.5, 38.5], actionColumn: { w: [73, 73] }, sort: { by: "Prompt ID", up: true },
     columns: [
       column("Prompt ID", "text", byName("id"), { w: [86, 86] }),
       column("Title", "text", byName("name"), { w: [197.5, 197.5], cls: "c-strong" }),

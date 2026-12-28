@@ -4,9 +4,9 @@ const recordPath = (key, x) => `${key}/${x.id.toLowerCase()}`;
 
 /* ---------- List ---------- */
 for (const [key, page] of Object.entries(AI_PAGES)) {
-  const { noun, size, tickWidth, actionColumn, sort, columns, filters, groups, more } = page;
+  const { noun, tickWidth, actionColumn, sort, columns, filters, groups, more } = page;
   aiLists[key] = makeTable($(`ai-${key}`), {
-    id: `ai-${key}`, noun, size, tickWidth, actionColumn, sort, columns, filters, groups, more,
+    id: `ai-${key}`, noun, tickWidth, actionColumn, sort, columns, filters, groups, more,
     items: () => page.items, idOf: (x) => x.id, nameOf: (x) => x.name, text: (x) => `${x.id} ${x.name} ${x.about} ${x.agent ?? x.group} ${x.by}`, page: () => pageSlug(page.title), none: () => `No ${noun}s yet. Click ${page.action} to add one.`,
     button: () => page.button, press: (x) => recordAction(key, x, key === "prompts" ? "use" : "open"), open: (x) => recordAction(key, x, "open"), act: (x, what) => recordAction(key, x, what),
     bulk: (list) => [...(key === "scheduled" ? [list.some((x) => x.on) ? ["pause", "Pause"] : ["resume", "Resume"]] : []), ["delete", "Delete", "danger"]],
