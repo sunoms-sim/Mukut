@@ -82,7 +82,7 @@ $("od-tools").addEventListener("click", (e) => {
   const act = e.target.closest("[data-od]")?.dataset.od;
   if (act === "edit") editOrder(true);
   else if (act === "discard") editOrder(false);
-  else if (act === "save") saveOrder();
+  else if (act === "save") { saveOrder(); if (orderDraft) return; } // not saved: stay on the empty item
   else if (act === "print") return openPrint();
   else return;
   $("od-tools").querySelector("button").focus({ preventScroll: true });
