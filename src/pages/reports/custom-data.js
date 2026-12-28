@@ -50,8 +50,8 @@ const REPORT_SOURCES = {
     columns: { "Order value": ["money", sumOf("total")], Orders: ["number", (l) => l.length], "Value received": ["money", sumOf("came")], "Still to receive": ["money", sumOf("due")], "Average order": ["money", (l) => ratio(sumOf("total")(l), l.length)], "Share of value": ["percent", (l, all) => ratio(100 * sumOf("total")(l), sumOf("total")(all))] },
   },
   Expenses: {
-    records: () => EXPENSES, basis: true, noun: "expense", dims: ["Category", "Branch", "Paid from"], rows: ["Category"], cols: ["Spent", "Budget", "Budget left"],
-    columns: { Spent: ["money", sumOf("spent")], Budget: ["money", sumOf("budget")], "Budget left": ["money", (l) => sumOf("budget")(l) - sumOf("spent")(l)], "Budget used": ["percent", (l) => ratio(100 * sumOf("spent")(l), sumOf("budget")(l))], Entries: ["number", (l) => l.length], "Share of spending": ["percent", (l, all) => ratio(100 * sumOf("spent")(l), sumOf("spent")(all))] },
+    records: () => EXPENSES, basis: true, noun: "expense", dims: ["Category", "Branch", "Paid from"], rows: ["Category"], cols: ["Spending", "Budget", "Budget left"],
+    columns: { Spending: ["money", sumOf("spent")], Budget: ["money", sumOf("budget")], "Budget left": ["money", (l) => sumOf("budget")(l) - sumOf("spent")(l)], "Budget used": ["percent", (l) => ratio(100 * sumOf("spent")(l), sumOf("budget")(l))], Entries: ["number", (l) => l.length], "Share of spending": ["percent", (l, all) => ratio(100 * sumOf("spent")(l), sumOf("spent")(all))] },
   },
   Stock: {
     records: () => STOCK, noun: "movement", dims: ["Item", "Category", "Warehouse"], rows: ["Item"], cols: ["Received", "Used", "Value used"],
@@ -89,7 +89,7 @@ const customReports = [
   { name: "Sales by customer", source: "Sales", rows: ["Customer"], cols: ["Revenue", "Gross profit", "Margin", "Share of revenue"], date: "2026-12-21" },
   { name: "Quarterly sales by branch", source: "Sales", period: "This year", compare: COMPARES[2], rows: ["Quarter", "Branch"], cols: ["Revenue", "Gross profit"], by: "Rahim Uddin", date: "2026-12-17" },
   { name: "Vendor spend by warehouse", source: "Purchase orders", rows: ["Vendor", "Warehouse"], cols: ["Order value", "Orders", "Average order"], by: "Kamrul Islam", date: "2026-12-10" },
-  { name: "Expenses against budget", source: "Expenses", period: "Last quarter", compare: COMPARES[1], rows: ["Category"], cols: ["Spent", "Budget", "Budget used"], by: "Fatema Begum", date: "2026-12-03" },
+  { name: "Expenses against budget", source: "Expenses", period: "Last quarter", compare: COMPARES[1], rows: ["Category"], cols: ["Spending", "Budget", "Budget used"], by: "Fatema Begum", date: "2026-12-03" },
   { name: "Material use by month", source: "Stock", rows: ["Month"], cols: ["Received", "Used", "Value used"], by: "Nusrat Jahan", date: "2026-11-24" },
 ].map((r, i) => ({ ...newReport(r.source), ...r, id: `CR-${String(5 - i).padStart(4, "0")}` }));
 

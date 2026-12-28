@@ -5,7 +5,7 @@
 // Imported rows stay until the page is refreshed, like every change in this demo.
 const IMPORT_STEPS = ["Upload", "Match columns", "Review"], IMPORT_MOST = 1000; // rows in one file
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc im" id="im" aria-labelledby="im-title">
-  <header><h2 id="im-title"></h2><ol id="im-steps"></ol><button type="button" class="os-close" data-im="close" aria-label="Close">${icon("close")}</button></header>
+  <header><h2 id="im-title"></h2><ol class="im-steps" id="im-steps"></ol><button type="button" class="os-close" data-im="close" aria-label="Close">${icon("close")}</button></header>
   <div class="im-body" id="im-body" tabindex="-1"></div>
   <footer class="cz-foot"><span id="im-hint" role="status"></span><button type="button" class="od-convert" id="im-back"></button><button type="button" class="set-apply" id="im-next"></button></footer></dialog>`);
 

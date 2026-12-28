@@ -1,6 +1,7 @@
 // Custom reports (#report/custom): the list, and the builder that makes one (#report/custom/new, #report/custom/cr-0005).
-// The builder has its settings on the left, in three parts, and the finished sheet of paper on the right. Every change shows at once.
-const BUILDER_PARTS = ["General", "Rows & columns", "Layout"], MOST_ROWS = 3, MOST_COLUMNS = 6;
+// The builder has four steps. Every step starts with a good answer, so it can be finished by clicking Next; what few people need is under More options.
+const BUILDER_STEPS = ["General", "Customize rows and columns", "Report layout", "Preview"], PREVIEW = 3, MOST_COLUMNS = 6;
+const SOURCE_CARDS = { Sales: ["qa-sales", "Customers, products and revenue"], "Purchase orders": ["purchase", "Vendors and what you ordered"], Expenses: ["expense", "What you spent, against the budget"], Stock: ["qa-inventory", "What came in and what was used"] };
 const PAPERS = { A4: [210, 297], A3: [297, 420], Letter: [216, 279], Legal: [216, 356] }, MM = 96 / 25.4; // millimetres; pixels in one
 const SHOWN = [["org", "Organization name"], ["logo", "Organization logo"], ["time", "Date and time"], ["mark", "Watermark"], ["chart", "Chart"], ["total", "Total row"]];
 const autoName = (def) => `${def.cols[0]} by ${def.rows.map((r) => r.toLowerCase()).join(" and ")}`;
@@ -39,45 +40,59 @@ function deleteReports(list) {
 }
 
 /* ---------- The builder ---------- */
-let builder = null, builderAt = ""; // { item (null for a new one), def, part, result, zoom (null: as wide as fits) }
-$("rb-page").innerHTML = `<div class="rb-set"><div class="rb-parts"><div class="cz-seg" id="rb-tabs" role="tablist" aria-label="Report settings">${BUILDER_PARTS.map((name, i) => `<button type="button" role="tab" id="rb-tab-${i}" aria-controls="rb-body" data-rb-part="${i}">${name}</button>`).join("")}</div></div>
-    <div class="rb-body" id="rb-body" role="tabpanel"></div><footer class="cz-foot"><button type="button" class="od-convert" id="rb-back">Back</button><button type="button" class="set-apply" id="rb-next"></button></footer></div>
-  <div class="rb-view"><div class="rb-bar"><strong>Preview</strong><small id="rb-note" role="status"></small><button type="button" class="pg-link" id="rb-wide" hidden></button>
+let builder = null, builderAt = ""; // { item (null for a new one), def, step, more (More options is open, for each step), result, zoom (null: as wide as fits) }
+$("rb-page").innerHTML = `<nav class="rb-top-steps" aria-label="Steps"><ol class="im-steps" id="rb-steps"></ol></nav>
+  <div class="rb-body" id="rb-body" tabindex="-1"></div>
+  <div class="rb-view" id="rb-view"><div class="rb-bar"><small id="rb-note" role="status"></small><button type="button" class="pg-link" id="rb-wide" hidden></button>
     <span class="op-zoom"><button type="button" data-rb-zoom="-10" aria-label="Zoom out">${icon("op-minus")}</button><b id="rb-size"></b><button type="button" data-rb-zoom="10" aria-label="Zoom in">${icon("op-plus")}</button></span></div>
-    <div class="rb-canvas" id="rb-canvas" tabindex="0" role="region" aria-label="Report preview"><div class="rb-paper" id="rb-paper"></div></div></div>`;
+    <div class="rb-canvas" id="rb-canvas" tabindex="0" role="region" aria-label="Report preview"><div class="rb-paper" id="rb-paper"></div></div></div>
+  <footer class="cz-foot"><button type="button" class="od-convert" id="rb-back"></button><button type="button" class="set-apply" id="rb-next"></button></footer>`;
 
 const rbField = (label, html, note = "") => `<div class="oe-field"><span>${label}</span>${html}${note && `<small>${note}</small>`}</div>`;
 const rbSeg = (label, key, choices, value) => `<div class="cz-seg" role="radiogroup" aria-label="${label}">${choices.map((c) => `<button type="button" role="radio" aria-checked="${c === value}" data-rb-set="${key}" data-value="${c}">${c}</button>`).join("")}</div>`;
 const rbDate = (label, key, value) => `<label class="oe-box"><span>${shortDate(value)}</span>${icon("oe-date")}<input type="date" data-rb="${key}" value="${value}" min="2025-01-01" max="${REPORT_TODAY}" aria-label="${label}" /></label>`;
-const rbList = (kind, list, choices) => `<ul class="rb-list" data-rb-list="${kind}">${list.map((name, i) => `<li><button type="button" class="cz-grip" aria-label="Move ${name}: use the up and down arrow keys">${icon("oe-grip")}</button>${imSelect(`${kind === "rows" ? "Row" : "Column"} ${i + 1}`, `data-rb-pick="${kind}" data-at="${i}"`, choices.filter((c) => c === name || !list.includes(c)), name)}<button type="button" class="rb-drop" data-rb-drop="${kind}" data-at="${i}" aria-label="Remove ${name}"${list.length === 1 ? " disabled" : ""}>${icon("oe-trash")}</button></li>`).join("")}</ul>`;
-const rbAdd = (kind, label, room) => `<button type="button" class="po-add rb-add" data-rb-add="${kind}"${room ? "" : " disabled"}>${icon("add-filter")}${label}</button>`;
+const rbChips = (label, kind, choices, on, full) => `<div class="rb-chips" role="${kind === "row" ? "radiogroup" : "group"}" aria-label="${label}">${choices.map((c) => `<button type="button" role="${kind === "row" ? "radio" : "checkbox"}" aria-checked="${on.includes(c)}" data-rb-chip="${kind}" data-value="${c}"${full && !on.includes(c) ? " disabled" : ""}><i>${icon("me-check")}</i>${c}</button>`).join("")}</div>`;
+const rbHead = (title, text) => `<div class="rb-head"><h2>${title}</h2><p>${text}</p></div>`;
+const rbMore = (html) => `<details class="rb-more" data-step="${builder.step}"${builder.more[builder.step] ? " open" : ""}><summary>${icon("rep-chevron")}More options</summary><div>${html}</div></details>`;
 const rowChoices = (def) => [...REPORT_SOURCES[def.source].dims, ...Object.keys(TIME_ROWS)], columnChoices = (def) => Object.keys(REPORT_SOURCES[def.source].columns);
-const RB_PARTS = [
+const NO_SPLIT = "Don't split";
+const RB_STEPS = [
   (def) => {
-    const source = REPORT_SOURCES[def.source], [from, to] = periodOf(def), before = comparedPeriod(def), values = (dim) => [...new Set(source.records().map((r) => r[dim]))].sort(), span = ([a, z]) => `${shortDate(a)} – ${shortDate(z)}`;
-    return rbField("Report name", `<input class="oe-box" id="rb-name" autocomplete="off" maxlength="80" aria-label="Report name" placeholder="${esc(autoName(def))}" value="${esc(def.name)}" />`)
-      + rbField("Data from", imSelect("Data from", 'data-rb="source"', Object.keys(REPORT_SOURCES), def.source))
-      + rbField("Period", imSelect("Period", 'data-rb="period"', PERIODS, def.period), def.period === "Custom dates" ? "" : span([from, to]))
+    const source = REPORT_SOURCES[def.source], before = comparedPeriod(def), values = (dim) => [...new Set(source.records().map((r) => r[dim]))].sort(), span = ([a, z]) => `${shortDate(a)} – ${shortDate(z)}`;
+    return rbHead("What is this report about?", "Choose the information and the dates.")
+      + rbField("Data from", `<div class="rb-cards" role="radiogroup" aria-label="Data from">${Object.entries(SOURCE_CARDS).map(([name, [img, text]]) => `<button type="button" role="radio" aria-checked="${name === def.source}" data-rb-source="${name}"><i>${icon(img)}</i><span><strong>${name}</strong><small>${text}</small></span></button>`).join("")}</div>`)
+      + rbField("Period", imSelect("Period", 'data-rb="period"', PERIODS, def.period), def.period === "Custom dates" ? "" : span(periodOf(def)))
       + (def.period === "Custom dates" ? `<div class="rb-two">${rbField("From", rbDate("From", "from", def.from))}${rbField("To", rbDate("To", "to", def.to))}</div>` : "")
-      + rbField("Compare with", imSelect("Compare with", 'data-rb="compare"', COMPARES, def.compare), before ? span(before) : "")
-      + (source.basis ? rbField("Report basis", rbSeg("Report basis", "basis", ["Accrual", "Cash"], def.basis), def.basis === "Cash" ? "Counted on the day the money moved" : "Counted on the day of the invoice or bill") : "")
-      + rbField("Filters", `<ul class="rb-list">${def.filters.map(([dim, value], i) => `<li>${imSelect(`Filter ${i + 1}`, `data-rb-filter="${i}"`, source.dims.filter((d) => d === dim || !def.filters.some(([x]) => x === d)), dim)}${imSelect(dim, `data-rb-value="${i}"`, values(dim), value, "All")}<button type="button" class="rb-drop" data-rb-drop="filters" data-at="${i}" aria-label="Remove filter ${dim}">${icon("oe-trash")}</button></li>`).join("")}</ul>${rbAdd("filters", "Add filter", def.filters.length < source.dims.length)}`);
+      + rbField("Report name", `<input class="oe-box" id="rb-name" autocomplete="off" maxlength="80" aria-label="Report name" placeholder="${esc(autoName(def))}" value="${esc(def.name)}" />`, "You can leave this empty")
+      + rbMore(rbField("Compare with", imSelect("Compare with", 'data-rb="compare"', COMPARES, def.compare), before ? span(before) : "")
+        + (source.basis ? rbField("Report basis", rbSeg("Report basis", "basis", ["Accrual", "Cash"], def.basis), def.basis === "Cash" ? "Counted on the day the money moved" : "Counted on the day of the invoice or bill") : "")
+        + `<div class="rb-three">${source.dims.map((dim) => rbField(dim, imSelect(dim, `data-rb-only="${dim}"`, values(dim), def.filters.find(([d]) => d === dim)?.[1], "All"))).join("")}</div>`);
   },
-  (def) => rbField("Rows", rbList("rows", def.rows, rowChoices(def)) + rbAdd("rows", "Add row", def.rows.length < MOST_ROWS), "The first one is the main group. The next ones go inside it.")
-    + rbField("Columns", rbList("cols", def.cols, columnChoices(def)) + rbAdd("cols", "Add column", def.cols.length < Math.min(MOST_COLUMNS, columnChoices(def).length)))
-    + (def.rows.every((r) => TIME_ROWS[r]) ? "" : rbField("Sort by", imSelect("Sort by", 'data-rb="sort"', ["Name", ...def.cols], def.sort === "Name" || def.cols.includes(def.sort) ? def.sort : def.cols[0]), `${def.sort === "Name" ? "A to Z" : "Highest first"}${def.rows.some((r) => TIME_ROWS[r]) ? ". Months and quarters stay in order" : ""}`)),
-  (def) => rbField("Show on the report", `<ul class="rb-shown">${SHOWN.map(([key, name]) => `<li><span id="rb-s-${key}">${name}</span><button type="button" class="switch" role="switch" aria-checked="${def.show[key]}" aria-labelledby="rb-s-${key}" data-rb-show="${key}"></button></li>`).join("")}</ul>`)
-    + rbField("Paper size", imSelect("Paper size", 'data-rb="paper"', Object.keys(PAPERS), def.paper), `${PAPERS[def.paper].join(" × ")} mm`)
+  (def) => {
+    const [main, split] = def.rows, sorts = ["Name", ...def.cols];
+    return rbHead("What do you want to see?", "Pick what each row stands for, then the numbers beside it.")
+      + rbField("Rows: one for each", rbChips("Rows", "row", rowChoices(def), [main]))
+      + rbField("Columns: the numbers to show", rbChips("Columns", "col", columnChoices(def), def.cols, def.cols.length >= MOST_COLUMNS), columnChoices(def).length > MOST_COLUMNS ? `Up to ${MOST_COLUMNS}` : "")
+      + rbMore(rbField(`Split each ${main.toLowerCase()} by`, imSelect("Split by", 'data-rb-split="1"', [NO_SPLIT, ...rowChoices(def).filter((c) => c !== main)], split ?? NO_SPLIT))
+        + (def.rows.every((r) => TIME_ROWS[r]) ? "" : rbField("Sort by", imSelect("Sort by", 'data-rb="sort"', sorts, sorts.includes(def.sort) ? def.sort : def.cols[0]), def.sort === "Name" ? "A to Z" : "Highest first")));
+  },
+  (def) => rbHead("How should it look?", "Turn parts on or off, and choose the paper.")
+    + rbField("Show on the report", `<ul class="rb-shown">${SHOWN.map(([key, name]) => `<li><span id="rb-s-${key}">${name}</span><button type="button" class="switch" role="switch" aria-checked="${def.show[key]}" aria-labelledby="rb-s-${key}" data-rb-show="${key}"></button></li>`).join("")}</ul>`)
     + rbField("Orientation", rbSeg("Orientation", "turn", ["Portrait", "Landscape"], def.turn))
-    + rbField("Margins (mm)", `<div class="rb-four">${Object.entries(def.margins).map(([side, n]) => `<label><span>${side}</span><input class="oe-box" type="number" min="0" max="40" inputmode="numeric" data-rb-margin="${side}" value="${n}" /></label>`).join("")}</div>`),
+    + rbMore(rbField("Paper size", imSelect("Paper size", 'data-rb="paper"', Object.keys(PAPERS), def.paper), `${PAPERS[def.paper].join(" × ")} mm`)
+      + rbField("Margins (mm)", `<div class="rb-four">${Object.entries(def.margins).map(([side, n]) => `<label><span>${side}</span><input class="oe-box" type="number" min="0" max="40" inputmode="numeric" data-rb-margin="${side}" value="${n}" /></label>`).join("")}</div>`)),
 ];
 function drawBuilder(focus) { // focus: a selector, for what was just used
-  const { def, part, item } = builder;
-  for (const [i, b] of [...$("rb-tabs").children].entries()) { b.setAttribute("aria-selected", i === part); b.setAttribute("aria-checked", i === part); b.tabIndex = i === part ? 0 : -1; }
-  $("rb-body").setAttribute("aria-labelledby", `rb-tab-${part}`);
-  $("rb-body").innerHTML = RB_PARTS[part](def);
-  $("rb-back").hidden = !part;
-  $("rb-next").textContent = part < 2 ? "Next" : item ? "Save changes" : "Save report";
+  const { def, step, item } = builder, last = step === PREVIEW, more = $("rb-body").querySelector(".rb-more");
+  if (more) builder.more[more.dataset.step] = more.open; // stays open while its options are changed
+  $("rb-steps").innerHTML = BUILDER_STEPS.map((name, i) => `<li${i === step ? ' aria-current="step"' : ""} class="${i < step ? "done" : ""}"><button type="button" data-rb-step="${i}"><i>${i < step ? icon("me-check") : i + 1}</i><span>${name}</span></button></li>`).join("");
+  $("rb-body").hidden = last;
+  $("rb-view").hidden = $("rb-more").hidden = !last;
+  if (last) drawSheet(); else $("rb-body").innerHTML = `<div>${RB_STEPS[step](def)}</div>`;
+  $("rb-back").textContent = step ? "Back" : "Cancel";
+  $("rb-next").textContent = !last ? "Next" : item ? "Save changes" : "Save report";
+  $("page-title").textContent = item || def.name.trim() ? reportName(def) : "New report";
+  document.title = `${$("page-title").textContent} · Mukut`;
   if (focus) $("rb-body").querySelector(focus)?.focus({ preventScroll: true });
 }
 
@@ -103,7 +118,7 @@ function reportSheet(def, result) {
   return `${show.mark ? '<div class="rb-mark" aria-hidden="true">XYZ builder</div>' : ""}${head}<h1>${esc(reportName(def))}</h1><p class="rb-facts">${facts.map(esc).join(" · ")}</p>${result.rows.length ? `${show.chart ? sheetChart(def, result) : ""}<table class="rb-table"><thead><tr><th scope="col">${esc(def.rows.join(" / "))}</th>${def.cols.map((name) => `<th scope="col">${esc(name)}</th>`).join("")}</tr></thead><tbody>${result.rows.map(line).join("")}${show.total ? `<tr class="rb-total"><th scope="row">Total</th>${cells(result.total)}</tr>` : ""}</tbody></table>` : '<p class="rb-none">Nothing in this period. Choose other dates or remove a filter.</p>'}`;
 }
 function drawSheet() {
-  const { def, item } = builder, result = builder.result = readReport(def), paper = $("rb-paper"), [w, h] = def.turn === "Portrait" ? PAPERS[def.paper] : [...PAPERS[def.paper]].reverse(), { Top, Right, Bottom, Left } = def.margins;
+  const { def } = builder, result = builder.result = readReport(def), paper = $("rb-paper"), [w, h] = def.turn === "Portrait" ? PAPERS[def.paper] : [...PAPERS[def.paper]].reverse(), { Top, Right, Bottom, Left } = def.margins;
   paper.innerHTML = reportSheet(def, result);
   paper.style.setProperty("--page", `${h * MM}px`);
   Object.assign(paper.style, { width: `${w * MM}px`, minHeight: `${h * MM}px`, padding: [Top, Right, Bottom, Left].map((n) => `${n * MM}px`).join(" ") });
@@ -112,8 +127,6 @@ function drawSheet() {
   const table = paper.querySelector(".rb-table"), wide = table && table.offsetWidth > Math.ceil((w - Left - Right) * MM) + 1;
   $("rb-wide").hidden = !wide;
   $("rb-wide").textContent = def.turn === "Portrait" ? "Too wide for the paper. Use landscape" : def.paper === "A3" ? "Too wide. Remove a column" : "Too wide for the paper. Use A3";
-  $("page-title").textContent = item || def.name.trim() ? reportName(def) : "New report";
-  document.title = `${$("page-title").textContent} · Mukut`;
 }
 function drawZoom() {
   const paper = $("rb-paper"), fit = Math.max(20, Math.min(100, Math.floor((($("rb-canvas").clientWidth - 48) / parseFloat(paper.style.width)) * 100)));
@@ -123,67 +136,53 @@ function drawZoom() {
 new ResizeObserver(() => { if (builder && $("rb-canvas").clientWidth) drawZoom(); }).observe($("rb-canvas"));
 
 /* Changes */
-function changed(focus) { drawBuilder(focus); drawSheet(); }
-function goPart(part) { builder.part = part; drawBuilder(); $("rb-body").scrollTo(0, 0); }
-$("rb-tabs").addEventListener("click", (e) => { if (e.target.dataset.rbPart) goPart(+e.target.dataset.rbPart); });
-$("rb-tabs").addEventListener("keydown", (e) => {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  if (!step) return;
-  goPart((builder.part + step + 3) % 3);
-  $("rb-tabs").children[builder.part].focus();
-});
-$("rb-back").addEventListener("click", () => goPart(builder.part - 1));
-$("rb-next").addEventListener("click", () => (builder.part < 2 ? goPart(builder.part + 1) : saveReport()));
+function goBuilderStep(step) {
+  builder.step = step;
+  drawBuilder();
+  $("rb-body").scrollTo(0, 0);
+  $("rb-canvas").scrollTo(0, 0);
+  $(step === PREVIEW ? "rb-canvas" : "rb-body").focus({ preventScroll: true });
+}
+$("rb-steps").addEventListener("click", (e) => { const b = e.target.closest("[data-rb-step]"); if (b) goBuilderStep(+b.dataset.rbStep); });
+$("rb-back").addEventListener("click", () => (builder.step ? goBuilderStep(builder.step - 1) : goTo("Report", "custom")));
+$("rb-next").addEventListener("click", () => (builder.step < PREVIEW ? goBuilderStep(builder.step + 1) : saveReport()));
 $("rb-body").addEventListener("input", (e) => {
   const { def } = builder, side = e.target.dataset.rbMargin;
   if (e.target.id === "rb-name") def.name = e.target.value;
   else if (side) def.margins[side] = Math.min(40, Math.max(0, Math.round(+e.target.value) || 0));
-  else return;
-  drawSheet();
 });
 $("rb-body").addEventListener("change", (e) => {
-  const { def } = builder, el = e.target, d = el.dataset, at = +d.at;
+  const { def } = builder, el = e.target, d = el.dataset;
   if (d.rbMargin) el.value = def.margins[d.rbMargin];
-  else if (d.rb === "source") { // other rows and columns belong to it
-    Object.assign(def, { source: el.value, filters: [], rows: [...REPORT_SOURCES[el.value].rows], cols: [...REPORT_SOURCES[el.value].cols], sort: "" });
-    changed('[data-rb="source"]');
-  } else if (d.rb === "from" || d.rb === "to") { if (el.value) def[d.rb] = el.value; changed(`[data-rb="${d.rb}"]`); }
+  else if (d.rb === "from" || d.rb === "to") { if (el.value) def[d.rb] = el.value; drawBuilder(`[data-rb="${d.rb}"]`); }
   else if (d.rb) {
     if (d.rb === "period" && el.value === "Custom dates") [def.from, def.to] = periodOf(def); // starts from what was shown
     def[d.rb] = el.value;
-    changed(`[data-rb="${d.rb}"]`);
-  } else if (d.rbPick) {
-    if (def.sort === def[d.rbPick][at]) def.sort = "";
-    def[d.rbPick][at] = el.value;
-    changed(`[data-rb-pick="${d.rbPick}"][data-at="${at}"]`);
-  } else if (d.rbFilter) { def.filters[d.rbFilter] = [el.value, ""]; changed(`[data-rb-value="${d.rbFilter}"]`); }
-  else if (d.rbValue) { def.filters[d.rbValue][1] = el.value; changed(`[data-rb-value="${d.rbValue}"]`); }
+    drawBuilder(`[data-rb="${d.rb}"]`);
+  } else if (d.rbSplit) { def.rows = [def.rows[0], ...(el.value === NO_SPLIT ? [] : [el.value])]; drawBuilder("[data-rb-split]"); }
+  else if (d.rbOnly) { def.filters = [...def.filters.filter(([dim]) => dim !== d.rbOnly), ...(el.value ? [[d.rbOnly, el.value]] : [])]; drawBuilder(`[data-rb-only="${d.rbOnly}"]`); }
 });
 $("rb-body").addEventListener("click", (e) => {
   const { def } = builder, b = e.target.closest("button"), d = b?.dataset;
   if (!d) return;
-  if (d.rbSet) { def[d.rbSet] = d.value; changed(`[data-rb-set="${d.rbSet}"][data-value="${d.value}"]`); }
-  else if (d.rbShow) { def.show[d.rbShow] = !def.show[d.rbShow]; b.setAttribute("aria-checked", def.show[d.rbShow]); drawSheet(); }
-  else if (d.rbAdd === "filters") {
-    def.filters.push([REPORT_SOURCES[def.source].dims.find((x) => !def.filters.some(([y]) => x === y)), ""]);
-    changed(`[data-rb-value="${def.filters.length - 1}"]`);
-  } else if (d.rbAdd) {
-    const list = def[d.rbAdd];
-    list.push((d.rbAdd === "rows" ? rowChoices : columnChoices)(def).find((x) => !list.includes(x)));
-    changed(`[data-rb-pick="${d.rbAdd}"][data-at="${list.length - 1}"]`);
-  } else if (d.rbDrop) { def[d.rbDrop].splice(+d.at, 1); changed(`[data-rb-add="${d.rbDrop}"]`); }
+  if (d.rbSource) { // other rows and columns belong to it
+    if (d.rbSource !== def.source) Object.assign(def, { source: d.rbSource, filters: [], rows: [...REPORT_SOURCES[d.rbSource].rows], cols: [...REPORT_SOURCES[d.rbSource].cols], sort: "" });
+    drawBuilder(`[data-rb-source="${d.rbSource}"]`);
+  } else if (d.rbSet) { def[d.rbSet] = d.value; drawBuilder(`[data-rb-set="${d.rbSet}"][data-value="${d.value}"]`); }
+  else if (d.rbShow) { def.show[d.rbShow] = !def.show[d.rbShow]; b.setAttribute("aria-checked", def.show[d.rbShow]); }
+  else if (d.rbChip) {
+    if (d.rbChip === "row") def.rows = [d.value, ...def.rows.slice(1).filter((r) => r !== d.value)];
+    else if (!def.cols.includes(d.value)) def.cols = columnChoices(def).filter((c) => c === d.value || def.cols.includes(c)); // always in the order of the list
+    else if (def.cols.length > 1) def.cols = def.cols.filter((c) => c !== d.value);
+    drawBuilder(`[data-rb-chip="${d.rbChip}"][data-value="${d.value}"]`);
+  }
 });
-sortable($("rb-body"), "li", ".cz-grip", (from, to) => { // the rows and the columns are two lists, so the place is looked up in the one being moved
-  const kind = builder.moving;
-  if (kind) { moveIn(builder.def[kind], from, to); changed(`[data-rb-list="${kind}"] li:nth-child(${to + 1}) .cz-grip`); }
-});
-for (const type of ["pointerdown", "keydown"]) $("rb-body").addEventListener(type, (e) => { builder.moving = e.target.closest("[data-rb-list]")?.dataset.rbList; }, true);
 document.querySelector(".rb-bar").addEventListener("click", (e) => {
   const step = +e.target.closest("[data-rb-zoom]")?.dataset.rbZoom, { def } = builder;
   if (step) { builder.zoom = Math.min(150, Math.max(30, Math.round((parseInt($("rb-size").textContent) + step) / 10) * 10)); drawZoom(); }
   else if (e.target.id === "rb-wide") {
     if (def.turn === "Portrait") def.turn = "Landscape"; else if (def.paper !== "A3") def.paper = "A3"; else def.cols.pop();
-    changed();
+    drawSheet();
   }
 });
 
@@ -192,7 +191,7 @@ function saveReport() {
   const { def, item } = builder, name = reportName(def);
   if (item) {
     Object.assign(item, structuredClone(def), { name, date: REPORT_TODAY });
-    drawSheet();
+    drawBuilder();
     customList.draw();
     return showToast("Changes saved", name);
   }
@@ -216,7 +215,6 @@ function printCustom() {
   const { def, result } = builder, { Top, Right, Bottom, Left } = def.margins, [w, h] = PAPERS[def.paper];
   printPage(`${w}mm ${h}mm`, def.turn.toLowerCase(), `${Top}mm ${Right}mm ${Bottom}mm ${Left}mm`, `<div class="rb-print">${reportSheet(def, result)}</div>`);
 }
-$("rb-save").addEventListener("click", saveReport);
 $("rb-close").addEventListener("click", () => goTo("Report", "custom"));
 $("rb-crumb").addEventListener("click", (e) => { if (e.target.matches("button")) goTo("Report", "custom"); });
 $("rb-more").addEventListener("click", (e) => openPageMenu($("rb-more"), { export: exportCustom, print: printCustom }, e.detail === 0));
@@ -240,14 +238,13 @@ function openCustom(on, detail) {
   if (!building) { builder = null; builderAt = ""; return; }
   document.body.classList.add("in-report");
   $("page-primary").hidden = true;
-  $("rb-save").innerHTML = `Save<span class="en-long"> ${item ? "changes" : "report"}</span>`;
   if (builderAt !== detail) {
     builderAt = detail;
-    builder = { item, def: item ? structuredClone(item) : newReport(), part: 0, zoom: null };
-    drawBuilder();
+    builder = { item, def: item ? structuredClone(item) : newReport(), step: item ? PREVIEW : 0, more: [], zoom: null }; // a saved one opens on the report itself
+    $("rb-body").innerHTML = "";
     $("rb-body").scrollTo(0, 0);
     $("rb-canvas").scrollTo(0, 0);
   }
-  drawSheet();
+  drawBuilder();
 }
 { const [page, sub, detail] = route(); openCustom(page === "#report" && sub === "custom", detail); }
