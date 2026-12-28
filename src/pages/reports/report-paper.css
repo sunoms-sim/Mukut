@@ -21,7 +21,7 @@
 .rb-table tr > th:first-child { text-align: left !important; white-space: normal !important; color: var(--text) !important; }
 .rb-table thead th { background: var(--bg-2); font-weight: 600 !important; color: var(--text) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .rb-table :is(.rb-group, .rb-total) > * { font-weight: 600 !important; color: var(--text) !important; }
-.rb-table .rb-total > * { border-top: 1px solid var(--text); border-bottom: 1px solid var(--text) !important; }
+.rb-table .rb-total > * { border-top: 2px solid var(--text) !important; border-bottom: 0 !important; } /* 2 px, so it wins from the line of the row above */
 /* With the mouse: the row under the pointer, and rows that open and close */
 .rb-paper tbody tr { transition: background-color .12s; }
 .rb-paper tbody tr:hover, .rb-paper tbody tr:hover > * { background-color: var(--bg-2); }
