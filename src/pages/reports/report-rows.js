@@ -20,7 +20,7 @@ function favoriteReport(r) {
 /* ---------- Scheduled: a task in SIM AI > Scheduled tasks. It is changed, paused or deleted there too. ---------- */
 const scheduleOf = (r) => tasks.find((t) => t.report === reportKey(r));
 const taskName = (name) => `Send ${name}`, whenSent = (t) => `${t.repeat}, ${clock12(t.time)}`;
-document.body.insertAdjacentHTML("beforeend", `<dialog class="sc sch" id="sr" aria-labelledby="sr-title"><header><h2 id="sr-title">Schedule report</h2><button type="button" class="os-close" data-sr-close aria-label="Close">${icon("close")}</button></header>
+document.body.insertAdjacentHTML("beforeend", `<dialog class="sc sch" id="sr" aria-labelledby="sr-title"><header><h2 id="sr-title"></h2><button type="button" class="os-close" data-sr-close aria-label="Close">${icon("close")}</button></header>
   <form class="pg-body" id="sr-form" novalidate></form>
   <footer class="cz-foot"><button type="button" class="sr-remove" id="sr-remove">Remove schedule</button><button type="button" class="od-convert" data-sr-close>Cancel</button><button type="submit" class="set-apply" form="sr-form" id="sr-save"></button></footer></dialog>`);
 let scheduling = null; // { report, task (null for a new one), draft: { repeat, time, people, format } }
@@ -32,7 +32,8 @@ function openSchedule(r) {
     <div class="sr-two"><div class="oe-field"><span>Repeats</span>${imSelect("Repeats", 'id="sr-repeat"', REPEATS, draft.repeat)}</div><label class="oe-field"><span>Time</span><input class="oe-box" type="time" id="sr-time" value="${draft.time}" required /></label></div>
     <label class="oe-field"><span>Send to</span><input class="oe-box" id="sr-to" type="text" inputmode="email" autocomplete="off" placeholder="name@company.com" value="${esc(draft.people)}" /><small id="sr-note"></small></label>
     <div class="oe-field"><span>Attach as</span><div class="cz-seg" id="sr-kind" role="radiogroup" aria-label="Attach as">${["PDF", "Excel"].map((k) => `<button type="button" role="radio" aria-checked="${k === draft.format}">${k}</button>`).join("")}</div></div>
-    <p class="sr-next" role="status">${icon("ai-scheduled")}<span id="sr-next"></span></p>`;
+    <p class="sr-next" role="status">${icon("clock")}<span id="sr-next"></span></p>`;
+  $("sr-title").textContent = task ? "Edit schedule" : "Create a schedule";
   $("sr-remove").hidden = !task;
   $("sr-save").textContent = task ? "Save changes" : "Schedule";
   checkSchedule();
@@ -78,12 +79,12 @@ function removeSchedule(r) { // gives a function that puts it back
   schedulesChanged();
   return () => { tasks.splice(at, 0, t); schedulesChanged(); };
 }
-$("sr-remove").addEventListener("click", () => {
-  const { report: r } = scheduling, back = removeSchedule(r);
-  $("sr").close();
+function unschedule(r) {
+  const back = removeSchedule(r);
   if (r.id) logReport(r.id, "removed the schedule");
   showToast("Schedule removed", r.name, ["Undo", back]);
-});
+}
+$("sr-remove").addEventListener("click", () => { $("sr").close(); unschedule(scheduling.report); });
 $("sr").addEventListener("click", (e) => { if (e.target === $("sr") || e.target.closest("[data-sr-close]")) $("sr").close(); });
 function schedulesChanged() { aiLists.scheduled.draw(); markReports(); }
 
@@ -93,12 +94,12 @@ const reportOf = (row) => (row.dataset.id ? customReports.find((r) => r.id === r
 function markReports() { // the small icons after the names: favorite, scheduled
   for (const row of document.querySelectorAll(".rep .cr-row")) {
     const r = reportOf(row), t = r && scheduleOf(r);
-    row.querySelector(".cr-marks").innerHTML = r ? (isFavorite(r) ? `<i title="In Favorites">${icon("star")}</i>` : "") + (t ? `<i title="${t.on ? "Sent by email" : "Schedule paused"}: ${esc(whenSent(t))}" class="${t.on ? "" : "off"}">${icon("ai-scheduled")}</i>` : "") : "";
+    row.querySelector(".cr-marks").innerHTML = r ? (isFavorite(r) ? `<i title="In Favorites">${icon("star")}</i>` : "") + (t ? `<i title="${t.on ? "Sent by email" : "Schedule paused"}: ${esc(whenSent(t))}" class="${t.on ? "" : "off"}">${icon("clock")}</i>` : "") : "";
   }
 }
-const REPORT_ACTIONS = { favorite: favoriteReport, schedule: openSchedule };
+const REPORT_ACTIONS = { favorite: favoriteReport, schedule: openSchedule, unschedule };
 function openReportMenu(dots, r, more, byKey) { // more: { action: [label, function, class] } after Favorites and Schedule
-  popMenu(dots, `Options for ${r.name}`, [["favorite", favoriteLabel(isFavorite(r))], ["schedule", "Schedule"], ...Object.entries(more).map(([what, [label, , tone]]) => [what, label, tone])], (what) => (more[what]?.[1] ?? REPORT_ACTIONS[what])(r), byKey, "wide");
+  popMenu(dots, `Options for ${r.name}`, [["favorite", favoriteLabel(isFavorite(r))], ...(scheduleOf(r) ? [["schedule", "Edit schedule"], ["unschedule", "Remove schedule"]] : [["schedule", "Create a schedule"]]), ...Object.entries(more).map(([what, [label, , tone]]) => [what, label, tone])], (what) => (more[what]?.[1] ?? REPORT_ACTIONS[what])(r), byKey, "wide");
 }
 $("rep-list").addEventListener("click", (e) => { const dots = e.target.closest(".cr-dots"); if (dots) openReportMenu(dots, reportOf(dots.parentElement), {}, e.detail === 0); });
 drawReports();
