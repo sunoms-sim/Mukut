@@ -47,7 +47,7 @@ function renameReport(r, name) {
   if (t) { if (t.name === taskName(r.name)) t.name = taskName(name); t.about = t.about.replace(r.name, name); aiLists.scheduled.draw(); }
   Object.assign(r, { name, date: REPORT_TODAY });
   logReport(r.id, "renamed this report");
-  if (pinRowOf(r)) nameRow(pinRowOf(r), name);
+  if (favoriteRowOf(r)) nameRow(favoriteRowOf(r), name);
   drawCustomList();
   if (builder?.item === r) { builder.def.name = name; drawBuilder(); } // it is open
 }
@@ -56,7 +56,7 @@ function renameInList(r) {
   renameBox(rowOf(), r.name, (name) => renameReport(r, name), () => rowOf()?.querySelector(".rep-item"));
 }
 function deleteReport(r) {
-  const before = [...customReports], row = pinRowOf(r), list = row?.parentElement, after = row?.nextElementSibling;
+  const before = [...customReports], row = favoriteRowOf(r), list = row?.parentElement, after = row?.nextElementSibling;
   const scheduled = scheduleOf(r), scheduleBack = removeSchedule(r);
   row?.remove();
   customReports.splice(customReports.indexOf(r), 1);
@@ -213,7 +213,7 @@ function saveReport() {
   if (item) {
     Object.assign(item, structuredClone(def), { name, date: REPORT_TODAY });
     logReport(item.id, "changed this report");
-    if (pinRowOf(item)) nameRow(pinRowOf(item), name);
+    if (favoriteRowOf(item)) nameRow(favoriteRowOf(item), name);
     showReport(item);
     drawCustomList();
     return showToast("Changes saved", name);

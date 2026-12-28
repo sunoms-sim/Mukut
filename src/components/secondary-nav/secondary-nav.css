@@ -39,7 +39,7 @@
 .fold:has([aria-expanded="false"]) + .fold-body { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
 .fold:has([aria-expanded="false"]) + .fold-body > div { opacity: 0; }
 .fold-body > div:empty::before { content: attr(data-empty); display: block; padding: 8px 8px 10px; font-size: 12px; line-height: 16px; color: var(--text-3); }
-/* A pinned or recent item, with its More button on hover */
+/* A favorite or recent item, with its More button on hover */
 .side-row { position: relative; transition: height .22s cubic-bezier(.3, .7, .2, 1), opacity .18s; }
 .side-row.moving { overflow: hidden; }
 .side-row .side-item { margin-bottom: 0; }
@@ -66,7 +66,7 @@
 .side-item.active::before { content: ""; position: absolute; left: 0; top: 11px; width: 3px; height: 16px; border-radius: 0 2px 2px 0; background: var(--brand); }
 [data-view="SIM AI"] .side-item + .group, [data-view="SIM AI"] div + .group { margin-top: 17px; }
 .side .rep-gap { margin-top: 17px; }
-#rep-pinned .side-item.active { font-weight: 500; }
+#rep-favorites .side-item.active { font-weight: 500; }
 @media (max-width: 760px) {
   .side { position: absolute; z-index: 1; left: 64px; top: 0; bottom: 0; width: 240px; background: var(--bg); box-shadow: 8px 0 24px #00000014; }
 }

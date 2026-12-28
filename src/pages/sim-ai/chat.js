@@ -168,7 +168,7 @@ function openChat(id, detail) {
   if (chat && chat.el.parentElement !== $("threads")) $("threads").append(chat.el); // it was in the side panel in Apps
   for (const c of Object.values(chats)) if (c.el.parentElement === $("threads")) c.el.hidden = c !== chat;
   if (window.openAiPage) openAiPage(openPage, detail); // it loads later and opens itself the first time
-  let found = false; // a chat can be listed twice (pinned and recent): highlight the first
+  let found = false; // a chat can be listed twice (favorite and recent): highlight the first
   document.querySelectorAll("#side [data-chat], #side [data-new-chat]").forEach((b) => {
     const on = !found && (inside ? b.dataset.chat === id : "newChat" in b.dataset);
     if (on) found = true;

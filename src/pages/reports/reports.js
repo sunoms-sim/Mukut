@@ -1,10 +1,6 @@
 // Report page, opened from the chart icon in the left rail. Report names from the design. Profit & loss (profit-loss.js) and Custom reports (custom-reports.js) can be opened.
 const REPORT_NAV = [["Standard reports", "payables"], ["Custom reports", "report"], ["AI report builder", "set-ai"]];
-const REPORT_PINNED = ["Profit & loss · Nov 2026", "Gross profit · Nov 2026"];
-const REPORT_RECENT = [
-  "Profit & loss · Sep 2026", "Revenue · Nov 2026", "Cost of goods sold · Nov 2026", "Gross profit · Oct 2026", "Operating expenses · Nov 2026",
-  "Operating income · Nov 2026", "Interest expense · Nov 2026", "Taxes · Nov 2026", "Net income · Nov 2026",
-];
+const REPORT_FAVORITES = ["Profit & loss · Nov 2026", "Gross profit · Nov 2026"];
 const REPORTS = [
   ["Financial statements", "snapshot", ["Profit & Loss", "Balance Sheet", "Cash Flow Statement", "Trial Balance", "General Ledger"]],
   ["Payables", "rep-payables", ["Aged Payables", "Vendor Statement", "Purchase Analysis by Vendor", "Bill Register"]],
@@ -17,8 +13,7 @@ const REPORTS = [
 const reportLinks = (list) => list.map((label) => `<button type="button" class="side-item" data-report="${esc(label)}"><span class="row-label">${esc(label)}</span></button>`).join("");
 $("rep-nav").innerHTML = REPORT_NAV.map(([label, img], i) => `
   <button type="button" class="side-item${i ? "" : " active"}" ${i ? `data-report="${esc(label)}"` : 'data-all-reports aria-current="page"'}>${sideIcon(img)}<span class="row-label">${esc(label)}</span></button>`).join("");
-$("rep-pinned").innerHTML = reportLinks(REPORT_PINNED);
-$("rep-recent").innerHTML = reportLinks(REPORT_RECENT);
+$("rep-favorites").innerHTML = reportLinks(REPORT_FAVORITES);
 
 // Shows the reports whose name, or group name, contains what was typed.
 function drawReports() {
@@ -68,7 +63,7 @@ function openReport(id) {
   const mark = (b, on) => { b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
   const list = $("rep-nav").querySelector("[data-all-reports]");
   mark(list, !openedReport && !custom && !ai);
-  const item = [...$("side").querySelectorAll("[data-report]")].find((b) => b.dataset.report === PL_TITLE); // wherever it is: pinned, recent, or deleted
+  const item = [...$("side").querySelectorAll("[data-report]")].find((b) => b.dataset.report === PL_TITLE); // unless it was removed from Favorites
   if (item) mark(item, openedReport);
   mark($("rep-nav").querySelector('[data-report="Custom reports"]'), custom);
   mark($("rep-nav").querySelector('[data-report="AI report builder"]'), ai);

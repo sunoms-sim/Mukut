@@ -1,7 +1,7 @@
 // SIM AI: its menu, the New chat page and the suggestions.
 // SIM AI page content (sample data from the design)
 const AI_NAV = [["New Chat", "ai-new-chat", ""], ["Scheduled tasks", "ai-scheduled", "scheduled"], ["Prompt library", "ai-prompts", "prompts"]];
-const AI_PINNED = ["reorder", "quotes"];
+const AI_FAVORITES = ["reorder", "quotes"];
 const AI_RECENT = ["check-in", "shipping", "label", "delivery", "vat"];
 const INSIGHTS = [
   { tone: "critical", agent: "Sales agent", title: "17 orders are late this week", detail: "৳ 6,12,400 at risk across 9 customers", action: "Review orders", prompt: "Review the 17 orders that are late this week" },
@@ -12,7 +12,7 @@ const INSIGHTS = [
 const chatItems = (ids) => ids.map((id) => `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(SAMPLE_CHATS[id][0])}</span></button>`).join("");
 $("ai-nav").innerHTML = AI_NAV.map(([label, img, page]) => `
   <button type="button" class="side-item" ${page ? `data-chat="${page}"` : "data-new-chat"}>${sideIcon(img)}<span>${esc(label)}</span></button>`).join("");
-$("ai-pinned").innerHTML = chatItems(AI_PINNED);
+$("ai-favorites").innerHTML = chatItems(AI_FAVORITES);
 $("ai-recent").innerHTML = chatItems(AI_RECENT);
 $("insights").innerHTML = INSIGHTS.map((c, i) => `
   <button type="button" class="insight" data-insight="${i}">

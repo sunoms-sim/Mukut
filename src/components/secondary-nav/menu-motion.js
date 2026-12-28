@@ -18,7 +18,7 @@ function revealMenu() {
     { duration: 360, delay: 14 * Math.min(i, 14), easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" }));
 }
 
-// Pinned and Recent in the sidebar fold away with a click on their name. They stay that way until the page is refreshed.
+// Favorites and Recent in the sidebar fold away with a click on their name. They stay that way until the page is refreshed.
 for (const button of document.querySelectorAll(".fold button")) button.addEventListener("click", () => {
   button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") !== "true");
 });

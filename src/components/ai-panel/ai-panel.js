@@ -59,11 +59,11 @@ function showAiChat(next) {
     talk.innerHTML = `<div class="oa-start"><i>${icon("ai")}</i><p>${esc(aiPlace.hello)}</p>${aiPlace.prompts.map((q) => `<button type="button" data-oa-say="${esc(q)}">${icon("ai")}${esc(q)}</button>`).join("")}</div>`;
   }
 }
-// The same Pinned and Recent chats as in the SIM AI sidebar
+// The same Favorites and Recent chats as in the SIM AI sidebar
 function showAiHistory() {
   $("oa-history").setAttribute("aria-pressed", "true");
   const list = (from) => [...$(from).querySelectorAll("[data-chat]")].map(({ dataset: { chat: id } }) => `<button type="button" class="side-item${chats[id] === aiPlace.chat ? " active" : ""}" data-oa-chat="${id}"><span class="row-label">${esc(chats[id].title)}</span></button>`).join("");
-  $("oa-talk").innerHTML = `<div class="oa-list"><h3 class="group">Pinned</h3>${list("ai-pinned")}<h3 class="group">Recent chats</h3>${list("ai-recent")}</div>`;
+  $("oa-talk").innerHTML = `<div class="oa-list"><h3 class="group">Favorites</h3>${list("ai-favorites")}<h3 class="group">Recent chats</h3>${list("ai-recent")}</div>`;
   $("oa-talk").scrollTop = 0;
 }
 // Called whenever the page changes: moves the panel to that page and shows what it had there.

@@ -9,3 +9,4 @@
   .side-menu { animation: none; }
 }
 .side-menu .now { font-weight: 600; color: var(--text); background: var(--bg-2); }
+.side-menu.wide { width: 172px; }

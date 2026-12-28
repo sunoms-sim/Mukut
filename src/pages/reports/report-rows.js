@@ -1,23 +1,20 @@
-// The ⋮ on a report's row, in Standard reports and Custom reports: pin it to the side menu, or send it by email on a schedule.
+// The ⋮ on a report's row, in Standard reports and Custom reports: add it to Favorites in the side menu, or send it by email on a schedule.
 // A report here is { id, name } for a custom one, or { key, name } for a standard one.
 const MY_EMAIL = "mustak@xyzbuilders.com";
 const standardReport = (name) => ({ key: PL_NAMES.includes(name) ? PL_TITLE : name, name });
 const reportKey = (r) => r.id ?? r.key;
 
-/* ---------- Pinned: a line under Pinned in the side menu ---------- */
-const sideItemOf = (r) => [...document.querySelectorAll("#rep-pinned .side-item, #rep-recent .side-item")].find((b) => (r.id ? b.dataset.customReport === r.id : b.dataset.report === r.key));
-const pinRowOf = (r) => sideItemOf(r)?.closest(".side-row");
-const isPinned = (r) => Boolean(sideItemOf(r)?.closest("#rep-pinned"));
-function pinReport(r) { // unpinned, here or in the side menu, it moves to Recent
-  const row = pinRowOf(r), on = !isPinned(r);
-  if (row) pinRow(row);
-  else {
-    $("rep-pinned").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" ${r.id ? `data-custom-report="${r.id}"` : `data-report="${esc(r.key)}"`}><span class="row-label">${esc(r.name)}</span></button>`);
-    unfold($("rep-pinned"));
-    setTimeout(() => growRow(pinRowOf(r))); // it gets its ⋮ button first
-    markReports();
-  }
-  showToast(on ? "Report pinned" : "Report unpinned", r.name);
+/* ---------- Favorites: a line under Favorites in the side menu ---------- */
+const favoriteItemOf = (r) => [...document.querySelectorAll("#rep-favorites .side-item")].find((b) => (r.id ? b.dataset.customReport === r.id : b.dataset.report === r.key));
+const favoriteRowOf = (r) => favoriteItemOf(r)?.closest(".side-row");
+const isFavorite = (r) => Boolean(favoriteItemOf(r));
+function favoriteReport(r) {
+  if (isFavorite(r)) return deleteRow(favoriteRowOf(r));
+  $("rep-favorites").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" ${r.id ? `data-custom-report="${r.id}"` : `data-report="${esc(r.key)}"`}><span class="row-label">${esc(r.name)}</span></button>`);
+  unfold($("rep-favorites"));
+  setTimeout(() => growRow(favoriteRowOf(r))); // it gets its ⋮ button first
+  markReports();
+  showToast("Added to Favorites", r.name);
 }
 
 /* ---------- Scheduled: a task in SIM AI > Scheduled tasks. It is changed, paused or deleted there too. ---------- */
@@ -91,17 +88,17 @@ $("sr").addEventListener("click", (e) => { if (e.target === $("sr") || e.target.
 function schedulesChanged() { aiLists.scheduled.draw(); markReports(); }
 
 /* ---------- The rows ---------- */
-const reportRow = (r, extra = "") => `<div class="cr-row" ${r.id ? `data-id="${r.id}"` : `data-name="${esc(r.name)}"`}><button type="button" class="rep-item"${r.id ? "" : ` data-report="${esc(r.name)}"`}><span class="row-label">${esc(r.name)}<span class="cr-marks"></span></span>${extra}${icon("chevron-right")}</button><button type="button" class="cr-dots" aria-label="More for ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}</button></div>`;
+const reportRow = (r, extra = "") => `<div class="cr-row" ${r.id ? `data-id="${r.id}"` : `data-name="${esc(r.name)}"`}><button type="button" class="rep-item"${r.id ? "" : ` data-report="${esc(r.name)}"`}><span class="row-label">${esc(r.name)}<span class="cr-marks"></span></span>${extra}</button><button type="button" class="cr-dots" aria-label="More for ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}</button></div>`;
 const reportOf = (row) => (row.dataset.id ? customReports.find((r) => r.id === row.dataset.id) : standardReport(row.dataset.name));
-function markReports() { // the small icons after the names: pinned, scheduled
+function markReports() { // the small icons after the names: favorite, scheduled
   for (const row of document.querySelectorAll(".rep .cr-row")) {
     const r = reportOf(row), t = r && scheduleOf(r);
-    row.querySelector(".cr-marks").innerHTML = r ? (isPinned(r) ? `<i title="Pinned">${icon("cz-pin")}</i>` : "") + (t ? `<i title="${t.on ? "Sent by email" : "Schedule paused"}: ${esc(whenSent(t))}" class="${t.on ? "" : "off"}">${icon("ai-scheduled")}</i>` : "") : "";
+    row.querySelector(".cr-marks").innerHTML = r ? (isFavorite(r) ? `<i title="In Favorites">${icon("star")}</i>` : "") + (t ? `<i title="${t.on ? "Sent by email" : "Schedule paused"}: ${esc(whenSent(t))}" class="${t.on ? "" : "off"}">${icon("ai-scheduled")}</i>` : "") : "";
   }
 }
-const REPORT_ACTIONS = { pin: pinReport, schedule: openSchedule };
-function openReportMenu(dots, r, more, byKey) { // more: { action: [label, function, class] } after Pin
-  popMenu(dots, `Options for ${r.name}`, [["pin", isPinned(r) ? "Unpin" : "Pin"], ["schedule", "Schedule"], ...Object.entries(more).map(([what, [label, , tone]]) => [what, label, tone])], (what) => (more[what]?.[1] ?? REPORT_ACTIONS[what])(r), byKey);
+const REPORT_ACTIONS = { favorite: favoriteReport, schedule: openSchedule };
+function openReportMenu(dots, r, more, byKey) { // more: { action: [label, function, class] } after Favorites and Schedule
+  popMenu(dots, `Options for ${r.name}`, [["favorite", favoriteLabel(isFavorite(r))], ["schedule", "Schedule"], ...Object.entries(more).map(([what, [label, , tone]]) => [what, label, tone])], (what) => (more[what]?.[1] ?? REPORT_ACTIONS[what])(r), byKey, "wide");
 }
 $("rep-list").addEventListener("click", (e) => { const dots = e.target.closest(".cr-dots"); if (dots) openReportMenu(dots, reportOf(dots.parentElement), {}, e.detail === 0); });
 drawReports();
