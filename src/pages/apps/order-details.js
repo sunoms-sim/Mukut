@@ -103,8 +103,8 @@ function drawOrderInfo() {
   $("od-info").innerHTML = inEntry ? entryInfo(orderDraft) : orderDraft ? editInfo(orderDraft) : `<div class="od-vendor"><span>Vendor <i>*</i></span><p><b>${esc(order.vendor[0])}</b><button type="button" data-os="vendor" data-name="${esc(order.vendor)}">${esc(order.vendor)}</button></p></div><div class="od-rest"><div>${fieldRows(orderFields(order))}</div></div>`;
 }
 function drawOrder() {
-  $("od-tools").innerHTML = orderDraft ? '<button type="button" class="od-convert oe-save" data-od="save">Save</button><button type="button" class="od-convert oe-drop" data-od="discard">Discard</button>'
-    : `${toolButton("edit", "Edit", "od-edit")}${toolButton("print", "Print", "od-print")}${toolButton("activity", "Activity", "history", ' data-os="activity"')}${toolButton("more", "More", "more-vertical")}<span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span>`;
+  $("od-tools").innerHTML = orderDraft ? `<button type="button" class="od-convert oe-save" data-od="save" ${keyOf("S")}>Save${keyHint("S")}</button><button type="button" class="od-convert oe-drop" data-od="discard" ${keyOf("D")}>Discard${keyHint("D")}</button>`
+    : `${toolButton("edit", `Edit${keyHint("E")}`, "od-edit", ` ${keyOf("E")}`)}${toolButton("print", "Print", "od-print")}${toolButton("activity", "Activity", "history", ' data-os="activity"')}${toolButton("more", "More", "more-vertical")}<span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span>`;
   $("od-tools").hidden = inEntry;
   $("od-gear").hidden = !orderDraft;
   drawOrderInfo();

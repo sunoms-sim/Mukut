@@ -1,0 +1,4 @@
+/* The keys next to Edit, Save and Discard */
+.od-key { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg-2); font: 500 11px/16px Lato, sans-serif; color: var(--text-3); white-space: nowrap; }
+button:hover > .od-key { background: var(--bg); }
+@media (hover: none), (max-width: 560px) { .od-key { display: none; } } /* no keyboard there */
