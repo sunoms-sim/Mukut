@@ -31,6 +31,10 @@ const ORDERS = [
 const ORDER_DOT = { "Pending approval": "#c97f0a", Approved: "#304858", "Partially received": "#2f6feb", Late: "#d93b3b", Draft: "#c9cbcd", Received: "#1f9d55", Cancelled: "#c9cbcd" };
 const NEWEST = { by: "Order date", up: false };
 
+// Extra columns, off at first. Their values are worked out from the order's number.
+const orderPick = (o, list) => list[(+o[0].slice(-4) * 7) % list.length];
+const orderDue = (o) => new Date(Date.parse(o[3]) + orderPick(o, [15, 30, 45, 7]) * 864e5).toISOString().slice(0, 10);
+
 /* ---------- The list ---------- */
 const orderGot = ([, , , , , status, got]) => `<span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span>`;
 const orderList = makeTable($("po-page-view"), {
@@ -45,6 +49,10 @@ const orderList = makeTable($("po-page-view"), {
     column("Status", "pick", (o) => o[5], { show: (o) => `<span class="po-status" style="--dot:${ORDER_DOT[o[5]]}">${o[5]}</span>`, w: [139, 124] }),
     column("Received", "number", (o) => o[6], { show: orderGot, out: (o) => (o[6] === null ? "" : `${o[6]}%`), w: [111, 98] }),
     column("Total", "number", (o) => o[7], { show: (o) => taka(o[7]), w: [126, 104], cls: "c-amount" }),
+    column("Due date", "date", orderDue, { show: (o) => shortDate(orderDue(o)), w: [110, 96], off: true }),
+    column("Method", "pick", (o) => orderPick(o, ["Bank transfer", "Cheque", "bKash", "Cash", "Letter of credit"]), { w: [130, 116], off: true }),
+    column("Buyer", "pick", (o) => orderPick(o, ["Rahim Uddin", "Nusrat Jahan", "Kamrul Islam", "Fatema Begum", "Sabbir Ahmed", "Tanvir Hasan"]), { w: [130, 112], off: true }),
+    column("Reference", "text", (o) => `REF-${3000 + +o[0].slice(-4)}`, { w: [110, 92], off: true }),
   ],
   button: () => "View", open: (o) => openOrderRow(o[0]),
   more: (o) => [...(o[5] === "Pending approval" ? [["approve", "Approve"]] : []), ["edit", "Edit"], ["copy", "Duplicate"], ...(["Received", "Cancelled"].includes(o[5]) ? [] : [["cancel", "Cancel order"]]), ["delete", "Delete", "danger"]],

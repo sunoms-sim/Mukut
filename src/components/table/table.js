@@ -9,7 +9,7 @@ const tables = [];
 const shownTable = () => tables.find((t) => t.root.offsetParent);
 
 // A column. kind says how it is filtered: "pick" from its values, "date" or "number" between two, "text" contains.
-// more: show (HTML, default the value), w ([width, width on a laptop]), cls, out (for the export, default the value), day (yyyy-mm-dd, for a date column that sorts by something else)
+// more: show (HTML, default the value), w ([width, width on a laptop]), cls, out (for the export, default the value), off (hidden until turned on in Customization), day (yyyy-mm-dd, for a date column that sorts by something else)
 const column = (name, kind, value, more = {}) => ({ name, kind, value, show: (x) => esc(String(value(x))), out: value, cls: "", w: [110, 100], ...more });
 
 /* ---------- Dragging by the dots: columns here, and the lines of an order. done(from, to) gets the old and new place. ---------- */
@@ -105,13 +105,15 @@ function makeTable(root, spec) {
   const filterButton = (name) => () => [...root.querySelectorAll("[data-filter]")].find((b) => b.dataset.filter === name);
 
   /* What is remembered */
-  const freshLayout = () => ({ columns: names.map((name) => [name, true]), widths: {}, compact: false, size: spec.size });
+  const freshLayout = () => ({ columns: names.map((name) => [name, !byName.get(name)?.off]), widths: {}, compact: false, size: spec.size });
   const storeKey = () => `mukut-table/${spec.page()}`;
   function loadLayout() {
     const fresh = freshLayout();
     try {
       const saved = JSON.parse(localStorage.getItem(storeKey()));
-      if (saved?.columns.length === names.length && names.every((n) => saved.columns.some(([name]) => name === n)) && saved.columns.some(([, on]) => on) && PAGE_SIZES.includes(saved.size)) return { ...fresh, ...saved };
+      const known = saved.columns.filter(([name]) => names.includes(name));
+      known.splice(-1, 0, ...fresh.columns.filter(([name]) => !known.some(([n]) => n === name))); // columns added to the table since then
+      if (known.length === names.length && known.some(([, on]) => on) && PAGE_SIZES.includes(saved.size)) return { ...fresh, ...saved, columns: known };
     } catch { /* nothing saved, or not allowed: start with the default */ }
     return fresh;
   }
