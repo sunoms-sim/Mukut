@@ -126,8 +126,10 @@ thead:hover .tb-size::after { background: #c9cbcd; }
   .po-got { gap: 6px; }
 }
 @media (max-width: 760px) {
-  .po tbody :is(.fz-t, .fz-l, .fz-r) { position: static; } /* no room for them */
-  .po thead :is(.fz-t, .fz-l, .fz-r) { left: auto; right: auto; z-index: 1; }
+  /* Room for one frozen column: the first. The ticks and the last column scroll. */
+  .po tbody :is(.fz-t, .fz-r) { position: static; }
+  .po thead :is(.fz-t, .fz-r) { left: auto; right: auto; z-index: 1; }
+  .po .fz-l { left: 0; padding-left: 12px; }
   .tb-size { display: none; }
 }
 .turn-on img { filter: brightness(.35); }

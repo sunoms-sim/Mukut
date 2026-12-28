@@ -105,7 +105,7 @@ function makeTable(root, spec) {
   const filterButton = (name) => () => [...root.querySelectorAll("[data-filter]")].find((b) => b.dataset.filter === name);
 
   /* What is remembered */
-  const freshLayout = () => ({ columns: names.map((name) => [name, true]), first: true, last: true, widths: {}, compact: false, size: spec.size });
+  const freshLayout = () => ({ columns: names.map((name) => [name, true]), widths: {}, compact: false, size: spec.size });
   const storeKey = () => `mukut-table/${spec.page()}`;
   function loadLayout() {
     const fresh = freshLayout();
@@ -139,7 +139,7 @@ function makeTable(root, spec) {
   /* Columns: widths, and the ones that stay in view */
   const widthOf = (name) => view.layout.widths[name] ?? (byName.get(name) ?? spec.actionColumn).w[tightTable.matches ? 1 : 0];
   function drawWidths() {
-    const names = shownColumns(), cols = [spec.tickWidth[tightTable.matches ? 1 : 0], ...names.map((name, i) => widthOf(name) + (view.layout.last && i === names.length - 1 && name !== ACTION && !view.layout.widths[name] ? 14 : 0))]; // a pinned last column has more space on its left
+    const names = shownColumns(), cols = [spec.tickWidth[tightTable.matches ? 1 : 0], ...names.map((name, i) => widthOf(name) + (phoneTable.matches ? (i ? 0 : 12) : i === names.length - 1 && name !== ACTION && !view.layout.widths[name] ? 14 : 0))]; // a pinned column has more space beside it
     find("colgroup").innerHTML = cols.map((w) => `<col style="width:${w}px" />`).join("");
     table.style.minWidth = `${cols.reduce((a, b) => a + b, 0)}px`;
     markEdges();
@@ -149,14 +149,13 @@ function makeTable(root, spec) {
     table.style.setProperty("--tick", `${head.querySelector("th")?.offsetWidth ?? 40}px`);
     table.classList.toggle("tb-wide", hidden > 1);
     // One shadow along the whole column, header included
-    const { first, last } = view.layout, cells = head.querySelectorAll("th"), height = Math.min(scroll.clientHeight, table.offsetHeight), on = !phoneTable.matches && cells.length > 2;
+    const cells = head.querySelectorAll("th"), height = Math.min(scroll.clientHeight, table.offsetHeight), phone = phoneTable.matches, tickWidth = cells[0].offsetWidth, on = cells.length > 2;
     const place = (side, shows, x) => { const el = find(`[data-shade="${side}"]`); el.classList.toggle("on", Boolean(shows)); if (x) Object.assign(el.style, { left: `${x}px`, height: `${height}px` }); };
-    place("left", on && first && scroll.scrollLeft > 1, on && cells[0].offsetWidth + cells[1].offsetWidth);
-    place("right", on && last && hidden - scroll.scrollLeft > 1, on && scroll.clientWidth - cells[cells.length - 1].offsetWidth);
+    place("left", on && scroll.scrollLeft > (phone ? tickWidth : 1), on && cells[1].offsetWidth + (phone ? 0 : tickWidth));
+    place("right", on && !phone && hidden - scroll.scrollLeft > 1, on && scroll.clientWidth - cells[cells.length - 1].offsetWidth);
   }
-  function freezeOf(i, count) {
-    return `${view.layout.first && i === 0 ? " fz-l" : ""}${view.layout.last && i === count - 1 ? " fz-r" : ""}`;
-  }
+  // Always frozen: the first and last column on a computer, only the first on a phone (table.css)
+  const freezeOf = (i, count) => (i === 0 ? " fz-l" : i === count - 1 ? " fz-r" : "");
 
   /* Drawing */
   function chipText(name) {
@@ -196,7 +195,7 @@ function makeTable(root, spec) {
     view.page = Math.max(1, Math.min(view.page, pages));
     const from = (view.page - 1) * size, shown = lines.slice(from, from + size), onPage = shown.filter((l) => l.x).map((l) => spec.idOf(l.x)), ticked = onPage.filter((id) => view.picked.has(id)).length;
     table.classList.toggle("tb-compact", compact);
-    head.innerHTML = `<tr><th scope="col"${view.layout.first ? ' class="fz-t"' : ""}>${tick(onPage.length && ticked === onPage.length, `Select all ${spec.noun}s on this page`, "data-all")}</th>${cols.map((name, i) => {
+    head.innerHTML = `<tr><th scope="col" class="fz-t">${tick(onPage.length && ticked === onPage.length, `Select all ${spec.noun}s on this page`, "data-all")}</th>${cols.map((name, i) => {
       const on = name === view.sort.by, edge = `<span class="tb-size" data-size="${name}" title="Drag to resize, double-click to reset"></span>`;
       return `<th scope="col" class="${freezeOf(i, cols.length).trim()}"${on ? ` aria-sort="${view.sort.up ? "ascending" : "descending"}"` : ""}>${name === ACTION ? name : `<button type="button" data-sort="${name}">${name}${on ? icon("sort-down") : ""}</button>`}${edge}</th>`;
     }).join("")}</tr>`;
@@ -208,7 +207,7 @@ function makeTable(root, spec) {
       last = name;
       if (!x) return band;
       const id = spec.idOf(x), on = view.picked.has(id), label = spec.nameOf?.(x) ?? id;
-      return `${band}<tr data-id="${id}"${on ? ' class="po-picked"' : ""}><td${view.layout.first ? ' class="fz-t"' : ""}>${tick(on, `Select ${id}`, "data-pick")}</td>${cols.map((col, i) => {
+      return `${band}<tr data-id="${id}"${on ? ' class="po-picked"' : ""}><td class="fz-t">${tick(on, `Select ${id}`, "data-pick")}</td>${cols.map((col, i) => {
         const cls = freezeOf(i, cols.length);
         if (col === ACTION) return `<td class="c-action${cls}"><span class="po-do"><button type="button" class="po-view" aria-label="${spec.button(x)} ${esc(label)}">${spec.button(x)}</button><button type="button" class="po-dots" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(label)}">${icon("more-vertical")}</button></span></td>`;
         const c = byName.get(col), id1 = col === spec.columns[0].name;
@@ -315,13 +314,12 @@ function makeTable(root, spec) {
   }
 
   /* Customization panel. Nothing changes until Apply. */
-  const pickLayout = ({ columns, first, last, widths }) => structuredClone({ columns, first, last, widths });
+  const pickLayout = ({ columns, widths }) => structuredClone({ columns, widths });
   function drawPanel() {
-    const { columns, first, last } = draft, count = columns.filter(([, on]) => on).length;
+    const { columns } = draft, count = columns.filter(([, on]) => on).length;
     const toggle = (attr, on, label, off) => `<button type="button" class="switch" role="switch" ${attr} aria-checked="${on}" aria-label="${label}"${off ? " disabled" : ""}></button>`;
-    panel.querySelector(".cz-body").innerHTML = `<h3>Columns</h3><p>Drag to reorder. The first and last columns are the pinned ones.</p>
-      <ul>${columns.map(([name, on]) => `<li><button type="button" class="cz-grip" aria-label="Move ${name}: use the up and down arrow keys">${icon("oe-grip")}</button><span>${name}</span>${toggle(`data-cz-column="${name}"`, on, `Show ${name}`, on && count === 1)}</li>`).join("")}</ul>
-      <h3>Freeze columns</h3><div class="tb-freeze"><span>Freeze first column</span>${toggle('data-cz-freeze="first"', first, "Freeze first column")}</div><div class="tb-freeze"><span>Freeze last column</span>${toggle('data-cz-freeze="last"', last, "Freeze last column")}</div>`;
+    panel.querySelector(".cz-body").innerHTML = `<h3>Columns</h3><p>Drag to reorder. ${phoneTable.matches ? "The first column is the pinned one." : "The first and last columns are the pinned ones."}</p>
+      <ul>${columns.map(([name, on]) => `<li><button type="button" class="cz-grip" aria-label="Move ${name}: use the up and down arrow keys">${icon("oe-grip")}</button><span>${name}</span>${toggle(`data-cz-column="${name}"`, on, `Show ${name}`, on && count === 1)}</li>`).join("")}</ul>`;
     panel.querySelector("[data-cz-apply]").disabled = JSON.stringify(draft) === JSON.stringify(pickLayout(view.layout));
   }
   function customize(on, focus) {
@@ -340,7 +338,7 @@ function makeTable(root, spec) {
     drawPanel();
   });
   panel.addEventListener("click", (e) => {
-    const b = e.target.closest("button"), { czColumn, czFreeze } = b?.dataset ?? {};
+    const b = e.target.closest("button"), { czColumn } = b?.dataset ?? {};
     if (!b) return;
     if ("czClose" in b.dataset) return customize(false, true);
     if ("czApply" in b.dataset) {
@@ -350,11 +348,10 @@ function makeTable(root, spec) {
       return draw();
     }
     if (czColumn) { const c = draft.columns.find(([name]) => name === czColumn); c[1] = !c[1]; }
-    else if (czFreeze) draft[czFreeze] = !draft[czFreeze];
     else if ("czReset" in b.dataset) draft = pickLayout(freshLayout());
     else return;
     drawPanel();
-    (czColumn ? panel.querySelector(`[data-cz-column="${czColumn}"]`) : czFreeze ? panel.querySelector(`[data-cz-freeze="${czFreeze}"]`) : b).focus({ preventScroll: true });
+    (czColumn ? panel.querySelector(`[data-cz-column="${czColumn}"]`) : b).focus({ preventScroll: true });
   });
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); customize(false, true); } });
 
@@ -364,7 +361,7 @@ function makeTable(root, spec) {
     if (!name || e.button) return;
     e.preventDefault();
     const cells = [...head.querySelectorAll("th")].slice(1), start = Object.fromEntries(cols.map((n, i) => [n, cells[i].offsetWidth])), room = scroll.clientWidth - head.querySelector("th").offsetWidth;
-    const mirror = view.layout.last && at === cols.length - 1; // the frozen last column grows to the left
+    const mirror = at === cols.length - 1; // the frozen last column grows to the left
     let moved = false;
     table.classList.add("tb-sizing");
     const move = (ev) => {
@@ -449,7 +446,7 @@ function makeTable(root, spec) {
   });
   scroll.addEventListener("scroll", markEdges, { passive: true });
   new ResizeObserver(markEdges).observe(scroll);
-  tightTable.addEventListener("change", drawWidths);
+  for (const size of [tightTable, phoneTable]) size.addEventListener("change", drawWidths);
 
   view.layout = loadLayout();
   const api = {
