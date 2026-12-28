@@ -25,12 +25,12 @@ function drawReports() {
   const find = $("rep-search").value.trim().toLowerCase();
   const groups = REPORTS.map(([title, img, items]) => [title, img, title.toLowerCase().includes(find) ? items : items.filter((r) => r.toLowerCase().includes(find))]).filter(([, , items]) => items.length);
   $("rep-count").textContent = groups.reduce((n, [, , items]) => n + items.length, 0);
-  $("rep-list").innerHTML = groups.map(([title, img, items]) => `<details open><summary><i>${icon(img)}</i>${esc(title)}<small>${items.length}</small>${icon("rep-chevron")}</summary>${items.map((r) => `
-    <button type="button" class="rep-item" data-report="${esc(r)}"><span class="row-label">${esc(r)}</span>${icon("chevron-right")}</button>`).join("")}</details>`).join("")
+  $("rep-list").innerHTML = groups.map(([title, img, items]) => `<details open><summary><i>${icon(img)}</i>${esc(title)}<small>${items.length}</small>${icon("rep-chevron")}</summary>${items.map((name) => reportRow(standardReport(name))).join("")}</details>`).join("")
     || `<p class="rep-none">No reports match “${esc($("rep-search").value.trim())}”.</p>`;
   $("rep-list").scrollTop = 0;
+  markReports();
 }
-drawReports();
+// Drawn the first time in report-rows.js, which has the rows
 $("rep-search").addEventListener("input", drawReports);
 
 document.addEventListener("click", (e) => {
@@ -52,6 +52,7 @@ document.querySelector(".card.reports .link").addEventListener("click", () => go
 // Switches between the list (#report) and the Profit & loss report (#report/profit-loss).
 let openedReport = false;
 function openReport(id) {
+  if (window.markReports) markReports(); // a schedule can have changed in Scheduled tasks
   const custom = id === "custom", ai = id === "ai";
   if (id !== "profit-loss") reportActivity($("pl-page"), null);
   openedReport = id === "profit-loss";

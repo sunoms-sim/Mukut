@@ -17,7 +17,7 @@
 .rep-list summary small { flex: 1; font-size: 12px; font-weight: 400; color: var(--text-3); }
 .rep-list details:not([open]) summary > img { transform: rotate(-90deg); }
 .rep-list summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.rep-list summary + .rep-item { margin-top: 4px; }
+.rep-list summary + .cr-row { margin-top: 4px; }
 .rep-item { width: 100%; display: flex; align-items: center; gap: 8px; height: 37px; padding: 0 8px; border-radius: 4px; color: var(--text-2); }
 .rep-item:hover { background: var(--bg-3); }
 .rep-item:focus-visible { outline-offset: -2px; }

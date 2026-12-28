@@ -35,7 +35,7 @@ src/
     home/               Overview, Dashboard, My approvals
     sim-ai/             New chat, conversations, Scheduled tasks, Prompt library
     apps/               Lists, order details, edit, entry, side panels, print
-    reports/            Standard reports, Profit & loss, Custom reports and their builder, AI report builder
+    reports/            Standard reports, Profit & loss, Custom reports and their builder, AI report builder, pinning and scheduling
     settings/
 ```
 

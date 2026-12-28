@@ -118,8 +118,8 @@ document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="re-mail
     <div class="oe-field"><span>Attach as</span><div class="cz-seg" id="re-kind" role="radiogroup" aria-label="Attach as">${["PDF", "Excel"].map((k) => `<button type="button" role="radio" aria-checked="${k === "PDF"}">${k}</button>`).join("")}</div></div></form>
   <footer class="cz-foot"><button type="button" class="od-convert" data-re-close>Cancel</button><button type="submit" class="set-apply" form="re-form" id="re-send">Send</button></footer></dialog>`);
 let mailing = null; // { id, name, button }
-const mailTo = () => $("re-to").value.split(/[,;\s]+/).filter(Boolean);
-const mailWrong = () => mailTo().filter((a) => !/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(a));
+const addresses = (text) => text.split(/[,;\s]+/).filter(Boolean), badAddress = (list) => list.find((a) => !/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(a));
+const mailTo = () => addresses($("re-to").value);
 function openMail(button, id, name) {
   mailing = { id, name, button };
   $("re-form").reset();
@@ -129,11 +129,11 @@ function openMail(button, id, name) {
   $("re-to").focus();
 }
 function checkMail(left) { // left: the box was left, so a mistake can be pointed out
-  const wrong = mailWrong();
-  $("re-send").disabled = !mailTo().length || wrong.length > 0;
-  if (!wrong.length || left) {
-    $("re-note").textContent = wrong.length ? `Check this address: ${wrong[0]}` : "Use a comma between addresses";
-    $("re-note").classList.toggle("bad", wrong.length > 0);
+  const wrong = badAddress(mailTo());
+  $("re-send").disabled = !mailTo().length || Boolean(wrong);
+  if (!wrong || left) {
+    $("re-note").textContent = wrong ? `Check this address: ${wrong}` : "Use a comma between addresses";
+    $("re-note").classList.toggle("bad", Boolean(wrong));
   }
 }
 $("re-to").addEventListener("input", () => checkMail());

@@ -1,5 +1,16 @@
 /* Custom reports: the builder, four steps in one box */
 .in-custom .primary img { display: block; }
+/* The schedule pop-up */
+.sc.sch { width: min(480px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 48px); }
+.sr-about strong { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--text); }
+.sr-two { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; }
+.sch .oe-field > small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.sch .oe-field > small.bad { color: var(--error); }
+.sch .cz-seg button { height: 32px; }
+.pg-body .sr-next { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 4px; background: var(--bg-2); color: var(--text-2); }
+.sr-remove { margin-right: auto; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--error); }
+.sr-remove:hover { text-decoration: underline; }
+.sch .set-apply:disabled { background: var(--bg-3); }
 /* The list: Standard reports (reports.css), with a second column */
 .cr-heads { display: flex; justify-content: space-between; align-items: center; height: 40px; margin-bottom: 4px; padding: 0 32px 0 12px; border-radius: 4px; background: var(--bg-2); font-weight: 600; }
 .cr-heads span:last-child, .cr-row time { flex: 0 0 104px; }
@@ -13,18 +24,21 @@
 .cr-row { position: relative; }
 .cr-row .rep-item { padding-left: 12px; }
 .cr-row .rep-item > .row-label { flex: 1; }
-.cr-row .row-label i { display: inline-block; margin-left: 6px; vertical-align: -2px; }
+.cr-marks i { display: inline-block; margin-left: 6px; vertical-align: -2px; }
+.cr-marks img { width: 14px; height: 14px; }
+.cr-marks .off { opacity: .45; }
+#rep-list .cr-row .rep-item { padding-left: 8px; }
 .cr-row.renaming .row-label { visibility: hidden; }
 .cr-row .side-rename { inset: 2px auto 2px 4px; width: calc(100% - 152px); height: auto; }
 .cr-row time { color: var(--text-3); }
 .cr-dots { position: absolute; right: 2px; top: 4px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; opacity: 0; }
 .cr-row:is(:hover, .on) .rep-item { background: var(--bg-3); }
 .cr-row:is(:hover, .on) .cr-dots, .cr-dots:focus-visible { opacity: 1; }
-.cr-row:is(:hover, .on, :has(.cr-dots:focus-visible)) .rep-item img { visibility: hidden; }
+.cr-row:is(:hover, .on, :has(.cr-dots:focus-visible)) .rep-item > img { visibility: hidden; }
 .cr-dots:is(:hover, [aria-expanded="true"]) { background: var(--bg-icon); }
 @media (hover: none) {
   .cr-dots { opacity: 1; }
-  .cr-row .rep-item img { visibility: hidden; }
+  .cr-row .rep-item > img { visibility: hidden; }
 }
 .rb-top-steps { flex-shrink: 0; display: flex; justify-content: center; padding: 20px 24px; border-bottom: 1px solid var(--line); }
 .rb .cz-foot { justify-content: center; padding: 12px 24px; }

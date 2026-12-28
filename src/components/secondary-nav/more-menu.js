@@ -42,7 +42,7 @@ function pinRow(row) {
     unfold(to);
     growRow(row);
     row.querySelector(".side-item").focus({ preventScroll: true, focusVisible: false });
-    if (row.querySelector("[data-custom-report]")) drawCustomList(); // shows which ones are pinned
+    markReports(); // the report lists show which ones are pinned
   });
 }
 // The name turns into a text box in the same place. Enter or a click elsewhere saves, Esc cancels, and an empty name keeps the old one.
@@ -86,14 +86,14 @@ function renameRow(row) {
 function deleteRow(row) {
   const list = row.parentElement, after = row.nextElementSibling, [pinned, , kind] = pairOf(row), title = itemTitle(row), { chat: id } = row.querySelector(".side-item").dataset;
   const wasOpen = Boolean(id) && location.hash === `#ai/${id}`;
-  shrinkRow(row, () => { row.remove(); drawCustomList(); });
+  shrinkRow(row, () => { row.remove(); markReports(); });
   if (wasOpen) goTo("SIM AI"); // its page goes too: start fresh
   if (id) for (const place of Object.values(aiPlaces)) if (place.chat?.id === id) place.chat = null;
   showToast(kind === "chat" ? "Chat deleted" : `Removed from ${list.id === pinned ? "Pinned" : "Recent"}`, title, ["Undo", () => {
     list.insertBefore(row, after?.parentElement === list ? after : null);
     unfold(list);
     growRow(row);
-    drawCustomList();
+    markReports();
     if (wasOpen) goTo("SIM AI", id);
   }]);
 }
