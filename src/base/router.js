@@ -65,10 +65,25 @@ function showView(label) {
 // home: beside the Home menu. Without it, only a page of the open shortcut stays there.
 function goTo(label, sub = "", home = label !== "Home" && isShortcutPage(label, sub)) {
   const hash = addressOf(label, sub, home);
-  if (hash !== location.hash) history.pushState(null, "", hash || location.pathname + location.search);
-  syncView();
+  if (hash === location.hash) return syncView();
+  leaveFirst(() => {
+    history.pushState(null, "", hash || location.pathname + location.search);
+    syncView();
+  });
+}
+// Runs what leaves the page. With something unsaved on it (components/confirm/unsaved.js) it asks first.
+let leaving = false, goingBack = false, shownHash = location.hash;
+function leaveFirst(run) {
+  const question = !leaving && window.unsavedWork?.();
+  if (!question) return run();
+  showOverlay(null);
+  askFirst(question, () => {
+    leaving = true;
+    try { run(); } finally { leaving = false; }
+  });
 }
 function syncView() {
+  shownHash = location.hash;
   const [page, sub, detail] = route();
   showOverlay(null);
   showView(Object.keys(VIEWS).find((label) => VIEWS[label].hash === page) || "Home");
@@ -81,7 +96,11 @@ function syncView() {
   if (window.markShortcut) markShortcut();
   if (window.showLoading) showLoading();
 }
-window.addEventListener("popstate", syncView);
+window.addEventListener("popstate", () => { // the browser's Back and Forward
+  if (goingBack || location.hash === shownHash || !window.unsavedWork?.()) { goingBack = false; return syncView(); }
+  history.pushState(null, "", shownHash || location.pathname + location.search); // stay here until it is answered
+  leaveFirst(() => { goingBack = true; history.back(); });
+});
 // A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.
 for (const label of Object.keys(VIEWS)) railButton(label).addEventListener("click", () => {
   const phone = window.matchMedia("(max-width: 760px)").matches;

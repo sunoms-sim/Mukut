@@ -27,11 +27,12 @@ function checkAdd() { // says what is wrong, and Save waits for a good name
 function pauseOrder(on) {
   for (const b of document.querySelectorAll("#en-send, #en-draft, #od-actions :is(.set-apply, .od-convert), #od-tools button, .page-head .set-ai")) b.disabled = on;
 }
-function askToClose(leave) { // leave: the whole order is being closed, with the button in the page header
+const addFilled = () => Boolean(adding) && Object.entries(addValues()).some(([key, value]) => value && key !== "unit"); // the unit always has one
+function askToClose() {
+  if (!addFilled()) return closeAdd(true); // nothing to lose
   const { kind } = adding;
-  askFirst({ title: leave ? "Close without saving?" : `Close “${ADD_FORMS[kind].title}”?`, note: leave ? `The new ${kind} and this order are not saved.` : `The new ${kind} is not saved yet.`,
-    text: leave ? "If you close now, everything you entered on this page will be lost." : `If you close now, what you entered for the new ${kind} will be lost. Your order stays as it is.`,
-    yes: "Close", no: "Keep editing" }, () => { closeAdd(!leave); if (leave) closeOrder(); });
+  askFirst({ title: `Close “${ADD_FORMS[kind].title}”?`, note: `The new ${kind} is not saved yet.`, text: `If you close now, what you entered for the new ${kind} will be lost. Your order stays as it is.`,
+    yes: "Close", no: "Keep editing" }, () => closeAdd(true));
 }
 function openAdd(kind, field, typed) {
   const { title, fields } = ADD_FORMS[kind];
@@ -76,8 +77,3 @@ $("ad").addEventListener("change", (e) => { if (e.target.matches("select")) e.ta
 $("ad").addEventListener("submit", (e) => { e.preventDefault(); if (!$("ad-save").disabled) saveAdd(); });
 $("ad").addEventListener("click", (e) => { if (e.target.closest("[data-ad-close]")) askToClose(); });
 $("ad").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); askToClose(); } });
-document.querySelector(".page-head").addEventListener("click", (e) => { // before the buttons' own work
-  if (!adding || !e.target.closest("#en-close, #od-close, #od-back")) return;
-  e.stopPropagation();
-  askToClose(true);
-}, true);

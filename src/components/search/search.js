@@ -124,8 +124,10 @@ function openResult() {
 
 // Hand a question over to SIM AI, in a new chat.
 function ask(question) {
-  goTo("SIM AI");
-  sendMessage(question);
+  leaveFirst(() => {
+    goTo("SIM AI");
+    sendMessage(question);
+  });
 }
 
 addOverlay("Search", { el: box, icon: "nav-search", onOpen() { input.value = ""; render(); input.focus(); } });

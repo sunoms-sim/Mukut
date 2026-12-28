@@ -113,7 +113,7 @@ aiButton.addEventListener("click", (e) => {
 });
 $("oa-close").addEventListener("click", () => { setAppAi(false); aiButton.focus({ preventScroll: true }); });
 // The full SIM AI page, with the same conversation or the question typed so far
-$("oa-full").addEventListener("click", () => {
+$("oa-full").addEventListener("click", () => leaveFirst(() => {
   const { chat: current } = aiPlace, typed = $("oa-input").value, job = detachReply(aiPanel), about = panelAbout();
   goTo("SIM AI", current ? current.id : "");
   attachReply(job, mainChat);
@@ -123,7 +123,7 @@ $("oa-full").addEventListener("click", () => {
   }
   setPrompt(typed);
   setAiQuestion("");
-});
+}));
 $("oa-new").addEventListener("click", () => { aiPlace.tagged = false; showAiChat(null); setAiQuestion(""); $("oa-input").focus({ preventScroll: true }); });
 $("oa-history").addEventListener("click", () => { if ($("oa-history").getAttribute("aria-pressed") === "true") showAiChat(aiPlace.chat); else showAiHistory(); });
 $("oa-input").addEventListener("input", () => setAiQuestion($("oa-input").value));
