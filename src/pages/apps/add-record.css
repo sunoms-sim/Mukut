@@ -8,6 +8,10 @@
 .ad-body small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--error); }
 .ad-body small:empty { display: none; }
 .ad .set-apply:disabled { background: var(--bg-3); color: #a3a6a9; box-shadow: none; cursor: default; }
+.page-head :is(.set-apply, .od-convert, .set-ai):disabled, .od-tools button:disabled { border-color: var(--line); background: var(--bg-3); box-shadow: none; color: #a3a6a9; cursor: default; }
+.page-head .set-ai:disabled, .od-tools button:disabled { background: none; }
+:is(.page-head, .od-tools) button:disabled img { opacity: .5; }
+.page-head .set-apply:disabled img { filter: brightness(0); opacity: .35; }
 @media (prefers-reduced-motion: reduce) {
   .ad, .ad-scrim { transition: none; }
 }

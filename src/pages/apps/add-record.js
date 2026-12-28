@@ -23,6 +23,16 @@ function checkAdd() { // says what is wrong, and Save waits for a good name
   for (const note of $("ad").querySelectorAll("[data-ad-wrong]")) note.textContent = note.dataset.adWrong === "email" && document.activeElement?.dataset.ad === "email" ? "" : wrong[note.dataset.adWrong]; // not while the address is being typed
   $("ad-save").disabled = !name || Boolean(wrong.name || wrong.email);
 }
+// Nothing can be done with the order itself until the panel is closed
+function pauseOrder(on) {
+  for (const b of document.querySelectorAll("#en-send, #en-draft, #od-actions :is(.set-apply, .od-convert), #od-tools button, .page-head .set-ai")) b.disabled = on;
+}
+function askToClose(leave) { // leave: the whole order is being closed, with the button in the page header
+  const { kind } = adding;
+  askFirst({ title: leave ? "Close without saving?" : `Close “${ADD_FORMS[kind].title}”?`, note: leave ? `The new ${kind} and this order are not saved.` : `The new ${kind} is not saved yet.`,
+    text: leave ? "If you close now, everything you entered on this page will be lost." : `If you close now, what you entered for the new ${kind} will be lost. Your order stays as it is.`,
+    yes: "Close", no: "Keep editing" }, () => { closeAdd(!leave); if (leave) closeOrder(); });
+}
 function openAdd(kind, field, typed) {
   const { title, fields } = ADD_FORMS[kind];
   openOrderPanel(null);
@@ -37,6 +47,7 @@ function openAdd(kind, field, typed) {
   checkAdd();
   $("od-split").classList.add("ad-open");
   $("od-card").inert = true;
+  pauseOrder(true);
   $("ad").querySelector("input").focus({ preventScroll: true });
 }
 function closeAdd(focus) {
@@ -45,6 +56,7 @@ function closeAdd(focus) {
   adding = null;
   $("od-split").classList.remove("ad-open");
   $("od-card").inert = false;
+  pauseOrder(false);
   if (focus) addTarget(was)?.focus({ preventScroll: true });
 }
 function saveAdd() {
@@ -62,5 +74,10 @@ $("ad").addEventListener("input", checkAdd);
 for (const type of ["focusin", "focusout"]) $("ad").addEventListener(type, () => { if (adding) setTimeout(() => adding && checkAdd()); });
 $("ad").addEventListener("change", (e) => { if (e.target.matches("select")) e.target.closest(".oe-box").querySelector("span").textContent = e.target.value; });
 $("ad").addEventListener("submit", (e) => { e.preventDefault(); if (!$("ad-save").disabled) saveAdd(); });
-$("ad").addEventListener("click", (e) => { if (e.target.closest("[data-ad-close]")) closeAdd(true); });
-$("ad").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeAdd(true); } });
+$("ad").addEventListener("click", (e) => { if (e.target.closest("[data-ad-close]")) askToClose(); });
+$("ad").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); askToClose(); } });
+document.querySelector(".page-head").addEventListener("click", (e) => { // before the buttons' own work
+  if (!adding || !e.target.closest("#en-close, #od-close, #od-back")) return;
+  e.stopPropagation();
+  askToClose(true);
+}, true);
