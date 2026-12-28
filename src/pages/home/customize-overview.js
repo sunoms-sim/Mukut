@@ -61,31 +61,13 @@ $("ov").addEventListener("close", () => {
 for (const ul of $("ov-body").querySelectorAll("ul")) sortable(ul, "li", ".cz-grip", (from, to) => { moveIn(overviewDraft[ul.dataset.ovPart], from, to); showOverviewDraft(); });
 
 /* ---------- The ⋮ on each snapshot ---------- */
-const KPI_MENU = [["open", "View details"], ["ask", "Ask SIM AI"], ["export", "Export"], ["hide", "Hide"]];
-function exportKpi(k) {
-  const name = `${k.label}.csv`;
-  saveFile(name, csvText([["Month", k.unit === "percent" ? `${k.label} (%)` : `${k.label} (lakh taka)`], ...MONTHS.map((month, i) => [month, k.series[i]])]));
-  showToast(`${k.label} exported`, name);
-}
-function showKpi(label, on) {
-  const layout = copyLayout(overview);
-  layout.kpis.find(([name]) => name === label)[1] = on;
-  keepOverview(layout);
-  drawOverview(overview);
-}
 $("kpis").addEventListener("click", (e) => {
   const button = e.target.closest("[data-kpi]");
   if (!button) return;
   const k = KPIS.find((x) => x.label === button.dataset.kpi);
-  popMenu(button, `Options for ${esc(k.label)}`, KPI_MENU, (what) => {
-    if (what === "open") goTo(...k.open);
-    else if (what === "export") exportKpi(k);
-    else if (what === "ask") {
-      setPrompt(`Why did ${k.label.toLowerCase()} change?`);
-      document.querySelector(".body").scrollTop = 0;
-    } else {
-      showKpi(k.label, false);
-      showToast(`${k.label} is hidden`, "Turn it on again in Customize.", ["Undo", () => showKpi(k.label, true)]);
-    }
+  popMenu(button, `Options for ${esc(k.label)}`, [["open", "View details"], ["ask", "Ask SIM AI"]], (what) => {
+    if (what === "open") return goTo(...k.open);
+    setPrompt(`Why did ${k.label.toLowerCase()} change?`);
+    document.querySelector(".body").scrollTop = 0;
   }, e.detail === 0);
 });
