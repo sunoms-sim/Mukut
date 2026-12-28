@@ -83,7 +83,7 @@ function comparedPeriod(def) {
 /* ---------- The saved reports ---------- */
 const newReport = (source = "Sales") => ({
   name: "", source, period: "This year", from: `${REPORT_TODAY.slice(0, 4)}-01-01`, to: REPORT_TODAY, basis: "Accrual", compare: COMPARES[0], filters: [], rows: [...REPORT_SOURCES[source].rows], cols: [...REPORT_SOURCES[source].cols], sort: "",
-  show: { org: true, logo: true, time: true, mark: false, chart: true, total: true }, paper: "A4", turn: "Portrait", margins: { Top: 12, Bottom: 12, Left: 12, Right: 12 }, by: ME, date: REPORT_TODAY,
+  show: { org: true, logo: true, time: true, mark: false, chart: false, total: true }, paper: "A4", turn: "Portrait", margins: { Top: 12, Bottom: 12, Left: 12, Right: 12 }, by: ME, date: REPORT_TODAY,
 });
 const customReports = [
   { name: "Sales by customer", source: "Sales", rows: ["Customer"], cols: ["Revenue", "Gross profit", "Margin", "Share of revenue"], date: "2026-12-21" },
