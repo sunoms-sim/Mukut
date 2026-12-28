@@ -102,6 +102,6 @@ function deleteRow(row) {
 $("side").addEventListener("click", (e) => {
   const button = e.target.closest(".side-more"), row = button?.parentElement;
   if (!button) return;
-  const [favorites, , kind] = pairOf(row);
-  popMenu(button, itemTitle(row), [["favorite", favoriteLabel(row.parentElement.id === favorites)], ["rename", "Rename"], ...(kind === "chat" ? [["delete", "Delete", "danger"]] : [])], (what) => ({ favorite: favoriteRow, rename: renameRow, delete: deleteRow })[what](row), e.detail === 0, "wide"); // detail 0: opened with the keyboard
+  const [favorites, , kind] = pairOf(row), report = kind === "report" && sideReport(row.querySelector(".side-item"));
+  popMenu(button, itemTitle(row), [["favorite", favoriteLabel(row.parentElement.id === favorites)], ...(report ? scheduleOptions(report) : []), ["rename", "Rename"], ...(kind === "chat" ? [["delete", "Delete", "danger"]] : [])], (what) => ({ favorite: favoriteRow, rename: renameRow, delete: deleteRow, schedule: () => openSchedule(report), unschedule: () => unschedule(report) })[what](row), e.detail === 0, "wide"); // detail 0: opened with the keyboard
 });

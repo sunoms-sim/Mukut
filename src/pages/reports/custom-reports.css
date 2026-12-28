@@ -25,6 +25,10 @@
 .cr-row .rep-item { padding: 0 32px 0 12px; }
 .cr-row .rep-item > .row-label { flex: 1; }
 .cr-marks i { display: inline-block; margin-left: 6px; vertical-align: -2px; }
+.side-item .cr-marks { flex-shrink: 0; margin-left: auto; }
+@media (hover: hover) { /* the ⋮ button takes its place */
+  .side-row:is(:hover, .on, :has(:focus-visible)) .cr-marks { display: none; }
+}
 .cr-marks img { width: 14px; height: 14px; }
 .cr-marks .off { opacity: .45; }
 #rep-list .cr-row .rep-item { padding-left: 8px; }

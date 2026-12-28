@@ -90,16 +90,24 @@ function schedulesChanged() { aiLists.scheduled.draw(); markReports(); }
 
 /* ---------- The rows ---------- */
 const reportRow = (r, extra = "") => `<div class="cr-row" ${r.id ? `data-id="${r.id}"` : `data-name="${esc(r.name)}"`}><button type="button" class="rep-item"${r.id ? "" : ` data-report="${esc(r.name)}"`}><span class="row-label">${esc(r.name)}<span class="cr-marks"></span></span>${extra}</button><button type="button" class="cr-dots" aria-label="More for ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}</button></div>`;
+const sideReport = ({ dataset: d }) => (d.customReport ? customReports.find((r) => r.id === d.customReport) : standardReport(d.report)); // of a line under Favorites
 const reportOf = (row) => (row.dataset.id ? customReports.find((r) => r.id === row.dataset.id) : standardReport(row.dataset.name));
 function markReports() { // the small icons after the names: favorite, scheduled
+  const clockMark = (t) => (t ? `<i title="${t.on ? "Sent by email" : "Schedule paused"}: ${esc(whenSent(t))}" class="${t.on ? "" : "off"}">${icon("clock")}</i>` : "");
+  for (const item of document.querySelectorAll("#rep-favorites .side-item")) {
+    const r = sideReport(item);
+    item.querySelector(".cr-marks")?.remove();
+    if (r && scheduleOf(r)) item.insertAdjacentHTML("beforeend", `<span class="cr-marks">${clockMark(scheduleOf(r))}</span>`);
+  }
   for (const row of document.querySelectorAll(".rep .cr-row")) {
     const r = reportOf(row), t = r && scheduleOf(r);
-    row.querySelector(".cr-marks").innerHTML = r ? (isFavorite(r) ? `<i title="In Favorites">${icon("star")}</i>` : "") + (t ? `<i title="${t.on ? "Sent by email" : "Schedule paused"}: ${esc(whenSent(t))}" class="${t.on ? "" : "off"}">${icon("clock")}</i>` : "") : "";
+    row.querySelector(".cr-marks").innerHTML = r ? (isFavorite(r) ? `<i title="In Favorites">${icon("star")}</i>` : "") + clockMark(t) : "";
   }
 }
+const scheduleOptions = (r) => (scheduleOf(r) ? [["schedule", "Edit schedule"], ["unschedule", "Remove schedule"]] : [["schedule", "Create a schedule"]]); // also in the ⋮ menu of Favorites
 const REPORT_ACTIONS = { favorite: favoriteReport, schedule: openSchedule, unschedule };
 function openReportMenu(dots, r, more, byKey) { // more: { action: [label, function, class] } after Favorites and Schedule
-  popMenu(dots, `Options for ${r.name}`, [["favorite", favoriteLabel(isFavorite(r))], ...(scheduleOf(r) ? [["schedule", "Edit schedule"], ["unschedule", "Remove schedule"]] : [["schedule", "Create a schedule"]]), ...Object.entries(more).map(([what, [label, , tone]]) => [what, label, tone])], (what) => (more[what]?.[1] ?? REPORT_ACTIONS[what])(r), byKey, "wide");
+  popMenu(dots, `Options for ${r.name}`, [["favorite", favoriteLabel(isFavorite(r))], ...scheduleOptions(r), ...Object.entries(more).map(([what, [label, , tone]]) => [what, label, tone])], (what) => (more[what]?.[1] ?? REPORT_ACTIONS[what])(r), byKey, "wide");
 }
 $("rep-list").addEventListener("click", (e) => { const dots = e.target.closest(".cr-dots"); if (dots) openReportMenu(dots, reportOf(dots.parentElement), {}, e.detail === 0); });
 drawReports();
