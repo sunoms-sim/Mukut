@@ -72,7 +72,7 @@ const ORDER_IMPORT = {
 const orderGot = ([, , , , , status, got]) => `<span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span>`;
 const orderList = makeTable($("po-page-view"), {
   id: "po", noun: "order", items: () => ORDERS, idOf: (o) => o[0], text: (o) => `${o[0]} ${o[1]} ${o[4]} ${o[5]}`, page: () => shownPage, sum: (o) => o[7], none: () => "No orders yet. Click Add to create one.",
-  tickWidth: [39, 38], actionColumn: { w: [81, 84] }, filters: ["Status", "Vendor", "Warehouse"], groups: ["Status", "Vendor", "Warehouse"], sort: NEWEST,
+  tickWidth: [39, 38], actionColumn: { w: [107, 107] }, filters: ["Status", "Vendor", "Warehouse"], groups: ["Status", "Vendor", "Warehouse"], sort: NEWEST,
   columns: [
     column("PO no.", "text", (o) => o[0], { w: [111, 104] }),
     column("Vendor", "pick", (o) => o[1], { w: [190, 148], cls: "c-strong" }),

@@ -153,7 +153,10 @@ function makeTable(root, spec) {
   const shownColumns = () => view.layout.columns.filter(([, on]) => on).map(([name]) => name);
 
   /* Columns: widths, and the ones that stay in view */
-  const widthOf = (name) => view.layout.widths[name] ?? (byName.get(name) ?? spec.actionColumn).w[tightTable.matches ? 1 : 0];
+  const widthOf = (name) => {
+    const first = (byName.get(name) ?? spec.actionColumn).w[tightTable.matches ? 1 : 0], chosen = view.layout.widths[name] ?? first;
+    return name === ACTION ? Math.max(first, chosen) : chosen; // the button and ⋮ always fit
+  };
   function drawWidths() {
     const names = shownColumns(), cols = [spec.tickWidth[tightTable.matches ? 1 : 0], ...names.map((name, i) => widthOf(name) + (phoneTable.matches ? (i ? 0 : 12) : i === names.length - 1 && name !== ACTION && !view.layout.widths[name] ? 14 : 0))]; // a pinned column has more space beside it
     find("colgroup").innerHTML = cols.map((w) => `<col style="width:${w}px" />`).join("");

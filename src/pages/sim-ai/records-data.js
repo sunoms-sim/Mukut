@@ -76,13 +76,13 @@ const byName = (key) => (x) => x[key];
 const AI_PAGES = {
   scheduled: {
     title: "Scheduled tasks", action: "New task", noun: "task", items: tasks, start: () => ({ ...TASK, name: "", about: "", agent: "", repeat: "", time: "09:00", results: ["Answer ready"], answer: ["This task has not run yet."] }),
-    tickWidth: [38.5, 38.5], actionColumn: { w: [88.5, 88.5] }, sort: { by: "Task ID", up: false },
+    tickWidth: [38.5, 38.5], actionColumn: { w: [107, 107] }, sort: { by: "Task ID", up: false },
     columns: [
       column("Task ID", "text", byName("id"), { w: [96.5, 96.5] }),
       column("Task", "text", byName("name"), { w: [208, 208], cls: "c-strong" }),
       column("Agent", "pick", byName("agent"), { w: [119.5, 119.5] }),
       column("Repeats", "pick", byName("repeat"), { w: [166.5, 166.5] }),
-      column("Next run", "date", (t) => +(nextRun(t) ?? 8e15), { day: (t) => nextRun(t)?.toLocaleDateString("en-CA") ?? null, show: (t) => (nextRun(t) ? whenText(nextRun(t)) : "—"), out: (t) => (nextRun(t) ? `${dayOf(nextRun(t))} ${timeOf(nextRun(t))}` : ""), w: [140.5, 140.5] }),
+      column("Next run", "date", (t) => +(nextRun(t) ?? 8e15), { day: (t) => nextRun(t)?.toLocaleDateString("en-CA") ?? null, show: (t) => (nextRun(t) ? whenText(nextRun(t)) : "—"), out: (t) => (nextRun(t) ? `${dayOf(nextRun(t))} ${timeOf(nextRun(t))}` : ""), w: [140.5, 151.5] }),
       column("Last run", "pick", lastState, { show: (t) => pill(lastState(t)), w: [104, 104] }),
       column("Status", "pick", stateOf, { show: (t) => pill(stateOf(t)), w: [78, 78] }),
     ],
@@ -96,7 +96,7 @@ const AI_PAGES = {
   },
   prompts: {
     title: "Prompt library", action: "New prompt", noun: "prompt", items: prompts, start: () => ({ name: "", about: "", group: "", by: ME, used: 0 }),
-    tickWidth: [38.5, 38.5], actionColumn: { w: [73, 73] }, sort: { by: "Prompt ID", up: true },
+    tickWidth: [38.5, 38.5], actionColumn: { w: [100, 100] }, sort: { by: "Prompt ID", up: true },
     columns: [
       column("Prompt ID", "text", byName("id"), { w: [86, 86] }),
       column("Title", "text", byName("name"), { w: [197.5, 197.5], cls: "c-strong" }),

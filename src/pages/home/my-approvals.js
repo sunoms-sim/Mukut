@@ -58,7 +58,7 @@ const REQUEST_IMPORT = {
 };
 const requestList = makeTable($("rq-page"), {
   id: "rq", noun: "request", items: () => REQUESTS, idOf: (r) => r.no, text: (r) => `${r.no} ${r.title} ${r.type} ${r.by} ${r.status}`, page: () => "my-approvals", sum: (r) => r.amount, none: () => "Nothing here right now.",
-  tickWidth: [43, 38.5], actionColumn: { w: [90, 99] }, filters: ["Type", "Requested by", "Status"], groups: ["Type", "Requested by", "Status"], sort: { by: "Submitted", up: false },
+  tickWidth: [43, 38.5], actionColumn: { w: [125, 125] }, filters: ["Type", "Requested by", "Status"], groups: ["Type", "Requested by", "Status"], sort: { by: "Submitted", up: false },
   columns: [
     column("Request", "text", (r) => r.no, { w: [121, 119.5] }),
     column("Title", "text", (r) => r.title, { w: [209, 207], cls: "c-strong" }),

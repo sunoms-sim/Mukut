@@ -61,8 +61,11 @@ tr[data-id]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 .po .fz-r { right: 0; }
 .po tbody :is(.fz-t, .fz-l, .fz-r) { z-index: 1; }
 .po thead :is(.fz-t, .fz-l, .fz-r) { z-index: 3; background: var(--bg-2); }
-.po .c-action { padding-right: 0; }
-.tb-wide .fz-r { padding-left: 10px; }
+.po .c-action { padding-right: 12px; }
+.c-action .po-do { gap: 8px; }
+.c-action .po-dots { padding: 4px; }
+#rq-page .c-action .po-view { min-width: 69px; } /* View as wide as Approve, so the dots line up */
+.tb-wide .fz-r { padding-left: 12px; }
 .tb-shade { position: absolute; z-index: 3; top: 0; width: 8px; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .tb-shade.on { opacity: 1; }
 .tb-shade[data-shade="left"] { background: linear-gradient(90deg, #0f172914, #0f172900); }
