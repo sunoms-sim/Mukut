@@ -1,0 +1,51 @@
+/* The list and the calendar under a form field (picker.js) */
+:is(.oe-box, .pl-filter) > :is(select, input[type="date"]) { pointer-events: none; } /* the box opens ours, not the browser's */
+.oe-box:has(> :is(select, input[type="date"])), .pl-filter { cursor: pointer; }
+.fp-on { outline: 2px solid var(--focus); outline-offset: -1px; }
+.oe-box > img { transition: transform .15s; }
+.oe-box.fp-on:has(> select) > img:last-of-type { transform: rotate(180deg); }
+.fp { position: fixed; z-index: 8; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); box-shadow: 0 1px 2px #0f172914, 0 8px 24px #0f17291f; font-size: 14px; line-height: 20px; color: var(--text-2); animation: side-menu-in .14s ease-out; }
+.fp-find { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 41px; padding: 0 12px; border-bottom: 1px solid var(--line); cursor: text; }
+.fp-find input { flex: 1; min-width: 0; outline: 0; font: inherit; color: var(--text); }
+.fp-find input::placeholder { color: var(--text-3); opacity: 1; }
+.fp-list { flex: 0 1 auto; min-height: 0; max-height: 288px; padding: 4px; overflow-y: auto; outline: 0; }
+.fp-list > div { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+.fp-list .at { background: var(--bg-2); color: var(--text); }
+.fp-list [aria-selected="true"] { font-weight: 500; color: var(--text); }
+.fp-list [aria-disabled="true"] { background: none; color: #a3a6a9; cursor: default; }
+.fp-list span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-list small { display: block; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+.fp-list em { font-style: normal; font-size: 12px; font-weight: 400; color: var(--text-3); }
+.fp-list b { flex-shrink: 0; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #eef2f5; font-weight: 600; color: var(--text); }
+.fp-list :is(img, i) { flex-shrink: 0; width: 16px; height: 16px; }
+.fp-list p { padding: 24px 8px; text-align: center; color: var(--text-3); overflow-wrap: anywhere; }
+.fp-foot { flex-shrink: 0; display: flex; padding: 4px; border-top: 1px solid var(--line); }
+.fp-foot button { height: 28px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--link); }
+.fp-foot button:hover:not(:disabled) { background: var(--bg-2); }
+.fp-foot button:disabled { color: #a3a6a9; cursor: default; }
+.fp button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.fp-days { width: 284px; overflow-y: auto; }
+.fp-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 4px; }
+.fp-title { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: 4px; font-weight: 600; color: var(--text); }
+.fp-title img { transition: transform .15s; }
+.fp-title[aria-expanded="true"] img { transform: rotate(180deg); }
+.fp-turn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; }
+.fp-turn:first-child img { transform: rotate(180deg); }
+.fp :is(.fp-title, .fp-turn):hover { background: var(--bg-2); }
+.fp-week, .fp-grid { flex-shrink: 0; display: grid; grid-template-columns: repeat(7, 36px); justify-content: center; }
+.fp-week span { height: 28px; font-size: 11px; font-weight: 700; line-height: 28px; letter-spacing: .02em; text-align: center; color: var(--text-3); }
+.fp-grid { padding-bottom: 12px; }
+.fp-grid button { height: 36px; border-radius: 4px; text-align: center; color: var(--text); }
+.fp-months { flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 16px 12px; }
+.fp-months button { height: 52px; border-radius: 4px; text-align: center; color: var(--text); }
+.fp :is(.fp-grid, .fp-months) button:hover { background: var(--bg-2); }
+.fp-grid .out { color: #a3a6a9; }
+.fp-grid [aria-current="date"] { position: relative; font-weight: 700; }
+.fp-grid [aria-current="date"]::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.fp :is(.fp-grid, .fp-months) [aria-pressed="true"] { background: var(--brand); font-weight: 600; color: #fff; }
+.fp :is(.fp-grid, .fp-months) button:disabled { background: none; color: #c9cbcd; cursor: default; }
+.fp-today { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .fp { animation: none; }
+  .oe-box > img, .fp-title img { transition: none; }
+}

@@ -9,7 +9,7 @@ const writing = (el) => el.isContentEditable || (el.matches("input, textarea") &
 document.addEventListener("keydown", (e) => {
   if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || writing(e.target)) return;
   const letter = (/^[a-z]$/i.test(e.key) ? e.key : e.code.replace("Key", "")).toUpperCase(); // the key's place, on a keyboard in another language
-  if (!["E", "S", "D"].includes(letter) || document.querySelector("dialog[open], .side-menu")) return;
+  if (!["E", "S", "D"].includes(letter) || document.querySelector("dialog[open], .side-menu, .fp")) return;
   const button = [...document.querySelectorAll(`.od-tools [${keyOf(letter)}]`)].find((b) => b.offsetParent && !b.closest("[inert]"));
   if (!button) return;
   e.preventDefault();

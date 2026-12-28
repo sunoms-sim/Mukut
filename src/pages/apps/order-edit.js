@@ -3,14 +3,14 @@ let orderDraft = null;
 const plainNumber = (text) => Number(String(text).replace(/[^\d.]/g, "")) || 0;
 
 const editBox = (label, content, more = "") => `<div class="oe-field ${more}"><span>${label}</span>${content}</div>`;
-const editSelect = (key, choices, value, lead = "", none = "") => `<label class="oe-box${value ? "" : " oe-empty"}">${lead}<span>${esc(value || none)}</span>${icon("oe-chevron")}<select data-oe="${key}" aria-label="${key === "terms" ? "Payment Terms" : key[0].toUpperCase() + key.slice(1)}">${none ? `<option value="">${none}</option>` : ""}${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
-const dateBox = (key, label, value) => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${value ? shortDate(value) : "Select date"}</span>${icon("oe-date")}<input type="date" data-oe="${key}" value="${value}" aria-label="${label}" /></label>`;
+const editSelect = (key, choices, value, lead = "", none = "", more = "") => `<label class="oe-box${value ? "" : " oe-empty"}">${lead}<span>${esc(value || none)}</span>${icon("oe-chevron")}<select data-oe="${key}"${more} aria-label="${key === "terms" ? "Payment Terms" : key[0].toUpperCase() + key.slice(1)}">${none ? `<option value="">${none}</option>` : ""}${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+const dateBox = (key, label, value) => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${value ? shortDate(value) : "Select date"}</span>${icon("oe-date")}<input type="date" data-oe="${key}" value="${value}"${inEntry ? "" : " required"} aria-label="${label}" /></label>`;
 const editDate = (key, label, value) => editBox(label, dateBox(key, label, value));
 const editText = (key, label, value) => editBox(label, `<textarea class="oe-box" data-oe="${key}" rows="3" aria-label="${label}" placeholder="Enter ${label.toLowerCase()}">${esc(value)}</textarea>`);
 // The same fields as on the details page, in the same places. Used for a new order and for editing one.
 const editInfo = (o) => {
   const none = (text) => (inEntry ? text : ""); // a saved order always has a value
-  return `<div class="oe-row">${editBox("Vendor <i>*</i>", editSelect("vendor", VENDORS, o.vendor, o.vendor ? `<b>${esc(o.vendor[0])}</b>` : icon("search-line"), none("Select record")))}</div>
+  return `<div class="oe-row">${editBox("Vendor <i>*</i>", editSelect("vendor", VENDORS, o.vendor, o.vendor ? `<b>${esc(o.vendor[0])}</b>` : icon("search-line"), none("Select record"), " data-search data-avatar"))}</div>
   <div class="od-rest"><div><div class="oe-row">${editDate("date", "PO date", o.date)}${editDate("delivery", "Expected delivery", o.delivery)}</div>
     <div class="oe-row">${editBox("Payment Terms", editSelect("terms", ORDER_CHOICES.terms, o.terms, "", none("Select terms")))}${editBox("Category", editSelect("category", ORDER_CHOICES.category, o.category, "", none("Select category")))}</div>
     <div class="oe-row">${editText("billing", "Billing Address", o.billing)}${editText("shipping", "Delivery Address", o.shipping)}</div></div></div>`;
@@ -21,7 +21,7 @@ const lineInput = (key, label, at, value, hint, text = false) => `<input class="
 const LINE_COLUMNS = {
   no: { name: "No.", width: 56, cell: (l, i, at) => `<span class="oe-plain">${at + 1}</span>` },
   category: { name: "Category", width: 120, cell: (l, i) => `<span class="oe-plain">${i ? "Packaging" : "—"}</span>` },
-  item: { name: "Item", locked: true, width: 300, cell: (l, i, at) => `<label class="oe-box${i ? "" : " oe-empty"}"><span>${esc(i ? i.name : "Select item")}</span>${icon("oe-chevron")}<select data-oe-line="item" aria-label="Item ${at + 1}">${i ? "" : '<option value="" selected>Select item</option>'}${ITEMS.map((x) => `<option${x === i ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>${i ? `<small>${esc(i.spec)} · ${i.code}</small>` : ""}` },
+  item: { name: "Item", locked: true, width: 300, cell: (l, i, at) => `<label class="oe-box${i ? "" : " oe-empty"}"><span>${esc(i ? i.name : "Select item")}</span>${icon("oe-chevron")}<select data-oe-line="item" data-search aria-label="Item ${at + 1}">${i ? "" : '<option value="" selected>Select item</option>'}${ITEMS.map((x) => `<option${x === i ? " selected" : ""} data-note="${esc(`${x.spec} · ${x.code}`)}" data-end="${taka(x.price)}">${esc(x.name)}</option>`).join("")}</select></label>${i ? `<small>${esc(i.spec)} · ${i.code}</small>` : ""}` },
   qty: { name: "Quantity", head: "Qty", width: 146, right: true, cell: (l, i, at) => lineInput("qty", "Quantity", at, l.qty ? qtyText(l) : "", "Qty") + (i ? `<small>On hand: ${i.onHand}</small>` : "") },
   unit: { name: "Unit", width: 72, cell: (l, i) => `<span class="oe-plain">${i ? i.unit : "—"}</span>` },
   price: { name: "Rate", head: "Unit price", width: 156, right: true, cell: (l, i, at) => lineInput("price", "Unit price", at, l.price ? taka(l.price) : "", "0.00") + (i ? `<small>Last PO ${taka(i.last)}</small>` : "") },
@@ -150,12 +150,10 @@ $("od-page").addEventListener("click", (e) => {
     $("od-totals").innerHTML = editTotals(orderDraft);
     return $("od-totals").querySelector(`[data-oe-type="${oeType}"][data-value="${value}"]`).focus({ preventScroll: true });
   }
-  const date = e.target.closest('input[type="date"]'), remove = e.target.closest("[data-oe-remove]");
-  if (date) { try { date.showPicker(); } catch { /* typing the date still works */ } }
-  else if (remove) orderDraft.lines.splice(+remove.closest("tr").dataset.line, 1);
+  const remove = e.target.closest("[data-oe-remove]");
+  if (remove) orderDraft.lines.splice(+remove.closest("tr").dataset.line, 1);
   else if (e.target.closest("[data-oe-add]")) orderDraft.lines.push({ ...BLANK_LINE });
   else return;
-  if (date) return;
   showOrderTab(orderTab);
   const rows = $("od-panel").querySelectorAll('[data-oe-line="item"]');
   rows[rows.length - 1].focus({ preventScroll: Boolean(remove) });

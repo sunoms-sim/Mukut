@@ -74,7 +74,7 @@ const builderPaper = paperView($("rb-view"), "Report preview", `<small id="rb-no
 
 const rbField = (label, html, note = "") => `<div class="oe-field"><span>${label}</span>${html}${note && `<small>${note}</small>`}</div>`;
 const rbSeg = (label, key, choices, value) => `<div class="cz-seg" role="radiogroup" aria-label="${label}">${choices.map((c) => `<button type="button" role="radio" aria-checked="${c === value}" data-rb-set="${key}" data-value="${c}">${c}</button>`).join("")}</div>`;
-const rbDate = (label, key, value) => `<label class="oe-box"><span>${shortDate(value)}</span>${icon("oe-date")}<input type="date" data-rb="${key}" value="${value}" min="2025-01-01" max="${REPORT_TODAY}" aria-label="${label}" /></label>`;
+const rbDate = (label, key, value) => `<label class="oe-box"><span>${shortDate(value)}</span>${icon("oe-date")}<input type="date" data-rb="${key}" value="${value}" required min="2025-01-01" max="${REPORT_TODAY}" aria-label="${label}" /></label>`;
 const rbChips = (label, kind, choices, on, full) => `<div class="rb-chips" role="${kind === "row" ? "radiogroup" : "group"}" aria-label="${label}">${choices.map((c) => `<button type="button" role="${kind === "row" ? "radio" : "checkbox"}" aria-checked="${on.includes(c)}" data-rb-chip="${kind}" data-value="${c}"${full && !on.includes(c) ? " disabled" : ""}><i>${icon("me-check")}</i>${c}</button>`).join("")}</div>`;
 const rbHead = (title, text) => `<div class="rb-head"><h2>${title}</h2><p>${text}</p></div>`;
 const rbMore = (html) => `<details class="rb-more" data-step="${builder.step}"${builder.more[builder.step] ? " open" : ""}><summary>${icon("rep-chevron")}More options</summary><div>${html}</div></details>`;
