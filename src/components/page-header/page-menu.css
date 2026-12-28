@@ -1,4 +1,4 @@
-/* The More menu in the page header, its Import and Send feedback pop-ups, and the printed sheet */
+/* The More menu in the page header, its Send feedback pop-up (.pg-drop and .pg-link are also in Import), and the printed sheet */
 .side-menu.pg-menu { width: 152px; }
 .sc.pg { width: min(480px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 48px); }
 .pg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px; overflow-y: auto; }
@@ -11,7 +11,6 @@
 .pg-drop input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
 .pg-drop strong { max-width: 100%; font-weight: 600; overflow-wrap: anywhere; }
 .pg-drop small { font-size: 12px; line-height: 16px; color: var(--text-3); }
-.pg-drop.good small { color: var(--success); }
 .pg-drop.bad small { color: var(--error); }
 .pg .cz-seg { flex: none; }
 .pg .cz-seg button { height: 32px; }

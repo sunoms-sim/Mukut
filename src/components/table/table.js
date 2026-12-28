@@ -3,6 +3,20 @@
 // Which columns show, their order and width, frozen columns and rows per page are remembered in this browser, for each page.
 const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
 const plural = (n, noun) => `${n.toLocaleString("en-IN")} ${noun}${n === 1 ? "" : "s"}`;
+function csvText(lines) {
+  const cell = (v) => { // a leading = + - @ would run as a formula in Excel
+    const s = String(v ?? ""), safe = typeof v === "string" && /^[=+\-@\t]/.test(s) ? `'${s}` : s;
+    return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  return "\ufeff" + lines.map((line) => line.map(cell).join(",")).join("\r\n");
+}
+function saveFile(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 const ACTION = "Action", PAGE_SIZES = [8, 16, 32, 64], PAGE_SIZE = 16; // rows per page
 const tightTable = matchMedia("(max-width: 1500px)"), phoneTable = matchMedia("(max-width: 760px)");
 const tables = [];
@@ -85,7 +99,7 @@ addEventListener("popstate", () => closeTablePop());
 /* ---------- The table ---------- */
 // spec: id (of its parts), noun, items(), idOf(x), columns, filters and groups (column names), sort {by, up},
 //   button(x) (its label), press(x, row) for that button, open(x) for a row, more(x) and act(x, what, row) for its menu,
-//   bulk and actAll(items, what) for ticked rows, sum(x) in taka, page() for what is remembered, none() for an empty list
+//   importing: what Import takes (components/import/import.js), bulk and actAll(items, what) for ticked rows, sum(x) in taka, page() for what is remembered, none() for an empty list
 function makeTable(root, spec) {
   const names = [...spec.columns.map((c) => c.name), ACTION], byName = new Map(spec.columns.map((c) => [c.name, c]));
   const view = { filters: {}, added: [], find: "", group: "", folded: new Set(), sort: { ...spec.sort }, page: 1, picked: new Set(), layout: null };
@@ -300,23 +314,11 @@ function makeTable(root, spec) {
 
   /* Export: what the filters show, or the ticked rows, with the columns as they are on screen */
   const dataColumns = () => shownColumns().filter((n) => n !== ACTION).map((n) => byName.get(n));
-  function saveCsv(name, lines) {
-    const cell = (v) => { // a leading = + - @ would run as a formula in Excel
-      const s = String(v ?? ""), safe = typeof v === "string" && /^[=+\-@\t]/.test(s) ? `'${s}` : s;
-      return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-    };
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\ufeff", lines.map((line) => line.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
   function exportCsv(list = visible()) {
     const cols = dataColumns(), name = `${spec.page()}.csv`;
-    saveCsv(name, [cols.map((c) => c.name), ...list.map((x) => cols.map((c) => c.out(x)))]);
+    saveFile(name, csvText([cols.map((c) => c.name), ...list.map((x) => cols.map((c) => c.out(x)))]));
     showToast(`${plural(list.length, spec.noun)} exported`, name);
   }
-  const template = () => saveCsv(`${spec.page()}-template.csv`, [spec.columns.map((c) => c.name)]); // for Import
   function printList(title) { // every page of the list, as filtered, sorted and grouped
     const cols = dataColumns(), list = visible(), text = document.createElement("i"), filters = Object.keys(view.filters).filter(isOn).map(chipText);
     const cell = (html) => { text.innerHTML = html; return `<td>${esc(text.textContent.trim())}</td>`; };
@@ -463,7 +465,7 @@ function makeTable(root, spec) {
   view.layout = loadLayout();
   const api = {
     root, scroll, rows, draw, reset, load, exportCsv, customize, spec, view,
-    template, print: printList,
+    print: printList,
   };
   tables.push(api);
   draw();

@@ -30,6 +30,32 @@ const REQUEST_PAGES = { "Purchase order": "purchase-orders", Bill: "bills", "Exp
 const isDone = (r) => r.status === "Approved" || r.status === "Rejected";
 const requestDate = (d) => shortDate(d).replace(/^0/, "");
 const requestStatus = (r) => `<span class="po-status" style="--dot:${REQUEST_DOT[r.status]}">${r.status}</span>`;
+const REQUEST_STEPS = { "Purchase order": 3, Requisition: 3 }; // people who approve; 2 for the others
+const REQUEST_IMPORT = {
+  sort: { by: "Submitted", up: false },
+  fields: [
+    ["Request", "text", { need: true, unique: true, aka: ["Request no", "Request number", "Number"], check: /^[a-z][a-z0-9 -]*\d{4}$/i, hint: "Write it like EXP-2026-0320" }],
+    ["Title", "text", { need: true, aka: ["Subject", "Description"] }],
+    ["Type", "pick", { need: true, aka: ["Request type"], choices: Object.keys(REQUEST_PAGES) }],
+    ["Requested by", "text", { need: true, aka: ["Requester", "Employee"] }],
+    ["Submitted", "date", { need: true, aka: ["Date", "Submitted on", "Request date"] }],
+    ["Status", "pick", { choices: Object.keys(REQUEST_DOT), dot: REQUEST_DOT }],
+    ["Amount", "number", { need: true, money: true, aka: ["Total", "Total amount"] }],
+  ],
+  make: (v) => {
+    const steps = REQUEST_STEPS[v.Type] ?? 2, status = v.Status ?? "Pending";
+    return { no: v.Request, title: v.Title, type: v.Type, by: v["Requested by"], date: v.Submitted, status, step: status === "Approved" ? steps : 1, steps, amount: v.Amount };
+  },
+  sample: [
+    ["Request Number", "Description", "Request Type", "Employee", "Request Date", "Amount", "Department"],
+    ["EXP-2026-0322", "Sales visit · Sylhet", "Expense claim", "Tanvir Hasan", "14/12/2026", "22,400.00", "Sales"],
+    ["PR-2026-0099", "Safety gloves · Tongi plant", "Requisition", "Kamrul Islam", "14/12/2026", "38,500.00", "Production"],
+    ["EXP-2026-0321", "Courier charges · Dhaka HQ", "Travel", "Sabbir Ahmed", "13/12/2026", "6,850.00", "Admin"],
+    ["BILL-2026-1190", "Internet service · Dhaka HQ", "Bill", "Fatema Begum", "13/12/2026", "45,000.00", "IT"],
+    ["PR-2026-0098", "Printer toner · Gazipur", "Requisition", "Nusrat Jahan", "12/12/2026", "Not sure", "Admin"],
+    ["PO-2026-0453", "Shrink film · Gazipur line 1", "Purchase order", "Rahim Uddin", "12/12/2026", "1,96,000.00", "Purchase"],
+  ],
+};
 const requestList = makeTable($("rq-page"), {
   id: "rq", noun: "request", items: () => REQUESTS, idOf: (r) => r.no, text: (r) => `${r.no} ${r.title} ${r.type} ${r.by} ${r.status}`, page: () => "my-approvals", sum: (r) => r.amount, none: () => "Nothing here right now.",
   tickWidth: [43, 38.5], actionColumn: { w: [90, 99] }, filters: ["Type", "Requested by", "Status"], groups: ["Type", "Requested by", "Status"], sort: { by: "Submitted", up: false },
@@ -43,7 +69,7 @@ const requestList = makeTable($("rq-page"), {
     column("Approval", "pick", (r) => `Step ${r.step} of ${r.steps}`, { w: [121, 71], cls: "c-small" }),
     column("Amount", "number", (r) => r.amount, { show: (r) => taka(r.amount), w: [137, 103], cls: "c-amount" }),
   ],
-  button: (r) => (isDone(r) ? "View" : "Approve"), press: (r, row) => (isDone(r) ? openRequest(r) : decideRequests([r], "Approved", row)), open: (r) => openRequest(r),
+  importing: REQUEST_IMPORT, button: (r) => (isDone(r) ? "View" : "Approve"), press: (r, row) => (isDone(r) ? openRequest(r) : decideRequests([r], "Approved", row)), open: (r) => openRequest(r),
   more: (r) => [["view", "View"], ...(isDone(r) ? [] : [["Approved", "Approve"], ["Rejected", "Reject", "danger"]])],
   act: (r, what, row) => (what === "view" ? openRequest(r) : decideRequests([r], what, row)),
   bulk: (list) => (list.every(isDone) ? [] : [["Approved", "Approve"], ["Rejected", "Reject", "danger"]]),

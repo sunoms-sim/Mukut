@@ -23,7 +23,8 @@ src/
   components/         Parts that appear on more than one page
     primary-nav/        Icon rail on the far left
     secondary-nav/      Menu beside it: collapse, Apps menu, Shortcuts, ⋮ menu
-    page-header/        Title, breadcrumb, AI button, actions, More menu (export, import, print, feedback)
+    page-header/        Title, breadcrumb, AI button, actions, More menu (export, print, feedback)
+    import/             Import in three steps: upload, match columns, review
     table/              The table every list uses: filters, sorting, paging, export
     customization-panel/  Columns panel
     ai-panel/           SIM AI beside a list or an order

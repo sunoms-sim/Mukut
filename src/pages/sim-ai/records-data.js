@@ -113,4 +113,39 @@ const AI_PAGES = {
     actions: () => [["use", "Use prompt", true]], save: "Save prompt", saved: ["Prompt saved", (p) => p.name || "You can find it in the Prompt library."],
   },
 };
+/* ---------- Import: what the files can hold ---------- */
+const nextRecordId = (list, head, width) => `${head}-${String(Math.max(0, ...list.map((x) => +x.id.split("-")[1])) + 1).padStart(width, "0")}`;
+AI_PAGES.scheduled.importing = {
+  fields: [
+    ["Task", "text", { need: true, aka: ["Task name", "Name"] }],
+    ["What it does", "text", { need: true, aka: ["Instructions", "Description"] }],
+    ["Agent", "pick", { need: true, choices: AGENTS }],
+    ["Repeats", "pick", { need: true, aka: ["Repeat", "Schedule"], choices: REPEATS }],
+    ["Time", "text", { aka: ["Run at"], check: /^([01]?\d|2[0-3]):[0-5]\d$/, hint: "Use a time like 09:30" }],
+  ],
+  make: (v, list) => ({ ...AI_PAGES.scheduled.start(), id: nextRecordId(list, "TASK", 4), name: v.Task, about: v["What it does"], agent: v.Agent, repeat: v.Repeats, time: (v.Time ?? "09:00").padStart(5, "0") }),
+  sample: [
+    ["Task Name", "Description", "Agent", "Schedule", "Run At", "Notes"],
+    ["Weekly sales summary", "Compare this week's sales with last week by branch.", "Sales agent", "Every Thursday", "17:00", "For the team meeting"],
+    ["Expiring stock check", "List items that expire in the next 30 days.", "Inventory agent", "Every Monday", "08:30", ""],
+    ["Vendor price changes", "Show vendors who raised a price this month.", "Purchase agent", "Monthly", "10:00", ""],
+    ["Bank balance check", "Show the balance of every bank account.", "Finance agent", "Every day", "9 AM", ""],
+  ],
+};
+AI_PAGES.prompts.importing = {
+  fields: [
+    ["Title", "text", { need: true, aka: ["Prompt title", "Name"] }],
+    ["Group", "pick", { need: true, aka: ["Department", "Category"], choices: PROMPT_GROUPS }],
+    ["Prompt", "text", { need: true, aka: ["Prompt text", "Question"] }],
+    ["Created by", "text", { aka: ["Author", "Owner"] }],
+  ],
+  make: (v, list) => ({ ...AI_PAGES.prompts.start(), id: nextRecordId(list, "PRM", 3), name: v.Title, group: v.Group, about: v.Prompt, by: v["Created by"] ?? ME }),
+  sample: [
+    ["Prompt Title", "Department", "Prompt Text", "Author", "Tags"],
+    ["Best selling items", "Sales", "What are our 10 best selling items this month?", "Rahim Uddin", "monthly"],
+    ["Late vendors", "Purchase", "Which vendors delivered late more than twice this quarter?", "Kamrul Islam", "vendors"],
+    ["Stock value by warehouse", "Warehouse", "Show the stock value of each warehouse.", "Nusrat Jahan", "stock"],
+    ["Unpaid invoices", "Finance", "List unpaid invoices older than 30 days, largest first.", "Fatema Begum", "weekly"],
+  ],
+};
 for (const [key, page] of Object.entries(AI_PAGES)) page.onAction = () => goTo("SIM AI", `${key}/new`);

@@ -35,6 +35,39 @@ const NEWEST = { by: "Order date", up: false };
 const orderPick = (o, list) => list[(+o[0].slice(-4) * 7) % list.length];
 const orderDue = (o) => new Date(Date.parse(o[3]) + orderPick(o, [15, 30, 45, 7]) * 864e5).toISOString().slice(0, 10);
 
+/* ---------- Import: the sample file has other column names, a number that is already here and two mistakes, so every step has something to show ---------- */
+const ORDER_IMPORT = {
+  fields: [
+    ["PO no.", "text", { need: true, unique: true, aka: ["PO number", "PO", "Order number", "Order no"], check: /^[a-z][a-z0-9 -]*\d{4}$/i, hint: "Write it like PO-2026-0453" }],
+    ["Vendor", "text", { need: true, aka: ["Vendor name", "Supplier", "Supplier name"] }],
+    ["Order date", "date", { need: true, aka: ["Date", "PO date", "Purchase order date"] }],
+    ["Delivery", "date", { aka: ["Delivery date", "Expected delivery"] }],
+    ["Warehouse", "pick", { aka: ["Ship to", "Location"], choices: [...new Set(ORDERS.map((o) => o[4]))] }],
+    ["Status", "pick", { aka: ["Order status"], choices: Object.keys(ORDER_DOT), dot: ORDER_DOT }],
+    ["Received", "number", { aka: ["Received %"] }],
+    ["Total", "number", { need: true, money: true, aka: ["Amount", "Total amount", "Value"] }],
+  ],
+  make: (v) => {
+    const status = v.Status ?? "Draft", later = new Date(Date.parse(v["Order date"]) + 7 * 864e5).toISOString().slice(0, 10);
+    return [v["PO no."], v.Vendor, v["Order date"], v.Delivery ?? later, v.Warehouse ?? "Gazipur WH", status, status === "Cancelled" ? null : Math.min(100, v.Received ?? (status === "Received" ? 100 : 0)), v.Total];
+  },
+  sample: [
+    ["Order Number", "Supplier Name", "Purchase Order Date", "Delivery Date", "Warehouse", "Order Status", "Total Amount", "Contact Person"],
+    ["PO-2026-0464", "Padma Packaging Ltd.", "19/11/2026", "28/11/2026", "Gazipur WH", "Pending approval", "1,24,500.00", "Rafiq Ahmed"],
+    ["PO-2026-0463", "Dhaka Steel Ltd.", "19/11/2026", "30/11/2026", "Tongi Plant", "Approved", "3,86,200.00", "Selim Reza"],
+    ["PO-2026-0462", "Teesta Textiles", "18/11/2026", "26/11/2026", "Tongi Plant", "Draft", "92,750.00", "Mitu Akter"],
+    ["sales@surma.example", "Surma Hardware", "18/11/2026", "25/11/2026", "Gazipur WH", "Draft", "48,300.00", "Jahid Hasan"],
+    ["PO-2026-0460", "Rupsha Chemicals", "17/11/2026", "27/11/2026", "Chattogram WH", "Pending approval", "2,15,000.00", "Nasima Begum"],
+    ["PO-2026-0459", "Jamuna Electricals", "31/11/2026", "24/11/2026", "Chattogram WH", "Approved", "1,68,900.00", "Arif Hossain"],
+    ["PO-2026-0458", "Meghna Logistics", "16/11/2026", "20/11/2026", "Gazipur WH", "Approved", "54,000.00", "Shafiqul Islam"],
+    ["PO-2026-0457", "Karnaphuli Paper Mills", "15/11/2026", "25/11/2026", "Chattogram WH", "Pending approval", "3,02,400.00", "Tania Sultana"],
+    ["PO-2026-0456", "Bengal Plastics Ltd.", "14/11/2026", "22/11/2026", "Tongi Plant", "Draft", "76,850.00", "Imran Khan"],
+    ["PO-2026-0455", "Buriganga Polymers", "13/11/2026", "21/11/2026", "Gazipur WH", "Approved", "2,48,000.00", "Farhana Yasmin"],
+    ["PO-2026-0454", "Padma Packaging Ltd.", "12/11/2026", "19/11/2026", "Gazipur WH", "Draft", "63,200.00", "Rafiq Ahmed"],
+    ["PO-2026-0452", "Padma Packaging Ltd.", "11/11/2026", "20/11/2026", "Gazipur WH", "Pending approval", "1,58,700.00", "Rafiq Ahmed"],
+  ],
+};
+
 /* ---------- The list ---------- */
 const orderGot = ([, , , , , status, got]) => `<span class="po-got"><i style="--got:${got ?? 0}%;--bar:var(${got === 100 ? "--success" : status === "Late" ? "--error" : "--brand"})"></i>${got === null ? "—" : `${got}%`}</span>`;
 const orderList = makeTable($("po-page-view"), {
@@ -54,7 +87,7 @@ const orderList = makeTable($("po-page-view"), {
     column("Buyer", "pick", (o) => orderPick(o, ["Rahim Uddin", "Nusrat Jahan", "Kamrul Islam", "Fatema Begum", "Sabbir Ahmed", "Tanvir Hasan"]), { w: [130, 112], off: true }),
     column("Reference", "text", (o) => `REF-${3000 + +o[0].slice(-4)}`, { w: [110, 92], off: true }),
   ],
-  button: () => "View", open: (o) => openOrderRow(o[0]),
+  importing: ORDER_IMPORT, button: () => "View", open: (o) => openOrderRow(o[0]),
   more: (o) => [...(o[5] === "Pending approval" ? [["approve", "Approve"]] : []), ["edit", "Edit"], ["copy", "Duplicate"], ...(["Received", "Cancelled"].includes(o[5]) ? [] : [["cancel", "Cancel order"]]), ["delete", "Delete", "danger"]],
   act: (o, what) => (what === "edit" ? openOrderRow(o[0], true) : changeOrders([o], what)),
   bulk: (list) => [...(list.some((o) => o[5] === "Pending approval") ? [["approve", "Approve"]] : []), ["delete", "Delete", "danger"]],
