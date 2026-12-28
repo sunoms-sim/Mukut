@@ -3,7 +3,8 @@
 const BUILDER_STEPS = ["General", "Customize rows and columns", "Report layout", "Preview"], PREVIEW = 3, MOST_COLUMNS = 6;
 const SOURCE_CARDS = { Sales: ["qa-sales", "Customers, products and revenue"], "Purchase orders": ["purchase", "Vendors and what you ordered"], Expenses: ["expense", "What you spent, against the budget"], Stock: ["qa-inventory", "What came in and what was used"] };
 const SHOWN = [["org", "Organization name"], ["logo", "Organization logo"], ["time", "Date and time"], ["mark", "Watermark"], ["chart", "Chart"], ["total", "Total row"]];
-const autoName = (def) => `${def.cols[0]} by ${def.rows.map((r) => r.toLowerCase()).join(" and ")}`;
+const mainColumn = (def) => (def.cols.includes(def.sort) ? def.sort : def.cols[0]); // the one it is sorted by: in its name and its chart
+const autoName = (def) => `${mainColumn(def)} by ${def.rows.map((r) => r.toLowerCase()).join(" and ")}${def.top && !TIME_ROWS[def.rows[0]] ? `, top ${def.top}` : ""}${def.filters.map(([, value]) => value && ` · ${value}`).join("")}`;
 const reportName = (def) => def.name.trim() || autoName(def);
 const openCustomReport = (id) => goTo("Report", `custom/${id.toLowerCase()}`);
 
@@ -57,7 +58,7 @@ const rbChips = (label, kind, choices, on, full) => `<div class="rb-chips" role=
 const rbHead = (title, text) => `<div class="rb-head"><h2>${title}</h2><p>${text}</p></div>`;
 const rbMore = (html) => `<details class="rb-more" data-step="${builder.step}"${builder.more[builder.step] ? " open" : ""}><summary>${icon("rep-chevron")}More options</summary><div>${html}</div></details>`;
 const rowChoices = (def) => [...REPORT_SOURCES[def.source].dims, ...Object.keys(TIME_ROWS)], columnChoices = (def) => Object.keys(REPORT_SOURCES[def.source].columns);
-const NO_SPLIT = "Don't split";
+const NO_SPLIT = "Don't split", ALL_ROWS = "All rows";
 const RB_STEPS = [
   (def) => {
     const source = REPORT_SOURCES[def.source], before = comparedPeriod(def), values = (dim) => [...new Set(source.records().map((r) => r[dim]))].sort(), span = ([a, z]) => `${shortDate(a)} – ${shortDate(z)}`;
@@ -76,7 +77,7 @@ const RB_STEPS = [
       + rbField("Rows: one for each", rbChips("Rows", "row", rowChoices(def), [main]))
       + rbField("Columns: the numbers to show", rbChips("Columns", "col", columnChoices(def), def.cols, def.cols.length >= MOST_COLUMNS), columnChoices(def).length > MOST_COLUMNS ? `Up to ${MOST_COLUMNS}` : "")
       + rbMore(rbField(`Split each ${main.toLowerCase()} by`, imSelect("Split by", 'data-rb-split="1"', [NO_SPLIT, ...rowChoices(def).filter((c) => c !== main)], split ?? NO_SPLIT))
-        + (def.rows.every((r) => TIME_ROWS[r]) ? "" : rbField("Sort by", imSelect("Sort by", 'data-rb="sort"', sorts, sorts.includes(def.sort) ? def.sort : def.cols[0]), def.sort === "Name" ? "A to Z" : "Highest first")));
+        + (def.rows.every((r) => TIME_ROWS[r]) ? "" : rbField("Sort by", imSelect("Sort by", 'data-rb="sort"', sorts, sorts.includes(def.sort) ? def.sort : def.cols[0]), def.sort === "Name" ? "A to Z" : "Highest first") + rbField("Show", imSelect("Show", 'data-rb-top="1"', [ALL_ROWS, ...[5, 10, 20].concat(def.top ?? []).filter((n, i, all) => all.indexOf(n) === i).sort((a, b) => a - b).map((n) => `Top ${n}`)], def.top ? `Top ${def.top}` : ALL_ROWS), def.top ? "The rest is added up in one row" : "")));
   },
   (def) => rbHead("How should it look?", "Turn parts on or off, and choose the paper.")
     + rbField("Show on the report", `<ul class="rb-shown">${SHOWN.map(([key, name]) => `<li><span id="rb-s-${key}">${name}</span><button type="button" class="switch" role="switch" aria-checked="${def.show[key]}" aria-labelledby="rb-s-${key}" data-rb-show="${key}"></button></li>`).join("")}</ul>`)
@@ -106,11 +107,12 @@ function figure(kind, n) {
   const size = kind === "percent" ? `${Math.abs(n).toFixed(1)}%` : (kind === "money" ? "৳ " : "") + Math.round(Math.abs(n)).toLocaleString("en-IN");
   return (n < 0 && /[1-9]/.test(size) ? "−" : "") + size;
 }
+const shortFigure = (kind, n) => (kind !== "money" || !Number.isFinite(n) ? figure(kind, n) : Math.abs(n) >= CRORE ? `৳ ${(n / CRORE).toFixed(2)} Cr` : Math.abs(n) >= 1e5 ? `৳ ${(n / 1e5).toFixed(1)} L` : figure(kind, n));
 const changeOf = (kind, { now, was }) => (was === null || now === null || (kind !== "percent" && !was) ? null : kind === "percent" ? now - was : ((now - was) / Math.abs(was)) * 100);
-function sheetChart(def, { rows, before }) { // the first column, for the main groups
-  const name = def.cols[0], [kind] = REPORT_SOURCES[def.source].columns[name], up = Boolean(TIME_ROWS[def.rows[0]]), list = up ? rows.slice(0, 24) : [...rows].sort((a, b) => (b.cells[0].now ?? 0) - (a.cells[0].now ?? 0)).slice(0, 8);
-  const text = (n) => figure(kind, n), short = (n) => (kind !== "money" ? text(n) : Math.abs(n) >= CRORE ? `৳ ${(n / CRORE).toFixed(2)} Cr` : Math.abs(n) >= 1e5 ? `৳ ${(n / 1e5).toFixed(1)} L` : text(n));
-  return paperChart(name, list.map((r) => [up && list.length > 6 ? r.name.replace(/ \d\d(\d\d)$/, " $1") : r.name, r.cells[0].now, r.cells[0].was]), { text, short, up, compared: Boolean(before), note: rows.length > list.length ? `Top ${list.length} of ${rows.length}` : "" });
+function sheetChart(def, { rows, before }) { // one column, for the main groups
+  const name = mainColumn(def), at = def.cols.indexOf(name), [kind] = REPORT_SOURCES[def.source].columns[name], up = Boolean(TIME_ROWS[def.rows[0]]), list = up ? rows.slice(0, 24) : rows.filter((r) => !r.others).sort((a, b) => (b.cells[at].now ?? 0) - (a.cells[at].now ?? 0)).slice(0, 8);
+  const text = (n) => figure(kind, n), short = (n) => shortFigure(kind, n);
+  return paperChart(name, list.map((r) => [up && list.length > 6 ? r.name.replace(/ \d\d(\d\d)$/, " $1") : r.name, r.cells[at].now, r.cells[at].was]), { text, short, up, compared: Boolean(before), note: rows.length > list.length ? `Top ${list.length} of ${rows.length}` : "" });
 }
 function reportSheet(def, result) {
   const source = REPORT_SOURCES[def.source], { show } = def, kinds = def.cols.map((name) => source.columns[name][0]);
@@ -123,8 +125,11 @@ function drawSheet() {
   const { def } = builder, result = builder.result = readReport(def), wide = builderPaper.show(reportSheet(def, result), def);
   $("rb-note").textContent = `${def.paper} · ${plural(result.all.length, REPORT_SOURCES[def.source].noun)}`;
   $("rb-wide").hidden = !wide;
-  $("rb-wide").textContent = def.turn === "Portrait" ? "Too wide for the paper. Use landscape" : def.paper === "A3" ? "Too wide. Remove a column" : "Too wide for the paper. Use A3";
+  $("rb-wide").textContent = wideText(def);
 }
+// When the table is wider than the paper: what the link says, and what it does
+const wideText = (def) => (def.turn === "Portrait" ? "Too wide for the paper. Use landscape" : def.paper === "A3" ? "Too wide. Remove a column" : "Too wide for the paper. Use A3");
+function makeRoom(def) { if (def.turn === "Portrait") def.turn = "Landscape"; else if (def.paper !== "A3") def.paper = "A3"; else def.cols.pop(); }
 
 /* Changes */
 function showReport(item) { // a saved report, as it was saved
@@ -158,13 +163,14 @@ $("rb-body").addEventListener("change", (e) => {
     def[d.rb] = el.value;
     drawBuilder(`[data-rb="${d.rb}"]`);
   } else if (d.rbSplit) { def.rows = [def.rows[0], ...(el.value === NO_SPLIT ? [] : [el.value])]; drawBuilder("[data-rb-split]"); }
+  else if (d.rbTop) { if (el.value === ALL_ROWS) delete def.top; else def.top = parseInt(el.value.slice(4)); drawBuilder("[data-rb-top]"); }
   else if (d.rbOnly) { def.filters = [...def.filters.filter(([dim]) => dim !== d.rbOnly), ...(el.value ? [[d.rbOnly, el.value]] : [])]; drawBuilder(`[data-rb-only="${d.rbOnly}"]`); }
 });
 $("rb-body").addEventListener("click", (e) => {
   const { def } = builder, b = e.target.closest("button"), d = b?.dataset;
   if (!d) return;
   if (d.rbSource) { // other rows and columns belong to it
-    if (d.rbSource !== def.source) Object.assign(def, { source: d.rbSource, filters: [], rows: [...REPORT_SOURCES[d.rbSource].rows], cols: [...REPORT_SOURCES[d.rbSource].cols], sort: "" });
+    if (d.rbSource !== def.source) Object.assign(def, { source: d.rbSource, filters: [], rows: [...REPORT_SOURCES[d.rbSource].rows], cols: [...REPORT_SOURCES[d.rbSource].cols], sort: "", top: undefined });
     drawBuilder(`[data-rb-source="${d.rbSource}"]`);
   } else if (d.rbSet) { def[d.rbSet] = d.value; drawBuilder(`[data-rb-set="${d.rbSet}"][data-value="${d.value}"]`); }
   else if (d.rbShow) { def.show[d.rbShow] = !def.show[d.rbShow]; b.setAttribute("aria-checked", def.show[d.rbShow]); }
@@ -176,8 +182,7 @@ $("rb-body").addEventListener("click", (e) => {
   }
 });
 $("rb-wide").addEventListener("click", () => {
-  const { def } = builder;
-  if (def.turn === "Portrait") def.turn = "Landscape"; else if (def.paper !== "A3") def.paper = "A3"; else def.cols.pop();
+  makeRoom(builder.def);
   drawSheet();
 });
 
@@ -191,27 +196,38 @@ function saveReport() {
     drawCustomList();
     return showToast("Changes saved", name);
   }
-  const made = { ...structuredClone(def), id: nextReportId(), name };
+  keepReport(def, "created this report");
+}
+function keepReport(def, how) { // a new one, on top of the list
+  const name = reportName(def), made = { ...structuredClone(def), id: nextReportId(), name };
   customReports.unshift(made);
-  logReport(made.id, "created this report");
+  logReport(made.id, how);
   history.replaceState(null, "", addressOf("Report", "custom", inHome())); // Back shouldn't return to the finished form
   syncView();
   showToast("Report saved", name, ["View", () => openCustomReport(made.id)]);
 }
-function exportCustom() { // one line for each lowest row, with its groups beside it
-  const { def, result } = builder, { columns } = REPORT_SOURCES[def.source], kinds = def.cols.map((name) => columns[name][0]), num = (kind, n) => (n === null ? "" : round(n, kind === "percent" ? 1 : 0));
+function exportCustom() {
+  exportReportFile(builder.def, builder.result);
+  if (builder.viewing) logReport(builder.item.id, "exported this report");
+}
+function exportReportFile(def, result) { // one line for each lowest row, with its groups beside it
+  const { columns } = REPORT_SOURCES[def.source], kinds = def.cols.map((name) => columns[name][0]), num = (kind, n) => (n === null ? "" : round(n, kind === "percent" ? 1 : 0));
   const heads = [...def.rows, ...def.cols.flatMap((name, i) => { const unit = { money: " (Tk)", percent: " (%)", number: "" }[kinds[i]]; return [name + unit, ...(result.before ? [`${name} before${unit}`, `${name} change (${kinds[i] === "percent" ? "points" : "%"})`] : [])]; })];
   const values = (cells) => cells.flatMap((c, i) => [num(kinds[i], c.now), ...(result.before ? [num(kinds[i], c.was), num("percent", changeOf(kinds[i], c))] : [])]);
   const lines = (list, above) => list.flatMap((r) => (r.under.length ? lines(r.under, [...above, r.name]) : [[...above, r.name, ...values(r.cells)]]));
   const file = `${reportName(def).replace(/[\\/:*?"<>|]/g, "-")}.csv`;
   saveFile(file, csvText([heads, ...lines(result.rows, []), ...(def.show.total && result.rows.length ? [["Total", ...def.rows.slice(1).map(() => ""), ...values(result.total)]] : [])]));
-  if (builder.viewing) logReport(builder.item.id, "exported this report");
   showToast("Report exported", file);
 }
 function printCustom() {
   if (builder.viewing) logReport(builder.item.id, "printed this report");
   drawSheet(); // with the time of printing
   printPaper(builderPaper, builder.def);
+}
+function buildFrom(def) { // the steps, starting with a report that is already filled in
+  goTo("Report", "custom/new");
+  builder.def = structuredClone(def);
+  drawBuilder();
 }
 $("rb-close").addEventListener("click", () => goTo("Report", "custom"));
 $("rb-crumb").addEventListener("click", (e) => { if (e.target.matches("button")) goTo("Report", "custom"); });

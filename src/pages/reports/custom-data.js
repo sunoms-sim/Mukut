@@ -108,8 +108,10 @@ function readReport(def) {
       const back = Math.round((Date.parse(from) - Date.parse(before[0])) / (864e5 * 30.44)), names = new Map([...new Set(was.map((r) => r[day].slice(0, 7)))].map((m) => [m, TIME_ROWS[dim](shiftMonths(`${m}-01`, back))]));
       for (const r of was) groups.get(names.get(r[day].slice(0, 7)))?.[1].push(r);
     }
-    const out = [...groups].map(([key, [a, b, first]]) => ({ name: key, level, first, cells: values(a, was && b), under: level + 1 < def.rows.length ? group(a, was && b, level + 1) : [] }));
-    return out.sort(TIME_ROWS[dim] ? (a, b) => (a.first < b.first ? -1 : 1) : by < 0 ? (a, b) => a.name.localeCompare(b.name) : (a, b) => (b.cells[by].now ?? -Infinity) - (a.cells[by].now ?? -Infinity));
+    const out = [...groups].map(([key, [a, b, first]]) => ({ name: key, level, first, cells: values(a, was && b), lists: [a, b], under: level + 1 < def.rows.length ? group(a, was && b, level + 1) : [] })).sort(TIME_ROWS[dim] ? (a, b) => (a.first < b.first ? -1 : 1) : by < 0 ? (a, b) => a.name.localeCompare(b.name) : (a, b) => (b.cells[by].now ?? -Infinity) - (a.cells[by].now ?? -Infinity));
+    if (level || !def.top || TIME_ROWS[dim] || out.length <= def.top) return out;
+    const rest = out.slice(def.top), all2 = (at) => rest.flatMap((r) => r.lists[at]); // the rows after the top ones, added up in one
+    return [...out.slice(0, def.top), { name: `Others (${rest.length})`, others: true, level, cells: values(all2(0), was && all2(1)), under: [] }];
   };
   return { all, from, to, before, rows: all.length ? group(all, old, 0) : [], total: values(all, old) };
 }

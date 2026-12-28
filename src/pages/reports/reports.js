@@ -38,9 +38,10 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const name = el.dataset.report;
   if (PL_NAMES.includes(name)) return goTo("Report", "profit-loss");
+  if (name === "AI report builder") return goTo("Report", "ai");
   if (name === "Custom reports") return goTo("Report", "custom");
   if (name) return; // no page for this report yet
-  if (openedReport || route()[1] === "custom") return goTo("Report");
+  if (openedReport || route()[1]) return goTo("Report");
   $("rep-search").value = "";
   drawReports();
 });
@@ -51,12 +52,12 @@ document.querySelector(".card.reports .link").addEventListener("click", () => go
 // Switches between the list (#report) and the Profit & loss report (#report/profit-loss).
 let openedReport = false;
 function openReport(id) {
-  const custom = id === "custom";
+  const custom = id === "custom", ai = id === "ai";
   if (id !== "profit-loss") reportActivity($("pl-page"), null);
   openedReport = id === "profit-loss";
   $("pl-page").hidden = $("pl-actions").hidden = $("crumb").hidden = !openedReport;
   document.body.classList.toggle("in-report", openedReport);
-  $("rep-page").hidden = openedReport || custom || currentView !== "Report";
+  $("rep-page").hidden = openedReport || custom || ai || currentView !== "Report";
   if (openedReport) {
     $("page-title").textContent = PL_TITLE;
     $("page-action").textContent = "Print";
@@ -65,10 +66,13 @@ function openReport(id) {
   }
   const mark = (b, on) => { b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
   const list = $("rep-nav").querySelector("[data-all-reports]");
-  mark(list, !openedReport && !custom);
+  mark(list, !openedReport && !custom && !ai);
   const item = [...$("side").querySelectorAll("[data-report]")].find((b) => b.dataset.report === PL_TITLE); // wherever it is: pinned, recent, or deleted
   if (item) mark(item, openedReport);
   mark($("rep-nav").querySelector('[data-report="Custom reports"]'), custom);
-  if (window.openCustom) openCustom(custom, route()[2]); // it loads later and opens itself the first time
+  mark($("rep-nav").querySelector('[data-report="AI report builder"]'), ai);
+  if (window.openAiBuilder && !ai) openAiBuilder(false);
+  if (window.openCustom) openCustom(custom, route()[2]); // these load later and open themselves the first time
+  if (window.openAiBuilder && ai) openAiBuilder(true);
 }
 { const [page, sub] = route(); openReport(page === "#report" ? sub : ""); }

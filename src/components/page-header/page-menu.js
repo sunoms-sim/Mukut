@@ -8,8 +8,8 @@ document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feed
   <footer class="cz-foot"><button type="button" class="od-convert" data-pg-close>Cancel</button><button type="button" class="set-apply" id="pg-send">Send</button></footer></dialog>`);
 
 const pageName = () => $("page-title").textContent;
-function openPageMenu(button, on, byKey) { // on: { export, import, print, email, activity }, the ones this page has
-  const items = [["export", "Export"], ["import", "Import"], ["print", "Print"], ["email", "Send by email"], ["activity", "Activity"]].filter(([what]) => on[what]);
+function openPageMenu(button, on, byKey) { // on: { steps, export, import, print, email, activity }, the ones this page has
+  const items = [["steps", "Edit in steps"], ["export", "Export"], ["import", "Import"], ["print", "Print"], ["email", "Send by email"], ["activity", "Activity"]].filter(([what]) => on[what]);
   popMenu(button, "More options", [...items, ["feedback", "Send feedback"]], (what) => (what === "feedback" ? openFeedback(button) : on[what]()), byKey, "pg-menu");
 }
 $("po-more").addEventListener("click", (e) => {
