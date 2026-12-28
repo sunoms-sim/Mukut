@@ -37,6 +37,7 @@ function drawSetup() {
   $("cz-apply").disabled = JSON.stringify(setupDraft) === JSON.stringify({ setup: orderDraft.setup, type: orderDraft.discount.type });
 }
 function openCustomize(on) {
+  window.closeAdd?.(); // one panel at a time (add-record.js)
   if (on) {
     openOrderPanel(null);
     if (aiPanel.shown()) setAppAi(false);

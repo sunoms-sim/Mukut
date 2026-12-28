@@ -1,7 +1,8 @@
 // Panels beside an order: the vendor, an item, or the order's activity. One is open at a time, instead of SIM AI.
 $("od-split").insertAdjacentHTML("beforeend", '<aside class="oa" id="os" aria-label="Details"></aside>');
 
-const vendorCard = (name) => {
+const vendorCard = (name, plain) => {
+  if (newVendors[name] && !plain) return newVendorCard(name);
   const site = `${name.split(" ")[0].toLowerCase()}.example`, padma = name === "Padma Packaging Ltd.";
   return { type: "Vendor", name, initials: name.split(" ").slice(0, 2).map((w) => w[0]).join(""), page: "vendors",
     stats: [["os-warn", "Outstanding payables", padma ? "৳ 86,200.00" : "৳ 0.00"], ["os-ok", "Unused credits", "৳ 0.00"]],
@@ -11,6 +12,13 @@ const vendorCard = (name) => {
       ["Address", [["Street address", "24 Tejgaon Industrial Area"], ["City", "Dhaka"], ["Postal code", "1208"], ["Country", "Bangladesh"]]],
     ],
     activity: [["Yesterday", [["event", "os-check", `${ORDER_NAME} was created`, "2:05 PM"]]], ["Today", [["event", "os-check", "Mia Chen updated the contact person", "9:40 AM"]]]] };
+};
+// One that was just added has only what was typed
+const newVendorCard = (name) => {
+  const x = newVendors[name], or = (v) => v || "—", id = `VEN-00${140 + VENDORS.indexOf(name)}`;
+  return { ...vendorCard(name, true), stats: [["os-warn", "Outstanding payables", "৳ 0.00"], ["os-ok", "Unused credits", "৳ 0.00"]],
+    sections: [["Contact details", [["Vendor ID", id], ["Email", or(x.email), x.email ? "link" : ""], ["Phone", or(x.phone)], ["Company", or(x.company)]]], ["Contact person", [["Full name", or(`${x.first} ${x.last}`.trim())]]]],
+    activity: [["Today", [["event", "os-check", "Mustak Hossain added this vendor", x.time]]]] };
 };
 const itemCard = (name) => {
   const i = ITEMS.find((x) => x.name === name), n = (v) => `${v.toLocaleString("en-IN")} ${i.unit}`;

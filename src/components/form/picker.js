@@ -1,7 +1,8 @@
 // The list and the calendar that open under a form field, instead of the browser's own.
 // The field keeps its real <select> or <input type="date"> inside the box, so forms still listen to its input and change events.
 // An option can say more: data-note is a second line, data-end is on the right. On the select, data-search always shows the search box
-// and data-avatar puts the first letter in front.
+// and data-avatar puts the first letter in front. data-add="vendor" puts "Add new vendor" under the search box:
+// the field then gets an "fp-add" event with what was typed.
 (() => {
   const BOXES = ".oe-box, .pl-filter", FIELDS = "select, input[type=date]", WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
   const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString("en-GB", { month: "long" }));
@@ -51,16 +52,18 @@
   /* ---------- List ---------- */
   function fillList(el, field) {
     const options = [...field.options], none = options.find((o) => !o.value && /^(Select|Choose)\b/.test(o.text)), choices = options.filter((o) => o !== none);
-    const searching = "search" in field.dataset || choices.length > 12, avatar = "avatar" in field.dataset;
+    const searching = "search" in field.dataset || choices.length > 12, avatar = "avatar" in field.dataset, { add } = field.dataset;
     el.innerHTML = `${searching ? `<label class="fp-find">${icon("search-line")}<input type="text" autocomplete="off" spellcheck="false" placeholder="Search" role="combobox" aria-expanded="true" aria-controls="fp-list" aria-label="Search" /></label>` : ""}
+      ${add ? `<div class="fp-new"><button type="button" id="fp-new" tabindex="-1">${icon("add-filter")}Add new ${esc(add)}</button></div>` : ""}
       <div class="fp-list" id="fp-list" role="listbox" tabindex="${searching ? -1 : 0}" aria-label="${esc(field.getAttribute("aria-label") ?? "Choices")}"></div>
       ${none && field.value ? '<div class="fp-foot"><button type="button" data-fp-clear>Clear</button></div>' : ""}`;
-    const list = el.querySelector(".fp-list"), find = el.querySelector("input"), keys = find ?? list;
+    const fresh = el.querySelector("#fp-new"), list = el.querySelector(".fp-list"), find = el.querySelector("input"), keys = find ?? list;
     let shown = [], at = 0;
     const mark = (i, scroll = true) => {
-      at = i;
+      at = i; // -1: Add new
+      fresh?.classList.toggle("at", at < 0);
       [...list.querySelectorAll("[role=option]")].forEach((row, n) => row.classList.toggle("at", n === at));
-      const row = list.querySelector(".at");
+      const row = el.querySelector(".at");
       if (row) keys.setAttribute("aria-activedescendant", row.id); else keys.removeAttribute("aria-activedescendant");
       if (scroll) row?.scrollIntoView({ block: "nearest" });
     };
@@ -69,20 +72,28 @@
       shown = choices.filter((o) => `${o.text} ${o.dataset.note ?? ""}`.toLowerCase().includes(text));
       list.innerHTML = shown.map((o, i) => `<div role="option" id="fp-${i}" data-at="${i}" aria-selected="${o.selected}"${o.disabled ? ' aria-disabled="true"' : ""}>${avatar ? `<b>${esc(o.text[0])}</b>` : ""}<span>${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ""}</span>${o.dataset.end ? `<em>${esc(o.dataset.end)}</em>` : ""}${o.selected ? icon("me-check") : "<i></i>"}</div>`).join("")
         || `<p>No match for “${esc(find.value.trim())}”</p>`;
-      mark(text ? 0 : Math.max(0, shown.findIndex((o) => o.selected)));
+      mark(fresh && !shown.length ? -1 : text ? 0 : Math.max(0, shown.findIndex((o) => o.selected)));
     };
     const step = (by) => { // over the ones that can't be chosen
       for (let i = at + by; i >= 0 && i < shown.length; i += by) if (!shown[i].disabled) return mark(i);
+      if (fresh && by < 0) mark(-1);
     };
-    const pick = (i) => { if (shown[i] && !shown[i].disabled) choose(shown[i].value); };
+    const addNew = () => {
+      const typed = find?.value.trim() ?? "";
+      close();
+      field.dispatchEvent(new CustomEvent("fp-add", { bubbles: true, detail: typed }));
+    };
+    const pick = (i) => { if (i < 0 && fresh) addNew(); else if (shown[i] && !shown[i].disabled) choose(shown[i].value); };
     draw();
     place();
     list.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" });
     if (!find || matchMedia("(hover: hover)").matches) keys.focus({ preventScroll: true }); // no keyboard over the list on a phone
     find?.addEventListener("input", () => { draw(); place(); });
+    fresh?.addEventListener("pointermove", () => { if (at >= 0) mark(-1, false); });
     list.addEventListener("pointermove", (e) => { const row = e.target.closest("[data-at]"); if (row && +row.dataset.at !== at) mark(+row.dataset.at, false); });
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-fp-clear]")) return choose("");
+      if (e.target.closest("#fp-new")) return addNew();
       const row = e.target.closest("[data-at]");
       if (row) pick(+row.dataset.at);
     });

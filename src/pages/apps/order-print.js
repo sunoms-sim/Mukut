@@ -21,17 +21,17 @@ const amountInWords = (total) => {
 const bare = (n) => taka(n).replace("৳ ", "");
 
 function sheetHtml(o) {
-  const v = vendorCard(o.vendor).sections, get = (section, key) => v[section][1].find(([k]) => k === key)[1], sum = orderSum(o);
+  const v = vendorCard(o.vendor).sections, get = (section, key) => v[section]?.[1].find(([k]) => k === key)?.[1].replace("—", "") ?? "", sum = orderSum(o);
   const pay = o.terms.startsWith("Net") ? `Payment within ${o.terms.slice(4)} days of receiving a correct invoice and goods.` : "Payment is due on receipt of a correct invoice and goods.";
   const pairs = (rows) => rows.map(([k, x]) => `<p><span>${k}</span><b>${esc(x)}</b></p>`).join("");
   return `<div class="op-top"><i>SIM</i><address><strong>SIM Industries Ltd.</strong>Plot 12, BSCIC Industrial Estate, Gazipur 1700<br />BIN 001234567-0101 · +880 2-9812345<br />procurement@simindustries.com</address>
       <div><h1>PURCHASE ORDER</h1>${pairs([["PO No.", ORDER_NAME], ["Date", shortDate(o.date)], ["Status", "Open"]])}</div></div>
-    <div class="op-parties"><div><h4>Vendor</h4><strong>${esc(o.vendor)}</strong><p>Attn: ${get(1, "Full name")}</p><p>${get(2, "Street address")}, ${get(2, "City")} ${get(2, "Postal code")}</p><p>${get(0, "Email")} · ${get(0, "Phone")}</p></div>
+    <div class="op-parties"><div><h4>Vendor</h4><strong>${esc(o.vendor)}</strong>${[get(1, "Full name") && `Attn: ${get(1, "Full name")}`, [get(2, "Street address"), `${get(2, "City")} ${get(2, "Postal code")}`.trim()].filter(Boolean).join(", "), [get(0, "Email"), get(0, "Phone")].filter(Boolean).join(" · ")].filter(Boolean).map((text) => `<p>${esc(text)}</p>`).join("")}</div>
       <div><h4>Ship to</h4><strong>SIM Industries Ltd.</strong><p>${esc(o.shipping)}</p></div>
       <div class="op-pairs"><h4>Order details</h4>${pairs([["Expected delivery", shortDate(o.delivery)], ["Payment terms", o.terms], ["Currency", "BDT"], ["Contract", "PC-2026-12"]])}</div></div>
     <table><thead><tr><th>#</th><th>Item &amp; description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${o.lines.map((l, n) => {
       const i = ITEMS.find((x) => x.name === l.item);
-      return `<tr><td>${n + 1}</td><td>${esc(l.item)}<small>${i.code} · ${esc(i.spec)}</small></td><td>${qtyText(l)}</td><td>${bare(l.price)}</td><td>${bare(l.qty * l.price)}</td></tr>`;
+      return `<tr><td>${n + 1}</td><td>${esc(l.item)}<small>${esc([i.code, i.spec].filter(Boolean).join(" · "))}</small></td><td>${qtyText(l)}</td><td>${bare(l.price)}</td><td>${bare(l.qty * l.price)}</td></tr>`;
     }).join("")}</tbody></table>
     <div class="op-sum"><div><h4>Amount in words</h4><p>${amountInWords(sum.total)}</p></div><div class="op-pairs">${pairs([["Subtotal", taka(sum.sub)], ...(sum.discount ? [["Discount", `− ${taka(sum.discount)}`]] : []), [vatLabel(o), taka(sum.vat)], ["Total", taka(sum.total)]])}</div></div>
     <div class="op-terms"><h4>Terms &amp; conditions</h4><ol><li>Deliver to the address above between 9 AM and 5 PM, Sunday–Thursday.</li><li>Quote this PO number on all invoices, delivery challans and packages.</li><li>Goods are subject to inspection; rejected items will be returned at the vendor’s cost.</li><li>${pay}</li></ol></div>

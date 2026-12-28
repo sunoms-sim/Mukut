@@ -10,21 +10,22 @@ const editText = (key, label, value) => editBox(label, `<textarea class="oe-box"
 // The same fields as on the details page, in the same places. Used for a new order and for editing one.
 const editInfo = (o) => {
   const none = (text) => (inEntry ? text : ""); // a saved order always has a value
-  return `<div class="oe-row">${editBox("Vendor <i>*</i>", editSelect("vendor", VENDORS, o.vendor, o.vendor ? `<b>${esc(o.vendor[0])}</b>` : icon("search-line"), none("Select record"), " data-search data-avatar"))}</div>
+  return `<div class="oe-row">${editBox("Vendor <i>*</i>", editSelect("vendor", [...VENDORS].sort(), o.vendor, o.vendor ? `<b>${esc(o.vendor[0])}</b>` : icon("search-line"), none("Select record"), ' data-search data-avatar data-add="vendor"'))}</div>
   <div class="od-rest"><div><div class="oe-row">${editDate("date", "PO date", o.date)}${editDate("delivery", "Expected delivery", o.delivery)}</div>
     <div class="oe-row">${editBox("Payment Terms", editSelect("terms", ORDER_CHOICES.terms, o.terms, "", none("Select terms")))}${editBox("Category", editSelect("category", ORDER_CHOICES.category, o.category, "", none("Select category")))}</div>
     <div class="oe-row">${editText("billing", "Billing Address", o.billing)}${editText("shipping", "Delivery Address", o.shipping)}</div></div></div>`;
 };
 
+const itemNote = (i) => [i.spec, i.code].filter(Boolean).join(" · ");
 // Columns the item table can show. Which ones, and in what order, is set in the Customization panel.
 const lineInput = (key, label, at, value, hint, text = false) => `<input class="oe-box" data-oe-line="${key}"${text ? "" : ' inputmode="decimal"'} autocomplete="off" aria-label="${label} ${at + 1}" placeholder="${hint}" value="${esc(value)}" />`;
 const LINE_COLUMNS = {
   no: { name: "No.", width: 56, cell: (l, i, at) => `<span class="oe-plain">${at + 1}</span>` },
   category: { name: "Category", width: 120, cell: (l, i) => `<span class="oe-plain">${i ? "Packaging" : "—"}</span>` },
-  item: { name: "Item", locked: true, width: 300, cell: (l, i, at) => `<label class="oe-box${i ? "" : " oe-empty"}"><span>${esc(i ? i.name : "Select item")}</span>${icon("oe-chevron")}<select data-oe-line="item" data-search aria-label="Item ${at + 1}">${i ? "" : '<option value="" selected>Select item</option>'}${ITEMS.map((x) => `<option${x === i ? " selected" : ""} data-note="${esc(`${x.spec} · ${x.code}`)}" data-end="${taka(x.price)}">${esc(x.name)}</option>`).join("")}</select></label>${i ? `<small>${esc(i.spec)} · ${i.code}</small>` : ""}` },
+  item: { name: "Item", locked: true, width: 300, cell: (l, i, at) => `<label class="oe-box${i ? "" : " oe-empty"}"><span>${esc(i ? i.name : "Select item")}</span>${icon("oe-chevron")}<select data-oe-line="item" data-search data-add="item" aria-label="Item ${at + 1}">${i ? "" : '<option value="" selected>Select item</option>'}${ITEMS.map((x) => `<option${x === i ? " selected" : ""} data-note="${esc(itemNote(x))}" data-end="${taka(x.price)}">${esc(x.name)}</option>`).join("")}</select></label>${i ? `<small>${esc(itemNote(i) || "New item")}</small>` : ""}` },
   qty: { name: "Quantity", head: "Qty", width: 146, right: true, cell: (l, i, at) => lineInput("qty", "Quantity", at, l.qty ? qtyText(l) : "", "Qty") + (i ? `<small>On hand: ${i.onHand}</small>` : "") },
   unit: { name: "Unit", width: 72, cell: (l, i) => `<span class="oe-plain">${i ? i.unit : "—"}</span>` },
-  price: { name: "Rate", head: "Unit price", width: 156, right: true, cell: (l, i, at) => lineInput("price", "Unit price", at, l.price ? taka(l.price) : "", "0.00") + (i ? `<small>Last PO ${taka(i.last)}</small>` : "") },
+  price: { name: "Rate", head: "Unit price", width: 156, right: true, cell: (l, i, at) => lineInput("price", "Unit price", at, l.price ? taka(l.price) : "", "0.00") + (i ? `<small>${i.last ? `Last PO ${taka(i.last)}` : "No earlier PO"}</small>` : "") },
   tax: { name: "Tax", head: "VAT %", width: 96, right: true, cell: (l, i, at) => lineInput("tax", "VAT", at, l.tax || "", "0") },
   disc: { name: "Discount", width: 116, right: true, cell: (l, i, at) => lineInput("disc", "Discount", at, l.disc || "", "0") },
   amount: { name: "Amount", locked: true, width: 166, right: true, cell: (l) => `<span class="oe-plain${l.qty * l.price ? " full" : ""}" data-oe-amount>${taka(l.qty * l.price)}</span>` },

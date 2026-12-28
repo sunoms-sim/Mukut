@@ -8,6 +8,9 @@
 .fp-find { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 41px; padding: 0 12px; border-bottom: 1px solid var(--line); cursor: text; }
 .fp-find input { flex: 1; min-width: 0; outline: 0; font: inherit; color: var(--text); }
 .fp-find input::placeholder { color: var(--text-3); opacity: 1; }
+.fp-new { flex-shrink: 0; padding: 4px; border-bottom: 1px solid var(--line); }
+.fp-new button { width: 100%; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border-radius: 4px; font-weight: 500; color: var(--link); }
+.fp-new .at { background: var(--bg-2); }
 .fp-list { flex: 0 1 auto; min-height: 0; max-height: 288px; padding: 4px; overflow-y: auto; outline: 0; }
 .fp-list > div { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: 4px; cursor: pointer; }
 .fp-list .at { background: var(--bg-2); color: var(--text); }

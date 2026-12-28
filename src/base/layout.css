@@ -7,7 +7,7 @@
 .chat { position: relative; width: 100%; max-width: 776px; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 32px; }
 .view-report .body, .view-apps .body { overflow: hidden; }
 :is(.view-report, .view-apps) .body::before, :is(.view-report, .view-apps) .body::after { display: none; }
-.od-split { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.od-split { position: relative; flex: 1; min-height: 0; display: flex; overflow: clip; } /* the panels wait outside it, and focus must not scroll to them */
 .od-split .od-card { min-width: 0; }
 .od-split .po-box { flex: 1; min-width: 0; align-self: flex-start; max-height: 100%; } /* a short list stays short */
 @media (max-width: 760px) {
