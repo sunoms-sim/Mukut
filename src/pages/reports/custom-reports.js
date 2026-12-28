@@ -40,13 +40,13 @@ function deleteReports(list) {
 }
 
 /* ---------- The builder ---------- */
-let builder = null, builderAt = ""; // { item (null for a new one), def, step, more (More options is open, for each step), result, zoom (null: as wide as fits) }
+let builder = null, builderAt = ""; // { item (null for a new one), def, viewing (a saved report is only shown, without the steps), step, more (More options is open, for each step), result, zoom (null: as wide as fits) }
 $("rb-page").innerHTML = `<nav class="rb-top-steps" aria-label="Steps"><ol class="im-steps" id="rb-steps"></ol></nav>
   <div class="rb-body" id="rb-body" tabindex="-1"></div>
   <div class="rb-view" id="rb-view"><div class="rb-bar"><small id="rb-note" role="status"></small><button type="button" class="pg-link" id="rb-wide" hidden></button>
     <span class="op-zoom"><button type="button" data-rb-zoom="-10" aria-label="Zoom out">${icon("op-minus")}</button><b id="rb-size"></b><button type="button" data-rb-zoom="10" aria-label="Zoom in">${icon("op-plus")}</button></span></div>
     <div class="rb-canvas" id="rb-canvas" tabindex="0" role="region" aria-label="Report preview"><div class="rb-paper" id="rb-paper"></div></div></div>
-  <footer class="cz-foot"><button type="button" class="od-convert" id="rb-back"></button><button type="button" class="set-apply" id="rb-next"></button></footer>`;
+  <footer class="cz-foot" id="rb-foot"><div><button type="button" class="od-convert" id="rb-back"></button><button type="button" class="set-apply" id="rb-next"></button></div></footer>`;
 
 const rbField = (label, html, note = "") => `<div class="oe-field"><span>${label}</span>${html}${note && `<small>${note}</small>`}</div>`;
 const rbSeg = (label, key, choices, value) => `<div class="cz-seg" role="radiogroup" aria-label="${label}">${choices.map((c) => `<button type="button" role="radio" aria-checked="${c === value}" data-rb-set="${key}" data-value="${c}">${c}</button>`).join("")}</div>`;
@@ -88,6 +88,8 @@ function drawBuilder(focus) { // focus: a selector, for what was just used
   $("rb-steps").innerHTML = BUILDER_STEPS.map((name, i) => `<li${i === step ? ' aria-current="step"' : ""} class="${i < step ? "done" : ""}"><button type="button" data-rb-step="${i}"><i>${i < step ? icon("me-check") : i + 1}</i><span>${name}</span></button></li>`).join("");
   $("rb-body").hidden = last;
   $("rb-view").hidden = $("rb-more").hidden = !last;
+  $("rb-steps").parentElement.hidden = $("rb-foot").hidden = builder.viewing;
+  $("rb-edit").hidden = !builder.viewing;
   if (last) drawSheet(); else $("rb-body").innerHTML = `<div>${RB_STEPS[step](def)}</div>`;
   $("rb-back").textContent = step ? "Back" : "Cancel";
   $("rb-next").textContent = !last ? "Next" : item ? "Save changes" : "Save report";
@@ -136,6 +138,13 @@ function drawZoom() {
 new ResizeObserver(() => { if (builder && $("rb-canvas").clientWidth) drawZoom(); }).observe($("rb-canvas"));
 
 /* Changes */
+function showReport(item) { // a saved report, as it was saved
+  builder = { item, def: structuredClone(item), viewing: true, step: PREVIEW, more: [], zoom: null };
+  $("rb-body").innerHTML = "";
+  drawBuilder();
+  $("rb-canvas").scrollTo(0, 0);
+}
+$("rb-edit").addEventListener("click", () => { builder.viewing = false; goBuilderStep(0); });
 function goBuilderStep(step) {
   builder.step = step;
   drawBuilder();
@@ -144,7 +153,7 @@ function goBuilderStep(step) {
   $(step === PREVIEW ? "rb-canvas" : "rb-body").focus({ preventScroll: true });
 }
 $("rb-steps").addEventListener("click", (e) => { const b = e.target.closest("[data-rb-step]"); if (b) goBuilderStep(+b.dataset.rbStep); });
-$("rb-back").addEventListener("click", () => (builder.step ? goBuilderStep(builder.step - 1) : goTo("Report", "custom")));
+$("rb-back").addEventListener("click", () => (builder.step ? goBuilderStep(builder.step - 1) : builder.item ? showReport(builder.item) : goTo("Report", "custom")));
 $("rb-next").addEventListener("click", () => (builder.step < PREVIEW ? goBuilderStep(builder.step + 1) : saveReport()));
 $("rb-body").addEventListener("input", (e) => {
   const { def } = builder, side = e.target.dataset.rbMargin;
@@ -191,7 +200,7 @@ function saveReport() {
   const { def, item } = builder, name = reportName(def);
   if (item) {
     Object.assign(item, structuredClone(def), { name, date: REPORT_TODAY });
-    drawBuilder();
+    showReport(item);
     customList.draw();
     return showToast("Changes saved", name);
   }
@@ -240,10 +249,10 @@ function openCustom(on, detail) {
   $("page-primary").hidden = true;
   if (builderAt !== detail) {
     builderAt = detail;
-    builder = { item, def: item ? structuredClone(item) : newReport(), step: item ? PREVIEW : 0, more: [], zoom: null }; // a saved one opens on the report itself
+    if (item) return showReport(item);
+    builder = { item, def: newReport(), viewing: false, step: 0, more: [], zoom: null };
     $("rb-body").innerHTML = "";
     $("rb-body").scrollTo(0, 0);
-    $("rb-canvas").scrollTo(0, 0);
   }
   drawBuilder();
 }

@@ -2,7 +2,8 @@
 .in-custom .primary img { display: block; }
 .rb { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
 .rb-top-steps { flex-shrink: 0; display: flex; justify-content: center; padding: 20px 24px; border-bottom: 1px solid var(--line); }
-.rb .cz-foot { padding: 12px 24px; }
+.rb .cz-foot { justify-content: center; padding: 12px 24px; }
+.rb .cz-foot > div { width: min(640px, 100%); display: flex; gap: 8px; } /* starts where the step's text starts */
 .rb-body { flex: 1; min-height: 0; padding: 32px 24px; overflow-y: auto; outline: 0; }
 .rb-body > div { width: min(640px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 24px; animation: im-in .2s ease-out; }
 .rb-head h2 { font-size: 20px; font-weight: 600; line-height: 28px; }
