@@ -29,12 +29,14 @@ addEventListener("afterprint", () => document.querySelector(".pg-sheet")?.remove
 /* ---------- Feedback. A demo: nothing is sent. ---------- */
 let feedbackFrom = null;
 function pickFeedback(kind) { for (const b of $("pg-kinds").children) { b.setAttribute("aria-checked", b.dataset.pgKind === kind); b.tabIndex = b.dataset.pgKind === kind ? 0 : -1; } }
+function clearFeedback() { pickFeedback(feedbackKinds[0]); $("pg-text").value = ""; $("pg-send").disabled = true; } // only after sending, so a click beside the pop-up loses nothing
+clearFeedback();
 function openFeedback(button) {
   feedbackFrom = button;
-  pickFeedback(feedbackKinds[0]);
-  $("pg-text").value = "";
-  $("pg-send").disabled = true;
-  $("pg-feedback").showModal();
+  const el = $("pg-feedback"), head = button.closest("header, .page-head").getBoundingClientRect();
+  el.style.top = `${head.bottom + 8}px`; // just under the page header, ending where the ⋮ button ends
+  el.style.right = `${Math.max(16, document.documentElement.clientWidth - button.getBoundingClientRect().right)}px`;
+  el.showModal();
   $("pg-text").focus();
 }
 $("pg-text").addEventListener("input", () => { $("pg-send").disabled = !$("pg-text").value.trim(); });
@@ -48,6 +50,7 @@ $("pg-kinds").addEventListener("keydown", (e) => {
 });
 $("pg-send").addEventListener("click", () => {
   $("pg-feedback").close();
+  clearFeedback();
   showToast("Thanks for your feedback", `About ${pageName()}`);
 });
 $("pg-feedback").addEventListener("close", () => feedbackFrom.focus({ preventScroll: true, focusVisible: false }));

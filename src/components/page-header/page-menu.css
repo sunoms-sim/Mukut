@@ -1,6 +1,7 @@
 /* The More menu in the page header, its Send feedback pop-up (.pg-drop and .pg-link are also in Import), and the printed sheet */
 .side-menu.pg-menu { width: 152px; }
-.sc.pg { width: min(480px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 48px); }
+.sc.pg { inset: auto; width: min(400px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 88px); margin: 0; border: 1px solid var(--line); box-shadow: 0 1px 2px #0f172914, 0 12px 32px #0f172929; }
+.sc.pg::backdrop { background: none; }
 .pg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px; overflow-y: auto; }
 .pg-body p { font-size: 12px; line-height: 16px; color: var(--text-3); }
 .pg-link { font-weight: 500; color: var(--link); }
