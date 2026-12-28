@@ -75,6 +75,9 @@ thead:hover .tb-size::after { background: #c9cbcd; }
 .tb-sizing { cursor: col-resize; user-select: none; }
 /* A bottom scroll bar that is easy to grab; the side one stays thin */
 .po-scroll::-webkit-scrollbar { height: 14px; }
+/* The side one starts under the column names, which carry on above it */
+.po-scroll::-webkit-scrollbar:vertical { background: linear-gradient(var(--bg-2) 39px, var(--line) 39px 40px, transparent 40px); }
+.po-scroll::-webkit-scrollbar-track:vertical { margin-top: 40px; }
 .po-scroll::-webkit-scrollbar-track:horizontal { border-top: 1px solid var(--line); background: var(--bg); }
 .po-scroll::-webkit-scrollbar-thumb:horizontal { border: 3px solid transparent; border-top-width: 4px; border-radius: 99px; background-color: #b9bdc1; background-clip: padding-box; }
 .po-scroll::-webkit-scrollbar-thumb:horizontal:is(:hover, :active) { background-color: var(--text-3); }
