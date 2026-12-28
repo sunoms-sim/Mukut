@@ -6,7 +6,8 @@
 .rb-bar .op-zoom { flex-shrink: 0; margin-left: auto; }
 .rb-bar .rb-all { flex-shrink: 0; margin-left: auto; }
 .rb-bar .rb-all:not([hidden]) + .op-zoom { margin-left: 8px; }
-.rb-canvas { flex: 1; min-height: 0; padding: 24px; overflow: auto; outline-offset: -2px; background: var(--bg-3); }
+.rb-canvas { --around: 24px; flex: 1; min-height: 0; padding: 0 var(--around); overflow: auto; outline-offset: -2px; background: var(--bg-3); }
+.rb-canvas::before, .rb-canvas::after { content: ""; display: block; height: var(--around); } /* not padding, because the column names would stop below it */
 .rb-paper { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 4px 16px #0f12141f; }
 /* The report itself, on the page and in print */
 :is(.rb-paper, .rb-print) { font-size: 12px; line-height: 16px; color: var(--text-2); }
@@ -22,6 +23,8 @@
 .rb-table thead th { background: var(--bg-2); font-weight: 600 !important; color: var(--text) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .rb-table :is(.rb-group, .rb-total) > * { font-weight: 600 !important; color: var(--text) !important; }
 .rb-table .rb-total > * { border-top: 1px double var(--text-3) !important; border-bottom: 0 !important; } /* double looks solid at 1 px, and wins from the line of the row above */
+/* The column names stay on top while the report scrolls under them */
+.rb-paper .rb-table thead th { position: sticky; z-index: 2; top: -1px; box-shadow: inset 0 -1px var(--bg-icon); }
 /* With the mouse: the row under the pointer, and rows that open and close */
 .rb-paper tbody tr { transition: background-color .12s; }
 .rb-paper tbody tr:hover, .rb-paper tbody tr:hover > * { background-color: var(--bg-2); }
@@ -71,7 +74,7 @@
   .ra-open .ra { transform: none; }
 }
 @media (max-width: 760px) {
-  .rb-canvas { padding: 12px; }
+  .rb-canvas { --around: 12px; }
   .rb-bar { padding-inline: 16px; }
   .rb-bar .pg-link { display: none; }
 }
