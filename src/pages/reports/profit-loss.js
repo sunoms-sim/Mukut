@@ -27,6 +27,7 @@ const PL_FILTERS = [
   ["Compare", ["Q2 2026", "Q1 2026"], 2],
   ["Branch", ["All branches", "Dhaka", "Gazipur", "Chattogram"], 1],
 ];
+let plChart = false; // the chart above the table
 let plCompare = 0; // 0 = Q2 2026, 1 = Q1 2026
 
 const round = (n, d) => Number(n.toFixed(d)) + 0; // no "-0"
@@ -48,15 +49,15 @@ function plSheet() {
     const f = plFigures(row);
     return `<tr class="${{ total: "rb-group", key: "rb-group pl-key", net: "rb-total" }[kind] ?? "pl-line"}"><th scope="row">${esc(row[0])}</th><td>${money(f.now)}</td><td>${money(f.previous)}</td><td>${money(f.prior)}</td><td>${signed(f.change, `${Math.abs(f.change).toFixed(1)}%`)}</td><td>${money(f.budget)}</td><td${f.variance < 0 ? ' class="pl-minus"' : ""}>${signed(f.variance, `৳ ${Math.abs(f.variance).toFixed(2)}`)}</td><td>${f.share.toFixed(1)}%</td></tr>`;
   };
-  const chart = paperChart("Key figures", [["Revenue", plRevenue], ["Gross profit", plGross], ["Operating profit", plOperating], ["Net profit", plNet]].map(([name, row]) => [name, row[1], row[2 + plCompare]]), { text: money, short: money, compared: true });
-  return `${paperTop()}<h1>${esc(PL_TITLE)}</h1><p class="rb-facts">01 Jul 2026 – 30 Sep 2026 · Accrual basis · Compared with ${compared}</p>${chart}
+  const chart = plChart && paperChart("Key figures", [["Revenue", plRevenue], ["Gross profit", plGross], ["Operating profit", plOperating], ["Net profit", plNet]].map(([name, row]) => [name, row[1], row[2 + plCompare]]), { text: money, short: money, compared: true });
+  return `${paperTop()}<h1>${esc(PL_TITLE)}</h1><p class="rb-facts">01 Jul 2026 – 30 Sep 2026 · Accrual basis · Compared with ${compared}</p>${chart || ""}
     <table class="rb-table pl-table"><thead><tr>${plHeads().map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${PL_ROWS.map(line).join("")}</tbody></table>`;
 }
 function drawProfitLoss() {
   $("pl-bar").innerHTML = PL_FILTERS.map(([label, choices, ready], i) => {
     const at = label === "Compare" ? plCompare : 0;
     return `<label class="pl-filter"><span>${label}:</span>${esc(choices[at])}${icon("rep-chevron")}<select aria-label="${label}" data-filter="${i}">${choices.map((c, n) => `<option${n === at ? " selected" : ""}${n >= ready ? " disabled" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
-  }).join("") + `<div class="pl-basis" role="radiogroup" aria-label="Accounting basis"><button type="button" role="radio" aria-checked="true">Accrual</button><button type="button" role="radio" aria-checked="false">Cash</button></div>`;
+  }).join("") + `<div class="pl-basis" role="radiogroup" aria-label="Accounting basis"><button type="button" role="radio" aria-checked="true">Accrual</button><button type="button" role="radio" aria-checked="false">Cash</button></div><span class="pl-chart"><span id="pl-chart-name">Show chart</span><button type="button" class="switch" id="pl-chart" role="switch" aria-checked="${plChart}" aria-labelledby="pl-chart-name"></button></span>`;
   plPaper.show(plSheet(), PL_PAPER);
 }
 drawProfitLoss();
@@ -66,6 +67,12 @@ $("pl-bar").addEventListener("change", (e) => {
   if (label === "Compare") plCompare = e.target.selectedIndex;
   drawProfitLoss();
   $("pl-bar").querySelector(`[aria-label="${label}"]`).focus({ preventScroll: true });
+});
+$("pl-bar").addEventListener("click", (e) => {
+  if (!e.target.closest(".pl-chart")) return;
+  plChart = !plChart;
+  $("pl-chart").setAttribute("aria-checked", plChart);
+  plPaper.show(plSheet(), PL_PAPER);
 });
 function printProfitLoss() {
   logReport("profit-loss", "printed this report");

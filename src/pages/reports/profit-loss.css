@@ -10,6 +10,10 @@
 .pl-basis button { height: 26px; padding: 0 12px; border-radius: 4px; color: var(--text-2); }
 .pl-basis button:hover { color: var(--text); }
 .pl-basis [aria-checked="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px #0000000f; }
+.pl-chart { display: flex; align-items: center; gap: 8px; margin-left: 8px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
+.pl-chart .switch { width: 32px; height: 18px; }
+.pl-chart .switch::before { width: 14px; height: 14px; }
+.pl-chart .switch[aria-checked="true"]::before { transform: translateX(14px); }
 .pl-table :is(th, td) { padding: 5px 6px !important; } /* so it prints on one page */
 .pl-table .pl-line th { padding-left: 16px !important; }
 .pl-table .pl-line td:nth-child(2) { font-weight: 600 !important; color: var(--text) !important; }
