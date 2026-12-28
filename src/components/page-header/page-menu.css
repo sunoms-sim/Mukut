@@ -1,4 +1,4 @@
-/* The More menu in the page header, its Help and Send feedback pop-ups (.pg-drop and .pg-link are also in Import), and the printed sheet */
+/* The More menu in the page header, its Learn more and Send feedback pop-ups (.pg-drop and .pg-link are also in Import), and the printed sheet */
 .side-menu.pg-menu { width: 152px; }
 .sc.pg { inset: auto; width: min(400px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 88px); margin: 0; border: 1px solid var(--line); box-shadow: 0 1px 2px #0f172914, 0 12px 32px #0f172929; }
 .sc.pg::backdrop { background: none; }

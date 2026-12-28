@@ -1,4 +1,4 @@
-// The More button (⋮) in the page header: Export, Import, Print, Help and Send feedback.
+// The More button (⋮) in the page header: Export, Import, Print, Learn more and Send feedback.
 // Lists do this with their table (components/table/table.js) and components/import; opened reports in pages/reports.
 const feedbackKinds = ["Idea", "Problem", "Question"];
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feedback" aria-labelledby="pg-feedback-title">
@@ -10,7 +10,7 @@ document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feed
 const pageName = () => $("page-title").textContent;
 function openPageMenu(button, on, byKey) { // on: { steps, export, import, print, email, activity }, the ones this page has
   const items = [["steps", "Edit in steps"], ["export", "Export"], ["import", "Import"], ["print", "Print"], ["email", "Send by email"], ["activity", "Activity"]].filter(([what]) => on[what]);
-  popMenu(button, "More options", [...items, ["help", "Help"], ["feedback", "Send feedback"]], (what) => (what === "help" ? openHelp(button, on) : what === "feedback" ? openFeedback(button) : on[what]()), byKey, "pg-menu");
+  popMenu(button, "More options", [...items, ["help", "Learn more"], ["feedback", "Send feedback"]], (what) => (what === "help" ? openHelp(button, on) : what === "feedback" ? openFeedback(button) : on[what]()), byKey, "pg-menu");
 }
 $("po-more").addEventListener("click", (e) => {
   const t = shownTable();
@@ -60,10 +60,10 @@ $("pg-send").addEventListener("click", () => {
   showToast("Thanks for your feedback", `About ${pageName()}`);
 });
 
-/* ---------- Help: short answers about what this page can do, and a box to ask SIM AI ---------- */
+/* ---------- Learn more: short answers about what this page can do, and a box to ask SIM AI ---------- */
 // SIM AI gives the short answer when the question is about one of them, and the demo message for anything else. These talks are not kept.
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-help" aria-labelledby="pg-help-title">
-  <header><h2 id="pg-help-title">Help</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
+  <header><h2 id="pg-help-title">Learn more</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
   <div class="pg-answers" id="pg-answers"><div id="pg-topics"></div><div class="thread" id="pg-talk" aria-live="polite"></div></div>
   <div class="pg-ask"><form class="chat-box" id="pg-form"><input id="pg-ask" type="text" autocomplete="off" placeholder="Ask SIM AI for help…" aria-label="Ask SIM AI for help" /><span class="busy-text" role="status">${icon("spinner")}Responding…</span>
     <button class="send" id="pg-go" type="submit" aria-label="Send" disabled>${icon("chat-send")}</button><button class="stop" id="pg-stop" type="button" aria-label="Stop response"><i></i></button></form></div></dialog>`);
