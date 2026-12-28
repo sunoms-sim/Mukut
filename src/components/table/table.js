@@ -318,10 +318,11 @@ function makeTable(root, spec) {
   /* Customization panel. Nothing changes until Apply. */
   const pickLayout = ({ columns, widths }) => structuredClone({ columns, widths });
   function drawPanel() {
-    const { columns } = draft, count = columns.filter(([, on]) => on).length;
+    const { columns } = draft, shown = columns.filter(([, on]) => on).map(([name]) => name), count = shown.length;
+    const pinned = phoneTable.matches ? [shown[0]] : [shown[0], shown[count - 1]]; // a hidden column can't be the pinned one
     const toggle = (attr, on, label, off) => `<button type="button" class="switch" role="switch" ${attr} aria-checked="${on}" aria-label="${label}"${off ? " disabled" : ""}></button>`;
     panel.querySelector(".cz-body").innerHTML = `<h3>Columns</h3><p>Drag to reorder. ${phoneTable.matches ? "The first column is the pinned one." : "The first and last columns are the pinned ones."}</p>
-      <ul>${columns.map(([name, on]) => `<li><button type="button" class="cz-grip" aria-label="Move ${name}: use the up and down arrow keys">${icon("oe-grip")}</button><span>${name}</span>${toggle(`data-cz-column="${name}"`, on, `Show ${name}`, on && count === 1)}</li>`).join("")}</ul>`;
+      <ul>${columns.map(([name, on]) => `<li>${pinned.includes(name) ? `<span class="cz-pin" title="Pinned">${icon("cz-pin")}</span>` : ""}<button type="button" class="cz-grip" aria-label="Move ${name}${pinned.includes(name) ? " (pinned)" : ""}: use the up and down arrow keys">${icon("oe-grip")}</button><span>${name}</span>${toggle(`data-cz-column="${name}"`, on, `Show ${name}`, on && count === 1)}</li>`).join("")}</ul>`;
     panel.querySelector("[data-cz-apply]").disabled = JSON.stringify(draft) === JSON.stringify(pickLayout(view.layout));
   }
   function customize(on, focus) {

@@ -1,6 +1,8 @@
 /* Customization panel, for tables and for the items of an order */
 /* Customization of the table */
 .tb-cz ul { gap: 6px; }
+.tb-cz li { position: relative; }
+.tb-cz .cz-pin { position: absolute; left: -14px; top: 11px; } /* beside the row, so the drag dots stay in line */
 .tb-reset { margin-right: auto; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--link); }
 .tb-reset:hover { text-decoration: underline; }
 .cz { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; width: min(400px, 100%); display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--bg); box-shadow: 0 12px 32px #0f12141f; transform: translateX(100%); visibility: hidden; transition: transform .28s cubic-bezier(.3, .7, .2, 1), visibility 0s .28s; }
