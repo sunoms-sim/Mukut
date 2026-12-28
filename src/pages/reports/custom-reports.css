@@ -1,5 +1,21 @@
 /* Custom reports: the builder, four steps in one box */
 .in-custom .primary img { display: block; }
+/* The list: Standard reports (reports.css), with a second column */
+.cr-heads { display: flex; justify-content: space-between; align-items: center; height: 40px; margin-bottom: 4px; padding: 0 32px 0 12px; border-radius: 4px; background: var(--bg-2); font-weight: 600; }
+.cr-heads span:last-child, .cr-row time { flex: 0 0 104px; }
+.cr-row { position: relative; }
+.cr-row .rep-item { padding-left: 12px; }
+.cr-row .rep-item > .row-label { flex: 1; }
+.cr-row time { color: var(--text-3); }
+.cr-dots { position: absolute; right: 2px; top: 4px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; opacity: 0; }
+.cr-row:is(:hover, .on) .rep-item { background: var(--bg-3); }
+.cr-row:is(:hover, .on) .cr-dots, .cr-dots:focus-visible { opacity: 1; }
+.cr-row:is(:hover, .on, :has(.cr-dots:focus-visible)) .rep-item img { visibility: hidden; }
+.cr-dots:is(:hover, [aria-expanded="true"]) { background: var(--bg-icon); }
+@media (hover: none) {
+  .cr-dots { opacity: 1; }
+  .cr-row .rep-item img { visibility: hidden; }
+}
 .rb-top-steps { flex-shrink: 0; display: flex; justify-content: center; padding: 20px 24px; border-bottom: 1px solid var(--line); }
 .rb .cz-foot { justify-content: center; padding: 12px 24px; }
 .rb .cz-foot > div { width: min(640px, 100%); display: flex; gap: 8px; } /* starts where the step's text starts */
@@ -46,14 +62,17 @@
   .rb .im-steps li:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 760px) {
+  .cr-heads span:last-child, .cr-row time { flex-basis: 88px; }
+  .cr-row .rep-item { height: auto; min-height: 37px; padding-block: 8px; }
+  .cr-row .rep-item > .row-label { white-space: normal; }
   .rb-top-steps { padding: 16px; }
   .rb .im-steps span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the heading below says it */
   .rb .im-steps li + li::before { width: 16px; margin: 0 8px; }
   .rb-body { padding: 20px 16px; }
   .rb-cards, .rb-three { grid-template-columns: minmax(0, 1fr); }
   .rb .cz-foot { padding-inline: 16px; }
-  .in-custom.view-apps .page-head .primary { padding: 12px; } /* room for the title */
-  .in-custom.view-apps .page-head .primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .in-custom:not(.in-report) .page-head .primary { padding: 12px; } /* room for the title */
+  .in-custom:not(.in-report) .page-head .primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .rb-body > div { animation: none; }

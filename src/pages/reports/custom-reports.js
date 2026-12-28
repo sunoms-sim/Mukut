@@ -8,22 +8,23 @@ const reportName = (def) => def.name.trim() || autoName(def);
 const openCustomReport = (id) => goTo("Report", `custom/${id.toLowerCase()}`);
 
 /* ---------- The list ---------- */
-const customList = makeTable($("cr-page"), {
-  id: "cr", noun: "report", items: () => customReports, idOf: (r) => r.id, nameOf: (r) => r.name, text: (r) => `${r.id} ${r.name} ${r.source} ${r.rows} ${r.by}`, page: () => "custom-reports", none: () => "No custom reports yet. Click New report to make one.",
-  tickWidth: [38.5, 38.5], actionColumn: { w: [88.5, 88.5] }, filters: ["Data from", "Created by"], groups: ["Data from", "Created by"], sort: { by: "Last changed", up: false },
-  columns: [
-    column("Report ID", "text", (r) => r.id, { w: [92, 92] }),
-    column("Report", "text", (r) => r.name, { w: [220, 210], cls: "c-strong" }),
-    column("Data from", "pick", (r) => r.source, { w: [130, 124] }),
-    column("Rows", "text", (r) => r.rows.join(", "), { w: [150, 140] }),
-    column("Period", "pick", (r) => r.period, { w: [110, 106] }),
-    column("Created by", "pick", (r) => r.by, { w: [130, 124] }),
-    column("Last changed", "date", (r) => r.date, { show: (r) => shortDate(r.date), w: [116, 112] }),
-  ],
-  button: () => "Open", press: (r) => openCustomReport(r.id), open: (r) => openCustomReport(r.id),
-  more: () => [["open", "Open"], ["copy", "Duplicate"], ["delete", "Delete", "danger"]],
-  act: (r, what) => (what === "open" ? openCustomReport(r.id) : what === "copy" ? copyReport(r) : deleteReports([r])),
-  bulk: () => [["delete", "Delete", "danger"]], actAll: (list) => deleteReports(list),
+// The same list as Standard reports, with the date of the last change beside each name. The newest change comes first.
+$("cr-page").innerHTML = `<div class="rep-head"><h2>Custom reports</h2><span id="cr-count"></span><label>${icon("search")}<input id="cr-search" type="search" autocomplete="off" aria-label="Search custom reports" placeholder="Search reports" /></label></div>
+  <div class="rep-list" id="cr-list"></div>`;
+function drawCustomList() {
+  const find = $("cr-search").value.trim(), list = customReports.filter((r) => r.name.toLowerCase().includes(find.toLowerCase())).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  $("cr-count").textContent = list.length;
+  $("cr-list").innerHTML = list.length ? `<div><div class="cr-heads"><span>Report name</span><span>Last changed</span></div>${list.map((r) => `
+    <div class="cr-row" data-id="${r.id}"><button type="button" class="rep-item"><span class="row-label">${esc(r.name)}</span><time>${shortDate(r.date)}</time>${icon("chevron-right")}</button><button type="button" class="cr-dots" aria-label="More for ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}</button></div>`).join("")}</div>`
+    : `<p class="rep-none">${find ? `No reports match “${esc(find)}”.` : "No custom reports yet. Click New report to make one."}</p>`;
+}
+drawCustomList();
+$("cr-search").addEventListener("input", drawCustomList);
+$("cr-list").addEventListener("click", (e) => {
+  const r = customReports.find((x) => x.id === e.target.closest(".cr-row")?.dataset.id), dots = e.target.closest(".cr-dots");
+  if (!r) return;
+  if (dots) popMenu(dots, "Report options", [["copy", "Duplicate"], ["delete", "Delete", "danger"]], (what) => (what === "copy" ? copyReport(r) : deleteReport(r)), e.detail === 0);
+  else openCustomReport(r.id);
 });
 for (const r of customReports) reportLogs[r.id] = [[shortDate(r.date), [["event", "os-check", `${r.by} created this report`, "3:15 PM"]]]];
 const nextReportId = () => `CR-${String(Math.max(0, ...customReports.map((r) => +r.id.slice(3))) + 1).padStart(4, "0")}`;
@@ -31,14 +32,14 @@ function copyReport(r) {
   const id = nextReportId();
   logReport(id, `copied this report from ${reportName(r)}`);
   customReports.unshift({ ...structuredClone(r), id, name: `${reportName(r)} (copy)`, by: ME, date: REPORT_TODAY });
-  customList.draw();
+  drawCustomList();
   showToast("Report duplicated", customReports[0].name);
 }
-function deleteReports(list) {
+function deleteReport(r) {
   const before = [...customReports];
-  customReports.splice(0, customReports.length, ...before.filter((r) => !list.includes(r)));
-  customList.draw();
-  showToast(`${plural(list.length, "report")} deleted`, list.length === 1 ? list[0].name : "", ["Undo", () => { customReports.splice(0, customReports.length, ...before); customList.draw(); }]);
+  customReports.splice(customReports.indexOf(r), 1);
+  drawCustomList();
+  showToast("Report deleted", r.name, ["Undo", () => { customReports.splice(0, customReports.length, ...before); drawCustomList(); }]);
 }
 
 /* ---------- The builder ---------- */
@@ -187,7 +188,7 @@ function saveReport() {
     Object.assign(item, structuredClone(def), { name, date: REPORT_TODAY });
     logReport(item.id, "changed this report");
     showReport(item);
-    customList.draw();
+    drawCustomList();
     return showToast("Changes saved", name);
   }
   const made = { ...structuredClone(def), id: nextReportId(), name };
@@ -195,7 +196,6 @@ function saveReport() {
   logReport(made.id, "created this report");
   history.replaceState(null, "", addressOf("Report", "custom", inHome())); // Back shouldn't return to the finished form
   syncView();
-  customList.reset({ by: "Report ID", up: false });
   showToast("Report saved", name, ["View", () => openCustomReport(made.id)]);
 }
 function exportCustom() { // one line for each lowest row, with its groups beside it
@@ -223,14 +223,13 @@ $("rb-more").addEventListener("click", (e) => {
 let customOpen = false;
 function openCustom(on, detail) {
   const item = customReports.find((r) => r.id.toLowerCase() === detail) ?? null, building = on && Boolean(item || detail === "new"), list = on && !building;
-  if (list && !customOpen) customList.reset();
+  if (list && !customOpen) { $("cr-search").value = ""; $("cr-list").scrollTop = 0; }
+  if (list) drawCustomList();
   customOpen = list;
   $("cr-page").hidden = !list;
   $("rb-page").hidden = $("rb-crumb").hidden = $("rb-actions").hidden = !building;
   document.body.classList.toggle("in-custom", on);
   if (list) {
-    document.body.classList.add("view-apps"); // laid out like a list in Apps
-    $("po-more").hidden = false;
     $("page-title").textContent = "Custom reports";
     $("page-action").textContent = "New report";
     document.title = "Custom reports · Mukut";
