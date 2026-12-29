@@ -15,8 +15,10 @@
 .oa-start { display: flex; flex-direction: column; gap: 8px; margin: auto 0; }
 .oa-start i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-2); }
 .oa-start p { margin: 8px 0; font-size: 16px; font-weight: 600; line-height: 19px; color: var(--text-2); }
-.oa-start button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 9px 15px; border: 1px solid #c9cbcd; border-radius: 4px; font-weight: 600; color: var(--text-2); }
-.oa-start button:hover { background: var(--bg-2); }
+.oa-start button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 10px 2px; border-radius: 4px; font-weight: 600; color: var(--text-3); transition: color .15s; }
+.oa-start button img { filter: grayscale(1); opacity: .8; }
+.oa-start button:is(:hover, :focus-visible) { color: var(--text); }
+.oa-start button:is(:hover, :focus-visible) img { filter: none; opacity: 1; }
 .oa-list { margin: -8px -8px 0; }
 .oa-list button + h3 { margin-top: 17px; }
 .oa-foot { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 16px 16px; }
