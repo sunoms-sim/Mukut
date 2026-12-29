@@ -1,0 +1,28 @@
+/* Preview of an attached file. The frame, header and grey desk are the Print preview's (order-print.css). */
+.fv h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fv.wait :is(.op-zoom, .set-apply) { display: none; } /* nothing to zoom or print yet, or at all */
+#fv-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; width: max-content; min-width: 100%; }
+#fv-pages > .op-sheet { flex-shrink: 0; margin: 0; }
+#fv-pages > [data-page] { display: block; min-height: 0; padding: 0; }
+#fv-pages canvas { display: block; width: 100%; height: 100%; }
+#fv-pages > img { display: block; width: auto; max-width: 794px; height: auto; min-height: 0; padding: 0; }
+#fv-pages h1 { margin-bottom: 16px; font-size: 18px; font-weight: 600; line-height: 26px; }
+.fv .op-sheet { overflow-wrap: anywhere; }
+.fv .op-sheet table { table-layout: auto; }
+.fv .op-sheet :is(th, td), .fv .op-sheet :is(th, td):is(:first-child, :nth-child(n)) { width: auto; padding: 8px 12px; text-align: left; }
+.fv .op-sheet .right.right.right { text-align: right; }
+.fv .op-sheet > p { margin-top: 12px; color: var(--text-3); }
+.fv pre { margin: 0; font: 12px/18px ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+.fv-none { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 420px; padding: 96px 24px; text-align: center; color: var(--text-2); }
+.fv-none img { width: 24px; height: 24px; margin-bottom: 8px; }
+.fv-none strong { font-weight: 600; color: var(--text); }
+.fv-none[role="status"] img { animation: spin 1s linear infinite; }
+@media (max-width: 560px) { .fv header .set-apply { display: none; } } /* room for the name */
+@media print {
+  #fv-pages { display: block; width: auto; zoom: 1 !important; }
+  #fv-pages > .op-sheet { break-after: page; }
+  #fv-pages > .op-sheet:last-child { break-after: auto; }
+  #fv-pages > [data-page] { width: 210mm !important; height: auto !important; min-height: 0; }
+  #fv-pages canvas { height: auto; max-height: 296mm; object-fit: contain; }
+  #fv-pages > img { width: auto; max-width: 190mm; max-height: 276mm; margin: 10mm auto; }
+}

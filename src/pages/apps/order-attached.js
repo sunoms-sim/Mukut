@@ -24,17 +24,15 @@ function attachFiles(list) {
   attachProblem = ""; // said once
   $("at-files").focus({ preventScroll: true });
 }
-// Pictures and PDFs open in a new tab, anything else is downloaded
-function openAttached({ name, file }) {
-  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), target: "_blank", rel: "noopener" });
-  if (!/^(image\/(png|jpeg|gif|webp)|application\/pdf)$/.test(file.type)) link.download = name;
+function saveAttached({ name, file }) {
+  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 $("od-panel").addEventListener("change", (e) => { if (e.target.id === "at-files" && e.target.files.length) attachFiles([...e.target.files]); });
 $("od-panel").addEventListener("click", (e) => {
   const { atOpen, atRemove } = e.target.closest("button")?.dataset ?? {};
-  if (atOpen) openAttached((orderDraft ?? order).files[atOpen]);
+  if (atOpen) openFile((orderDraft ?? order).files[atOpen], atOpen);
   else if (atRemove) {
     orderDraft.files.splice(+atRemove, 1);
     showOrderTab(orderTab);
