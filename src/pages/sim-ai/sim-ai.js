@@ -22,8 +22,7 @@ $("insights").innerHTML = INSIGHTS.map((c, i) => `
   </button>`).join("");
 
 function setPrompt(text) {
-  $("prompt").value = text;
-  $("prompt").dispatchEvent(new Event("input"));
+  promptBox.put({ text });
   $("prompt").focus({ preventScroll: true });
 }
 

@@ -65,7 +65,7 @@ $("pg-send").addEventListener("click", () => {
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-help" aria-labelledby="pg-help-title">
   <header><h2 id="pg-help-title">Learn more</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
   <div class="pg-answers" id="pg-answers"><div id="pg-topics"></div><div class="thread" id="pg-talk" aria-live="polite"></div></div>
-  <div class="pg-ask"><form class="chat-box" id="pg-form"><input id="pg-ask" type="text" autocomplete="off" placeholder="Ask SIM AI for help…" aria-label="Ask SIM AI for help" /><span class="busy-text" role="status">${icon("spinner")}Responding…</span>
+  <div class="pg-ask"><form class="chat-box" id="pg-form"><textarea id="pg-ask" rows="1" placeholder="Ask SIM AI for help…" aria-label="Ask SIM AI for help"></textarea><span class="busy-text" role="status">${icon("spinner")}Responding…</span>
     <button class="send" id="pg-go" type="submit" aria-label="Send" disabled>${icon("chat-send")}</button><button class="stop" id="pg-stop" type="button" aria-label="Stop response"><i></i></button></form></div></dialog>`);
 const helpChat = { scroller: $("pg-answers"), form: $("pg-form"), input: $("pg-ask"), reply: null, shown: () => $("pg-help").open };
 let helpTopics = [];
@@ -86,24 +86,21 @@ function openHelp(button, on) {
   popFrom = button;
   helpTopics = helpAnswers(on);
   $("pg-talk").innerHTML = "";
-  setHelpAsk("");
+  helpBox.put();
   $("pg-topics").innerHTML = helpTopics.map(([ask, answer], i) => `<details name="pg-help"${i ? "" : " open"}><summary>${ask}${icon("oe-chevron")}</summary><p>${answer}</p></details>`).join("");
   openUnderHeader($("pg-help"), button);
   $("pg-answers").scrollTop = 0;
   if (matchMedia("(hover: hover)").matches) $("pg-ask").focus({ preventScroll: true });
 }
-function setHelpAsk(text) { $("pg-ask").value = text; $("pg-go").disabled = !text.trim(); }
 function askHelp(text) {
   const question = text.trim(), to = { el: $("pg-talk") };
   if (!question || helpChat.reply) return;
   const [, answer] = helpTopics.find(([, , words]) => words.test(question)) ?? [];
-  setHelpAsk("");
   for (const d of $("pg-topics").children) d.open = false; // room for the answer
   addQuestion(question, to);
   write(addAnswer(answer ? { agent: demoReply.agent, secs: 1, text: answer } : demoReply, clock(), to), helpChat);
 }
-$("pg-ask").addEventListener("input", () => setHelpAsk($("pg-ask").value));
-$("pg-form").addEventListener("submit", (e) => { e.preventDefault(); askHelp($("pg-ask").value); });
+const helpBox = chatBox($("pg-form"), { send: ({ text }) => askHelp(text) });
 $("pg-stop").addEventListener("click", () => stopReply(helpChat));
 $("pg-talk").addEventListener("click", (e) => answerTool(e, helpChat));
 $("pg-help").addEventListener("close", () => stopReply(helpChat));

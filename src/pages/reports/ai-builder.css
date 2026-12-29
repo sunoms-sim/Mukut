@@ -13,7 +13,7 @@
 .ab-chat .ai-body { padding-left: 0; }
 .ab-chat .ai:not(:last-child) [data-redo] { display: none; } /* only the last answer can be made again */
 .ab-chat .chat-box { padding: 6px 6px 6px 12px; }
-.ab-chat .chat-box input, .ab-chat .busy-text { font-size: 14px; line-height: 20px; }
+.ab-chat .chat-box textarea, .ab-chat .cb-marks { font-size: 14px; line-height: 20px; }
 .ab-chat .oa-foot { padding-top: 12px; border-top: 1px solid var(--line); }
 .ab-chat :is(.send, .stop) { width: 32px; height: 32px; }
 .ab-bone { margin-bottom: 20px; }

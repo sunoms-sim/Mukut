@@ -56,8 +56,6 @@ function showView(label) {
   }
   if (changed) {
     document.querySelector(".body").scrollTop = 0;
-    $("prompt").value = "";
-    $("prompt").dispatchEvent(new Event("input"));
   }
 }
 

@@ -5,6 +5,7 @@ let nextAbout = {}, chat = null, openPage = null, chatCount = 0, noteTimer;
 const scroller = document.querySelector(".body");
 // Where a conversation is shown. The order page has a second one in its side panel.
 const mainChat = { scroller, form: $("chat"), input: $("prompt"), reply: null, shown: () => chat };
+const promptBox = chatBox($("chat"), { send: (asked) => sendMessage(asked), note: (text) => showNote(text), tools: true });
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const DISCLAIMER = "SIM AI can make mistakes. Check important figures before you act.";
 const clock = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
@@ -36,6 +37,7 @@ const reportPanel = (r) => `<div class="panel fade">
 const afterText = (a) =>
   (a.list ? listPanel(a.list) : "") + (a.record ? recordPanel(a.record) : "") + (a.report ? reportPanel(a.report) : "") +
   (a.actions ? `<div class="msg-actions">${a.actions.map((b, i) => `<button type="button" data-demo="${esc(b)}"${i ? "" : ' class="main"'}>${esc(b)}</button>`).join("")}</div>` : "") +
+  (a.feature ? `<div class="msg-actions"><button type="button" class="main" data-feature="${esc(a.feature.name)}" data-rest="${esc(a.feature.rest)}">${esc(a.feature.button)}</button></div>` : "") +
   footer(`Done in ${a.secs.toFixed(1)}s${a.used ? ` · Used ${a.used}` : ""}`, a.open) +
   (a.next ? `<div class="follow">${a.next.map((q) => `<button type="button" class="chip" data-say="${esc(q)}">${icon("ai-small")}${esc(q)}</button>`).join("")}</div>` : "");
 const footer = (text, open) => `<div class="ai-foot"><span>${esc(text)}</span>
@@ -47,7 +49,8 @@ function add(html, to = chat) {
   to.el.insertAdjacentHTML("beforeend", html);
   return to.el.lastElementChild;
 }
-const addQuestion = (text, to) => add(`<div class="said">${esc(text)}</div>`, to);
+// asked: the text, or everything the chat box gave: { text, files, marks }
+const addQuestion = (asked, to) => drawQuestion(add('<div class="asked"></div>', to), typeof asked === "string" ? { text: asked } : asked);
 const addAnswer = (a, time, to) => {
   const el = add(`<article class="ai"><div class="ai-head"><i>${icon("ai-avatar")}</i>SIM AI<span></span></div><div class="ai-body"></div></article>`, to);
   el.answer = a;
@@ -96,7 +99,7 @@ async function write(el, at = mainChat) {
   if (at.reply === job) {
     at.reply = null;
     at.form.classList.remove("busy");
-    if (at.shown() && !openOverlay && window.matchMedia("(hover: hover)").matches) at.input.focus({ preventScroll: true });
+    if (at.shown() && !openOverlay && (document.activeElement === document.body || at.form.contains(document.activeElement)) && window.matchMedia("(hover: hover)").matches) at.input.focus({ preventScroll: true });
   }
 }
 function stopReply(at = mainChat) {
@@ -146,9 +149,12 @@ function showChatTag() {
 }
 // Called whenever the address changes. The id is a chat or an AI page such as "scheduled".
 // Anything else shows the New chat page.
+let newDraft; // what was typed for a new chat; each chat keeps its own
 function openChat(id, detail) {
   nextAbout = {};
+  const kept = promptBox.state();
   const next = (id && chats[id]) || null, changed = next !== chat || (id && AI_PAGES[id] ? id : null) !== openPage;
+  if (changed) { if (chat) chat.draft = kept; else newDraft = kept; }
   if (next !== chat) stopReply();
   chat = next;
   openPage = id && AI_PAGES[id] ? id : null;
@@ -176,7 +182,7 @@ function openChat(id, detail) {
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   if (!changed) return;
-  setPromptQuietly("");
+  promptBox.put(chat ? chat.draft : newDraft);
   if (page) scroller.scrollTop = 0;
   if (chat) {
     toBottom(); // open at the newest message
@@ -188,11 +194,6 @@ let settle = false;
 new ResizeObserver(() => { if (settle && chat) toBottom(); }).observe($("threads"));
 for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) document.addEventListener(type, () => { settle = false; }, { passive: true, capture: true });
 
-function setPromptQuietly(text) {
-  $("prompt").value = text;
-  $("prompt").dispatchEvent(new Event("input"));
-}
-
 // A new conversation, listed first under Recent
 function startChat(question, { record = null, tag = "" } = {}) {
   const id = `chat-${++chatCount}`;
@@ -200,27 +201,30 @@ function startChat(question, { record = null, tag = "" } = {}) {
   return Object.assign(makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`), { record, tag });
 }
 // The demo answer, with a link to the order when the chat started from one
-const answerFor = (c) => ({ ...demoReply, open: c.record });
-function sendMessage(text) {
-  const question = text.trim();
-  if (!question || (chat && mainChat.reply)) return;
+const answerFor = (c, asked) => (featureOf(asked.marks) ? featureAnswer(featureOf(asked.marks), asked) : { ...demoReply, open: c.record });
+const titleOf = ({ text, files = [] }) => text.trim() || files[0]?.name || "";
+function sendMessage(said) { // a text, or what the chat box gave
+  const asked = typeof said === "string" ? { text: said } : said, title = titleOf(asked);
+  if (!title || (chat && mainChat.reply)) return;
   if (!chat) {
-    goTo("SIM AI", startChat(question, nextAbout).id);
+    goTo("SIM AI", startChat(title, nextAbout).id);
+    promptBox.put({ project: asked.project }); // the whole chat is in that project
+    if (newDraft) newDraft.project = "";
+    if (matchMedia("(hover: hover)").matches) $("prompt").focus({ preventScroll: true }); // it moved to the bottom of the chat
   }
-  setPromptQuietly("");
-  addQuestion(question);
-  write(addAnswer(answerFor(chat), clock()));
+  showNote("");
+  addQuestion({ ...asked, text: asked.text.trim() });
+  write(addAnswer(answerFor(chat, asked), clock()));
 }
 
 // A short message near the chat box
 function showNote(text) {
-  if (!chat) { $("chat-note").textContent = text; return; }
-  $("composer-note").textContent = text;
+  $("chat-note").textContent = text;
+  $("composer-note").textContent = text || DISCLAIMER;
   clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => { $("composer-note").textContent = DISCLAIMER; }, 5000);
+  if (text) noteTimer = setTimeout(() => showNote(""), 5000);
 }
 
-$("chat").addEventListener("submit", (e) => { e.preventDefault(); sendMessage($("prompt").value); });
 $("stop").addEventListener("click", () => stopReply());
 document.addEventListener("click", (e) => {
   const link = e.target.closest("[data-record]");

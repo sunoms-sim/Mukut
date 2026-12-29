@@ -4,7 +4,7 @@
 .thread { display: flex; flex-direction: column; gap: 32px; }
 .day { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 500; line-height: 14px; color: var(--text-3); }
 .day::before, .day::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.said { align-self: flex-end; max-width: min(592px, 90%); padding: 12px 16px; border-radius: 4px; background: var(--bg-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.said { padding: 12px 16px; border-radius: 4px; background: var(--bg-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .ai-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 500; }
 .ai-head i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #eef2f5; }
 .ai-head span { font-size: 12px; font-weight: 400; line-height: 16px; color: var(--text-3); }

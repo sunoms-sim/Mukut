@@ -108,8 +108,3 @@ function readSpark(el, k) { // the value of the month under the pointer
   });
 }
 drawOverview(FIRST_OVERVIEW);
-
-$("prompt").addEventListener("input", (e) => {
-  $("send").disabled = !e.target.value.trim();
-  $("chat-note").textContent = "";
-});

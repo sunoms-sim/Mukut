@@ -9,7 +9,7 @@ const AI_EXAMPLES = [
   ["qa-sales", "Branch margins", "Profit and margin by branch this quarter"],
 ];
 $("ab-page").innerHTML = `<div class="ab-start" id="ab-start"><i class="ab-mark">${icon("ai")}</i><h2>What report do you need?</h2><p>Say it in your own words. SIM AI builds the report, and you can change it by chatting.</p>
-    <div id="ab-ask"><form class="chat-box" id="ab-form"><input id="ab-input" type="text" autocomplete="off" aria-label="Describe your report" /><span class="busy-text" role="status">${icon("spinner")}Working on it…</span>
+    <div id="ab-ask"><form class="chat-box" id="ab-form"><textarea id="ab-input" rows="1" aria-label="Describe your report"></textarea><span class="busy-text" role="status">${icon("spinner")}Working on it…</span>
       <button class="send" id="ab-send" type="submit" aria-label="Send" disabled>${icon("chat-send")}</button><button class="stop" id="ab-stop" type="button" aria-label="Stop"><i></i></button></form></div>
     <h3>Try one of these</h3><div class="rb-cards">${AI_EXAMPLES.map(([img, title, text]) => `<button type="button" data-say="${text}"><i>${icon(img)}</i><span><strong>${title}</strong><small>${text}</small></span></button>`).join("")}</div></div>
   <div class="ab-work" id="ab-work" hidden><section class="ab-chat" aria-label="Chat with SIM AI"><div class="oa-talk" id="ab-talk"></div><div class="oa-foot" id="ab-foot"><small>${PANEL_NOTE}</small></div></section>
@@ -18,7 +18,7 @@ const aiPaper = paperView($("ab-view"), "Report preview", '<small id="ab-note" r
 let making = null; // the report being made: { def (null until there is one), result, before (earlier versions, for undo), last (the last question and what there was before it), el (the chat) }
 const aiPlaceHere = { scroller: $("ab-talk"), form: $("ab-form"), input: $("ab-input"), reply: null, shown: () => making && !$("ab-page").hidden };
 
-function setAsk(text) { $("ab-input").value = text; $("ab-send").disabled = !text.trim(); }
+const reportBox = chatBox($("ab-form"), { send: ({ text }) => askReport(text) });
 function askReport(text) {
   const question = text.trim();
   if (!question || aiPlaceHere.reply) return;
@@ -27,8 +27,8 @@ function askReport(text) {
     making.el.className = "thread";
     $("ab-talk").replaceChildren(making.el);
     drawAiPage();
+    if (matchMedia("(hover: hover)").matches) $("ab-input").focus({ preventScroll: true }); // it moved
   }
-  setAsk("");
   making.last = { question, def: making.def, before: [...making.before] };
   addQuestion(question, making);
   const at = making, ask = readAsk(question, making.def), { answer, then } = answerAsk(ask);
@@ -96,8 +96,6 @@ function drawAiSheet() {
 }
 
 /* ---------- Clicks ---------- */
-$("ab-form").addEventListener("submit", (e) => { e.preventDefault(); askReport($("ab-input").value); });
-$("ab-input").addEventListener("input", () => setAsk($("ab-input").value));
 $("ab-stop").addEventListener("click", () => stopReply(aiPlaceHere));
 $("ab-page").addEventListener("click", (e) => {
   const say = e.target.closest("[data-say]")?.dataset.say;
@@ -115,7 +113,7 @@ $("ab-wide").addEventListener("click", () => { makeRoom(making.def); drawAiSheet
 function startAiOver() { // back to the first page
   stopReply(aiPlaceHere);
   making = null;
-  setAsk("");
+  reportBox.put();
   drawAiPage();
 }
 $("ab-close").addEventListener("click", startAiOver);

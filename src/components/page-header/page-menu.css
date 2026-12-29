@@ -30,7 +30,7 @@
 .pg-answers .ai-body { padding-left: 0; }
 .pg-ask { flex-shrink: 0; padding: 8px 16px 16px; }
 .pg-ask .chat-box { padding: 6px 6px 6px 12px; }
-.pg-ask :is(input, .busy-text) { font-size: 14px; line-height: 20px; }
+.pg-ask :is(textarea, .cb-marks) { font-size: 14px; line-height: 20px; }
 @media (max-width: 760px) { /* room for the More button beside the title */
   .in-ai-list .page-head .primary { padding: 12px; }
   .in-ai-list .page-head .primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
