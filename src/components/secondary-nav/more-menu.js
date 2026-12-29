@@ -103,5 +103,5 @@ $("side").addEventListener("click", (e) => {
   const button = e.target.closest(".side-more"), row = button?.parentElement;
   if (!button) return;
   const [top, , kind] = pairOf(row), on = row.parentElement.id === top, report = kind === "report" && sideReport(row.querySelector(".side-item"));
-  popMenu(button, itemTitle(row), [["move", kind === "report" ? favoriteLabel(on) : on ? "Unpin" : "Pin"], ...(report ? scheduleOptions(report) : []), ["rename", "Rename"], ...(kind === "chat" ? [["delete", "Delete", "danger"]] : [])], (what) => ({ move: moveRow, rename: renameRow, delete: deleteRow, schedule: () => openSchedule(report), unschedule: () => unschedule(report) })[what](row), e.detail === 0, report ? "wide" : ""); // detail 0: opened with the keyboard
+  popMenu(button, itemTitle(row), [["move", kind === "report" ? favoriteLabel(on) : on ? "Unpin" : "Pin"], ...(report ? scheduleOptions(report) : []), ["rename", "Rename"], ...(kind === "chat" ? [["delete", "Delete", "danger"]] : [])], (what) => ({ move: moveRow, rename: renameRow, delete: (x) => askDelete(`“${itemTitle(x)}”`, "SIM AI chat", () => deleteRow(x)), schedule: () => openSchedule(report), unschedule: () => unschedule(report) })[what](row), e.detail === 0, report ? "wide" : ""); // detail 0: opened with the keyboard
 });

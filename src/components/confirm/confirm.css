@@ -11,4 +11,7 @@
 .cf footer { display: flex; justify-content: flex-end; gap: 8px; padding: 15px 24px 16px; border-top: 1px solid var(--line); background: var(--bg-2); }
 .cf footer .od-convert { background: var(--bg); }
 .cf footer .od-convert:hover { background: var(--bg-3); }
+.cf.danger header > i { background: #d93b3b1f; }
+.cf.danger .set-apply { background: var(--error); }
+.cf.danger .set-apply:hover { background: #c23030; }
 @media (prefers-reduced-motion: reduce) { .cf[open] { animation: none; } }

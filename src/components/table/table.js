@@ -410,6 +410,11 @@ function makeTable(root, spec) {
   });
 
   /* Clicks and changes */
+  const sureDelete = (list, run) => { // asks before one or many rows go
+    const [x] = list, names = list.map((y) => spec.nameOf?.(y) ?? spec.idOf(y));
+    if (list.length === 1) return askDelete(spec.nameOf ? `“${names[0]}”` : names[0], spec.noteOf?.(x) ?? spec.idOf(x), run);
+    askDelete(plural(list.length, spec.noun), names.length > 3 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : andList(names), run);
+  };
   root.addEventListener("click", (e) => {
     const b = e.target.closest("button"), row = e.target.closest("tr[data-id]"), d = b?.dataset ?? {}, byKey = e.detail === 0;
     if (e.target.matches(".po-tick")) { shift = e.shiftKey; return; }
@@ -433,13 +438,17 @@ function makeTable(root, spec) {
     if (d.bulk) {
       const chosen = visible().filter((x) => view.picked.has(spec.idOf(x)));
       if (d.bulk === "export") return exportCsv(chosen);
-      view.picked.clear();
-      return spec.actAll(chosen, d.bulk);
+      const run = () => { view.picked.clear(); spec.actAll(chosen, d.bulk); };
+      return d.bulk === "delete" ? sureDelete(chosen, run) : run();
     }
     if (!row || e.target.closest("td:first-child")) return;
     const x = spec.items().find((y) => spec.idOf(y) === row.dataset.id);
     if (!x) return;
-    if (b?.matches(".po-dots")) popMenu(b, `Actions for ${row.dataset.id}`, spec.more(x), (what) => spec.act(x, what, row), byKey);
+    if (b?.matches(".po-dots")) popMenu(b, `Actions for ${row.dataset.id}`, spec.more(x), (what) => {
+      b.focus({ preventScroll: true, focusVisible: false }); // where a pop-up goes back to
+      const run = () => spec.act(x, what, row);
+      if (what === "delete") sureDelete([x], run); else run();
+    }, byKey);
     else if (b && spec.press) spec.press(x, row);
     else spec.open(x);
   });

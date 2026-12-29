@@ -30,7 +30,7 @@ $("cr-list").addEventListener("click", (e) => {
   if (go) return goTo("Report", go);
   const r = customReports.find((x) => x.id === e.target.closest(".cr-row")?.dataset.id), dots = e.target.closest(".cr-dots");
   if (!r) return;
-  if (dots) openReportMenu(dots, r, { rename: ["Rename", renameInList], copy: ["Duplicate", copyReport], delete: ["Delete", deleteReport, "danger"] }, e.detail === 0);
+  if (dots) openReportMenu(dots, r, { rename: ["Rename", renameInList], copy: ["Duplicate", copyReport], delete: ["Delete", (x) => askDelete(`“${x.name}”`, scheduleOf(x) ? "Its schedule will be deleted too." : "Custom report", () => deleteReport(x)), "danger"] }, e.detail === 0);
   else openCustomReport(r.id);
 });
 const nextReportId = () => `CR-${String(Math.max(0, ...customReports.map((r) => +r.id.slice(3))) + 1).padStart(4, "0")}`;
