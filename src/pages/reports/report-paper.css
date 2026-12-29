@@ -6,7 +6,7 @@
 .rb-bar .op-zoom { flex-shrink: 0; margin-left: auto; }
 .rb-bar .rb-all { flex-shrink: 0; margin-left: auto; }
 .rb-bar .rb-all:not([hidden]) + .op-zoom { margin-left: 8px; }
-.rb-canvas { --around: 24px; flex: 1; min-height: 0; padding: 0 var(--around); overflow: auto; outline-offset: -2px; background: var(--bg-3); }
+.rb-canvas { --around: 24px; flex: 1; min-height: 0; padding: 0 var(--around); overflow: auto; scrollbar-gutter: stable; outline-offset: -2px; background: var(--bg-3); }
 .rb-canvas::before, .rb-canvas::after { content: ""; display: block; height: var(--around); } /* not padding, because the column names would stop below it */
 .rb-paper { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 4px 16px #0f12141f; }
 /* The report itself, on the page and in print */
