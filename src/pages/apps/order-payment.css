@@ -1,0 +1,7 @@
+/* The Payment details tab of a new order, in the two columns of General Information */
+.pay-one { position: relative; max-width: 739px; }
+.pay-one + .pay-one { padding-top: 24px; border-top: 1px solid var(--line); }
+.pay-remove { position: absolute; top: -6px; right: 0; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; } /* in the row of labels */
+.pay-one + .pay-one .pay-remove { top: 18px; }
+.pay-remove:hover { background: var(--bg-2); }
+#pay-add:disabled { border-color: var(--line); background: none; color: #a3a6a9; cursor: default; }

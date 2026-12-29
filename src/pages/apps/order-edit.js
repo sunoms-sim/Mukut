@@ -4,6 +4,8 @@ const plainNumber = (text) => Number(String(text).replace(/[^\d.]/g, "")) || 0;
 
 const editBox = (label, content, more = "") => `<div class="oe-field ${more}"><span>${label}</span>${content}</div>`;
 const editSelect = (key, choices, value, lead = "", none = "", more = "") => `<label class="oe-box${value ? "" : " oe-empty"}">${lead}<span>${esc(value || none)}</span>${icon("oe-chevron")}<select data-oe="${key}"${more} aria-label="${key === "terms" ? "Payment Terms" : key[0].toUpperCase() + key.slice(1)}">${none ? `<option value="">${none}</option>` : ""}${choices.map((c) => `<option${c === value ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+// A dropdown of [value, text] for the other tabs. attr: how its form knows it
+const formSelect = (attr, label, choices, value, none = "") => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${esc(choices.find(([v]) => v === value)?.[1] ?? none)}</span>${icon("oe-chevron")}<select ${attr} aria-label="${label}">${none ? `<option value="">${none}</option>` : ""}${choices.map(([v, text]) => `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(text)}</option>`).join("")}</select></label>`;
 const dateBox = (key, label, value) => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${value ? shortDate(value) : "Select date"}</span>${icon("oe-date")}<input type="date" data-oe="${key}" value="${value}"${inEntry ? "" : " required"} aria-label="${label}" /></label>`;
 const editDate = (key, label, value) => editBox(label, dateBox(key, label, value));
 const editText = (key, label, value) => editBox(label, `<textarea class="oe-box" data-oe="${key}" rows="3" aria-label="${label}" placeholder="Enter ${label.toLowerCase()}">${esc(value)}</textarea>`);

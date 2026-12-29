@@ -24,3 +24,5 @@ input.oe-box { min-width: 0; outline-offset: -1px; }
 @media (max-width: 760px) {
   .oe-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+.oe-box:has(> select:disabled), .oe-box:has(> select:disabled):hover { border-color: var(--line); background: var(--bg-2); cursor: default; }
+.oe-box:has(> select:disabled) > * { opacity: .6; }

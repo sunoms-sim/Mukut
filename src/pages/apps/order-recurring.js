@@ -6,7 +6,7 @@ const everyText = (n, unit) => (n === 1 ? `Every ${unit}` : `Every ${n} ${unit}s
 
 function recurringTab() {
   const r = orderDraft.recurring, [unit, most] = RECUR_TYPES[r.type];
-  const select = (key, label, choices, value, none = "") => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${esc(choices.find(([v]) => v === value)?.[1] ?? none)}</span>${icon("oe-chevron")}<select data-re="${key}" aria-label="${label}">${none ? `<option value="">${none}</option>` : ""}${choices.map(([v, text]) => `<option value="${v}"${v === value ? " selected" : ""}>${text}</option>`).join("")}</select></label>`;
+  const select = (key, ...rest) => formSelect(`data-re="${key}"`, ...rest);
   const same = (list) => list.map((x) => [x, x]);
   const date = (key, label, value, more) => `<label class="oe-box${value ? "" : " oe-empty"}"><span>${value ? shortDate(value) : "Select date"}</span>${icon("oe-date")}<input type="date" data-re="${key}" value="${value}" ${more} aria-label="${label}" /></label>`;
   const flip = (key, label) => `<div class="re-flip"><span id="re-${key}">${label}</span><button type="button" class="switch" role="switch" data-re="${key}" aria-checked="${r[key]}" aria-labelledby="re-${key}"></button></div>`;
