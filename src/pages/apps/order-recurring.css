@@ -1,0 +1,4 @@
+/* The Recurring tab of a new order: one column, as wide as a field in General Information */
+.re-form { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 357.5px; }
+.re-flip { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.re-flip > span { color: var(--text-2); }
