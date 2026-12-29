@@ -1,8 +1,9 @@
 // New purchase order (#apps/<page>/new) and the Customization panel for its lines.
-const blankEntry = () => ({ vendor: "", date: "", delivery: "", terms: "", category: "", billing: "", shipping: "", termsText: "", conditions: "", payments: [blankPayment()], recurring: blankRecurring(), lines: [{ item: "", qty: 0, price: 0 }], discount: { value: 0, type: "%" }, vat: { value: 15, type: "%" }, setup: defaultSetup() });
+const blankEntry = () => ({ vendor: "", date: "", delivery: "", terms: "", category: "", billing: "", shipping: "", termsText: "", conditions: "", files: [], notes: "", payments: [blankPayment()], recurring: blankRecurring(), lines: [{ item: "", qty: 0, price: 0 }], discount: { value: 0, type: "%" }, vat: { value: 15, type: "%" }, setup: defaultSetup() });
 
 const entryInfo = (o) => (o.vendor ? `<button type="button" class="en-vendor${$("od-info").querySelector(".en-vendor")?.dataset.name === o.vendor ? "" : " fresh"}" data-os="vendor" data-name="${esc(o.vendor)}" aria-label="Show ${esc(o.vendor)} details"><span>${icon("en-card")}Vendor${icon("en-arrow")}</span>${esc(o.vendor)}</button>` : "") + editInfo(o);
 const entryTabs = {
+  Attached: () => attachedTab(),
   "Payment details": paymentTab,
   Recurring: recurringTab,
   "Terms & conditions": () => `<div class="od-pad"><div class="oe-row">${editText("termsText", "Terms", orderDraft.termsText)}${editText("conditions", "Conditions", orderDraft.conditions)}</div></div>`,

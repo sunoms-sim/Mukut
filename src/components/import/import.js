@@ -149,7 +149,7 @@ function drawFoot() {
   $("im").classList.toggle("busy", im.busy);
 }
 function uploadStep() {
-  const { file, problem, table: { spec: { noun } } } = im, size = file && (file.size < 1e6 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1048576).toFixed(1)} MB`);
+  const { file, problem, table: { spec: { noun } } } = im, size = file && sizeText(file.size);
   return `<div class="im-upload"><label class="pg-drop${problem ? " bad" : ""}"><input type="file" id="im-file" accept=".csv,.tsv,.txt,text/csv" aria-label="Choose a file" /><i class="im-mark">${file ? icon("me-check") : icon("im-upload")}</i>
       <strong>${file ? esc(file.name) : "Drop your file here, or choose one"}</strong><small role="status">${file ? `${plural(im.lines.length, "row")} · ${plural(im.heads.length, "column")} · ${size}` : problem || `CSV or TSV, up to ${IMPORT_MOST.toLocaleString("en-IN")} rows`}</small>${file ? '<span class="im-other">Choose another file</span>' : ""}</label>
     <div class="im-sample"><span>No file at hand?</span><button type="button" class="pg-link" data-im="use-sample">Use the sample file</button><button type="button" class="pg-link" data-im="sample">Download it</button></div>

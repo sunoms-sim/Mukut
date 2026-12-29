@@ -89,11 +89,12 @@ const ORDER_TABS = [
   ["Payment details", () => `<div class="od-pad">${orderTable(PAYMENT_SCHEDULE)}${orderTable(PAYMENTS_MADE)}</div>`],
   ["Recurring", () => `<div class="od-pad"><section class="od-box"><div class="od-bar"><h3>Recurrence details</h3>${foldButton("Recurrence details")}</div><div class="od-recurrence">${fieldRows(RECURRENCE)}</div></section>${orderTable(RECURRING_ORDERS)}</div>`],
   ["Terms & conditions", () => `<div class="od-pad">${fieldRows(ORDER_TERMS)}</div>`],
+  ["Attached"], // only in a new order (order-attached.js)
 ];
 let orderTab = 0;
 function showOrderTab(at) {
   orderTab = at;
-  $("od-tabs").querySelectorAll("button").forEach((b, i) => { b.setAttribute("aria-selected", i === at); b.tabIndex = i === at ? 0 : -1; });
+  $("od-tabs").querySelectorAll("button").forEach((b, i) => { b.setAttribute("aria-selected", i === at); b.tabIndex = i === at ? 0 : -1; b.hidden = !inEntry && !ORDER_TABS[i][1]; });
   $("od-panel").setAttribute("aria-label", ORDER_TABS[at][0]);
   $("od-panel").innerHTML = (inEntry && entryTabs[ORDER_TABS[at][0]] || ORDER_TABS[at][1])();
   if ($("re-cc")) drawCc(); // order-recurring.js
@@ -135,7 +136,7 @@ $("od-page").addEventListener("click", (e) => {
   foldOrderBox(fold, fold.getAttribute("aria-expanded") !== "true");
 });
 $("od-tabs").addEventListener("keydown", (e) => {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key], tabs = [...$("od-tabs").children];
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key], tabs = [...$("od-tabs").children].filter((b) => !b.hidden);
   if (!step) return;
   const at = (tabs.indexOf(e.target) + step + tabs.length) % tabs.length;
   showOrderTab(at);
