@@ -23,6 +23,9 @@
 .po th:first-child, .po td:first-child { padding-left: 16px; }
 .po thead th { position: sticky; top: 0; z-index: 1; height: 40px; border-color: var(--line); background: var(--bg-2); font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: .04em; color: var(--text-3); }
 .po thead button { display: flex; align-items: center; gap: 4px; border-radius: 2px; font-weight: 700; letter-spacing: inherit; }
+.po thead button { max-width: 100%; }
+.po thead button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.po thead button img { flex: none; }
 .po thead button:hover, .po [aria-sort] { color: var(--text-2); }
 .po [aria-sort="ascending"] img { transform: rotate(180deg); }
 .po tbody tr[data-id] { background: var(--bg); cursor: pointer; }

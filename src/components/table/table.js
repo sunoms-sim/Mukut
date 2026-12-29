@@ -23,7 +23,7 @@ const tables = [];
 const shownTable = () => tables.find((t) => t.root.offsetParent);
 
 // A column. kind says how it is filtered: "pick" from its values, "date" or "number" between two, "text" contains.
-// more: show (HTML, default the value), w ([width, width on a laptop]), cls, out (for the export, default the value), off (hidden until turned on in Customization), min and max (how narrow and wide it can be made), day (yyyy-mm-dd, for a date column that sorts by something else)
+// more: show (HTML, default the value), w ([width, width on a laptop]), cls, out (for the export, default the value), off (hidden until turned on in Customization), day (yyyy-mm-dd, for a date column that sorts by something else)
 const column = (name, kind, value, more = {}) => ({ name, kind, value, show: (x) => esc(String(value(x))), out: value, cls: "", w: [110, 100], ...more });
 
 /* ---------- Dragging by the dots: columns here, and the lines of an order. done(from, to) gets the old and new place. ---------- */
@@ -259,7 +259,7 @@ function makeTable(root, spec) {
     const from = (view.page - 1) * size, shown = lines.slice(from, from + size), onPage = shown.filter((l) => l.x).map((l) => spec.idOf(l.x)), ticked = onPage.filter((id) => view.picked.has(id)).length;
     head.innerHTML = `<tr><th scope="col" class="fz-t">${tick(onPage.length && ticked === onPage.length, `Select all ${spec.noun}s on this page`, "data-all")}</th>${cols.map((name, i) => {
       const on = name === view.sort.by, edge = name === ACTION ? "" : `<span class="tb-size" data-size="${name}" title="Drag to resize, double-click to reset"></span>`;
-      return `<th scope="col" class="${freezeOf(i, cols.length).trim()}"${on ? ` aria-sort="${view.sort.up ? "ascending" : "descending"}"` : ""}>${name === ACTION ? name : `<button type="button" data-sort="${name}">${name}${on ? icon("sort-down") : ""}</button>`}${edge}</th>`;
+      return `<th scope="col" class="${freezeOf(i, cols.length).trim()}"${on ? ` aria-sort="${view.sort.up ? "ascending" : "descending"}"` : ""}>${name === ACTION ? name : `<button type="button" data-sort="${name}"><span>${name}</span>${on ? icon("sort-down") : ""}</button>`}${edge}</th>`;
     }).join("")}</tr>`;
     head.querySelector(".po-tick").indeterminate = ticked > 0 && ticked < onPage.length;
     let last = null;
@@ -416,20 +416,15 @@ function makeTable(root, spec) {
   });
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); customize(false, true); } });
 
-  /* Resizing a column by its right edge, between its narrowest and widest. A column can bring its own min and max; without them its whole name still fits, and it gets at most 2.5 times as wide as it starts. */
-  function limitsOf(name) {
-    const c = byName.get(name), th = head.querySelector(`[data-size="${name}"]`).parentElement, text = document.createRange(), pad = getComputedStyle(th);
-    text.selectNodeContents(th.querySelector("button").firstChild);
-    const fits = Math.ceil(text.getBoundingClientRect().width + parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight)) + 18; // with the arrow of the sorting
-    return [c.min ?? Math.max(64, fits), c.max ?? Math.max(240, Math.round(c.w[0] * 2.5))];
-  }
+  /* Resizing a column by its right edge. Every column has the same narrowest and widest width. */
+  const NARROWEST = 80, WIDEST = 480;
   head.addEventListener("pointerdown", (e) => {
     const name = e.target.closest("[data-size]")?.dataset.size, cols = shownColumns(), at = cols.indexOf(name);
     if (!name || e.button) return;
     e.preventDefault();
     const cells = [...head.querySelectorAll("th")].slice(1), start = Object.fromEntries(cols.map((n, i) => [n, cells[i].offsetWidth])), room = scroll.clientWidth - head.querySelector("th").offsetWidth;
     const mirror = at === cols.length - 1; // the frozen last column grows to the left
-    const [min, max] = limitsOf(name), low = Math.min(min, start[name]), high = Math.max(max, start[name]), handle = e.target.closest("[data-size]");
+    const low = NARROWEST, high = Math.max(WIDEST, start[name]), handle = e.target.closest("[data-size]");
     const atLimit = (on) => { handle.classList.toggle("limit", on); document.documentElement.classList.toggle("tb-limit", on); };
     let moved = false;
     table.classList.add("tb-sizing");
