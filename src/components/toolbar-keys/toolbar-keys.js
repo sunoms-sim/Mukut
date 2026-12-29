@@ -1,7 +1,7 @@
 // Keyboard shortcuts in the toolbar of a details page: Shift + E edits, Shift + S saves, Shift + D discards.
-// A button takes part by having keyOf("E") in its tag, and shows its keys with keyHint("E").
+// A button takes part by having keyOf("E") in its tag, and shows its keys with keyHint("S") under the word, or with keyTip("E") on hover.
 const keyOf = (letter) => `aria-keyshortcuts="Shift+${letter}"`;
-const keyHint = (letter) => `<kbd class="od-key" aria-hidden="true">Shift + ${letter}</kbd>`;
+const keyHint = (letter) => `<kbd class="od-key" aria-hidden="true">Shift + ${letter}</kbd>`, keyTip = (letter) => `<span class="od-tip" aria-hidden="true">Shift + ${letter}</span>`;
 
 // Capital letters still have to work while writing. Numbers, dates and lists take no letters, so the shortcuts work there.
 const writing = (el) => el.isContentEditable || (el.matches("input, textarea") && !el.matches('[type=checkbox], [type=radio], [type=date], [type=time], [inputmode=numeric], [inputmode=decimal]'));

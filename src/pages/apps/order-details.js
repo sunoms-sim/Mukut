@@ -106,7 +106,7 @@ function drawOrderInfo() {
 }
 function drawOrder() {
   $("od-tools").innerHTML = orderDraft ? `<button type="button" class="od-convert oe-save" data-od="save" ${keyOf("S")}>Save${keyHint("S")}</button><button type="button" class="od-convert oe-drop" data-od="discard" ${keyOf("D")}>Discard${keyHint("D")}</button>`
-    : `${toolButton("edit", `Edit${keyHint("E")}`, "od-edit", ` ${keyOf("E")}`)}${toolButton("print", "Print", "od-print")}${toolButton("activity", "Activity", "history", ' data-os="activity"')}${toolButton("more", "More", "more-vertical", ' aria-haspopup="menu" aria-expanded="false"')}<span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span>`;
+    : `${toolButton("edit", `Edit${keyTip("E")}`, "od-edit", ` ${keyOf("E")}`)}${toolButton("print", "Print", "od-print")}${toolButton("activity", "Activity", "history", ' data-os="activity"')}${toolButton("more", "More", "more-vertical", ' aria-haspopup="menu" aria-expanded="false"')}<span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span>`;
   $("od-tools").hidden = inEntry;
   $("od-gear").hidden = !orderDraft;
   drawOrderInfo();
