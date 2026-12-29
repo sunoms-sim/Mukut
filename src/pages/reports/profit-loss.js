@@ -25,7 +25,7 @@ const plMargin = ["Gross margin", ...[1, 2, 3, 4].map((i) => (plGross[i] / plRev
 // address → { title, names (that open it from the lists, the side menu and Overview), file (for the export), rows, chart (its bars) }
 const STATEMENTS = {
   "profit-loss": { title: PL_TITLE, names: PL_NAMES, file: "Profit and loss Q3 2026", rows: PL_ROWS, chart: [["Revenue", plRevenue], ["Gross profit", plGross], ["Operating profit", plOperating], ["Net profit", plNet]] },
-  "gross-profit": { title: "Gross profit · Nov 2026", names: ["Gross profit · Nov 2026"], file: "Gross profit Q3 2026", chart: [["Revenue", plRevenue], ["Cost of goods sold", plCost], ["Gross profit", plGross]],
+  "gross-profit": { title: "Gross profit · Nov 2026", names: ["Gross Profit"], file: "Gross profit Q3 2026", chart: [["Revenue", plRevenue], ["Cost of goods sold", plCost], ["Gross profit", plGross]],
     rows: [["section", ["Revenue"]], ...plLines(PL.revenue), ["total", plRevenue], ["section", ["Cost of goods sold"]], ...plLines(PL.cost), ["total", plCost], ["net", plGross], ["margin", plMargin]] },
 };
 const statementOf = (name) => Object.keys(STATEMENTS).find((id) => STATEMENTS[id].names.includes(name));

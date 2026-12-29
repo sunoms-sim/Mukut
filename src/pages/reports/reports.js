@@ -1,6 +1,6 @@
 // Report page, opened from the chart icon in the left rail. Report names from the design. Profit & loss and Gross profit (profit-loss.js) and Custom reports (custom-reports.js) can be opened.
 const REPORT_NAV = [["Standard reports", "payables"], ["Custom reports", "report"], ["AI report builder", "set-ai"]];
-const REPORT_FAVORITES = ["Profit & loss · Nov 2026", "Gross profit · Nov 2026"];
+const REPORT_FAVORITES = ["Profit & Loss", "Gross Profit"];
 const REPORTS = [
   ["Financial statements", "snapshot", ["Profit & Loss", "Balance Sheet", "Cash Flow Statement", "Trial Balance", "General Ledger"]],
   ["Payables", "rep-payables", ["Aged Payables", "Vendor Statement", "Purchase Analysis by Vendor", "Bill Register"]],

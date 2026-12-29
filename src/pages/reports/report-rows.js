@@ -1,7 +1,7 @@
 // The ⋮ on a report's row, in Standard reports and Custom reports: add it to Favorites in the side menu, or send it by email on a schedule.
 // A report here is { id, name } for a custom one, or { key, name } for a standard one.
 const MY_EMAIL = "mustak@xyzbuilders.com";
-const standardReport = (name) => ({ key: PL_NAMES.includes(name) ? PL_TITLE : name, name });
+const standardReport = (name) => ({ key: name, name });
 const reportKey = (r) => r.id ?? r.key;
 
 /* ---------- Favorites: a line under Favorites in the side menu ---------- */
