@@ -20,10 +20,9 @@ for (const page of Object.values(CUSTOM_PAGES)) {
   } catch { /* nothing saved, or not allowed: use the first ones */ }
 }
 
-document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg ov" id="ov" aria-labelledby="ov-title">
-  <header><h2 id="ov-title"></h2><button type="button" class="os-close" data-ov-close aria-label="Close">${icon("close")}</button></header>
-  <div class="cz"><div class="cz-body" id="ov-body"></div></div>
-  <footer class="cz-foot"><button type="button" class="tb-reset" data-ov-reset>Reset to default</button><button type="button" class="od-convert" data-ov-close>Cancel</button><button type="button" class="set-apply" id="ov-apply">Apply</button></footer></dialog>`);
+document.body.insertAdjacentHTML("beforeend", `<dialog class="ov" id="ov" aria-labelledby="ov-title">
+  <header><h2 id="ov-title"></h2><button type="button" class="set-apply" id="ov-apply">Apply</button><button type="button" class="od-convert" data-ov-reset title="Reset to default">Reset</button><button type="button" class="set-close" data-ov-close aria-label="Close">${icon("close-red")}</button></header>
+  <div class="cz"><div class="cz-body" id="ov-body"></div></div></dialog>`);
 
 let customPage = null, customDraft = null;
 function showCustomDraft() {
@@ -42,7 +41,7 @@ $("page-primary").addEventListener("click", () => {
   $("ov-body").innerHTML = `<p>Choose what to see, and drag to reorder.</p>${Object.entries(customPage.titles).map(([part, title]) => `<h3>${esc(title)}</h3><ul data-ov-part="${part}"></ul>`).join("")}`;
   for (const ul of $("ov-body").querySelectorAll("ul")) sortable(ul, "li", ".cz-grip", (from, to) => { moveIn(customDraft[ul.dataset.ovPart], from, to); showCustomDraft(); });
   showCustomDraft();
-  openUnderHeader($("ov"), $("page-primary"));
+  $("ov").showModal();
   $("ov-body").scrollTop = 0;
 });
 $("ov").addEventListener("click", (e) => {

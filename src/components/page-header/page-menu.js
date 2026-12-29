@@ -1,11 +1,10 @@
 // The More button (⋮) in the page header: Export, Import, Print, Learn more and Send feedback.
 // Lists do this with their table (components/table/table.js) and components/import; opened reports in pages/reports.
 const feedbackKinds = ["Idea", "Problem", "Question"];
-document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-feedback" aria-labelledby="pg-feedback-title">
-  <header><h2 id="pg-feedback-title">Send feedback</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
-  <div class="pg-body"><div class="cz-seg" id="pg-kinds" role="radiogroup" aria-label="What is it?">${feedbackKinds.map((k) => `<button type="button" role="radio" aria-checked="false" data-pg-kind="${k}">${k}</button>`).join("")}</div>
-    <label class="oe-field"><span>Your feedback</span><textarea class="oe-box" id="pg-text" placeholder="What works well, and what could be better?"></textarea></label></div>
-  <footer class="cz-foot"><button type="button" class="od-convert" data-pg-close>Cancel</button><button type="button" class="set-apply" id="pg-send">Send</button></footer></dialog>`);
+document.body.insertAdjacentHTML("beforeend", `<dialog class="pg" id="pg-feedback" aria-labelledby="pg-feedback-title">
+  <header><h2 id="pg-feedback-title">Send feedback</h2><button type="button" class="set-apply" id="pg-send">Send</button><button type="button" class="set-close" data-pg-close aria-label="Close">${icon("close-red")}</button></header>
+  <div class="ad-body"><div><div class="cz-seg" id="pg-kinds" role="radiogroup" aria-label="What is it?">${feedbackKinds.map((k) => `<button type="button" role="radio" aria-checked="false" data-pg-kind="${k}">${k}</button>`).join("")}</div>
+    <label class="oe-field"><span>Your feedback</span><textarea class="oe-box" id="pg-text" placeholder="What works well, and what could be better?"></textarea></label></div></div></dialog>`);
 
 const pageName = () => $("page-title").textContent;
 function openPageMenu(button, on, byKey) { // on: { steps, export, import, print, email, activity }, the ones this page has
@@ -35,15 +34,8 @@ function clearFeedback() { pickFeedback(feedbackKinds[0]); $("pg-text").value = 
 clearFeedback();
 function openFeedback(button) {
   popFrom = button;
-  openUnderHeader($("pg-feedback"), button);
+  $("pg-feedback").showModal();
   $("pg-text").focus();
-}
-function openUnderHeader(el, button) {
-  const head = button.closest("header, .page-head").getBoundingClientRect();
-  el.style.top = `${head.bottom + 8}px`; // just under the page header, ending where the ⋮ button ends
-  el.showModal();
-  const room = document.documentElement.clientWidth;
-  el.style.right = `${Math.max(16, Math.min(room - 80 - el.offsetWidth, room - button.getBoundingClientRect().right))}px`; // stays on a small screen, beside the Primary nav
 }
 $("pg-text").addEventListener("input", () => { $("pg-send").disabled = !$("pg-text").value.trim(); });
 $("pg-kinds").addEventListener("click", (e) => { if (e.target.dataset.pgKind) pickFeedback(e.target.dataset.pgKind); });
@@ -62,8 +54,8 @@ $("pg-send").addEventListener("click", () => {
 
 /* ---------- Learn more: short answers about what this page can do, and a box to ask SIM AI ---------- */
 // SIM AI gives the short answer when the question is about one of them, and the demo message for anything else. These talks are not kept.
-document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="pg-help" aria-labelledby="pg-help-title">
-  <header><h2 id="pg-help-title">Learn more</h2><button type="button" class="os-close" data-pg-close aria-label="Close">${icon("close")}</button></header>
+document.body.insertAdjacentHTML("beforeend", `<dialog class="pg" id="pg-help" aria-labelledby="pg-help-title">
+  <header><h2 id="pg-help-title">Learn more</h2><button type="button" class="set-close" data-pg-close aria-label="Close">${icon("close-red")}</button></header>
   <div class="pg-answers" id="pg-answers"><div id="pg-topics"></div><div class="thread" id="pg-talk" aria-live="polite"></div></div>
   <div class="pg-ask"><form class="chat-box" id="pg-form"><textarea id="pg-ask" rows="1" placeholder="Ask SIM AI for help…" aria-label="Ask SIM AI for help"></textarea><span class="busy-text" role="status">${icon("spinner")}Responding…</span>
     <button class="send" id="pg-go" type="submit" aria-label="Send" disabled>${icon("chat-send")}</button><button class="stop" id="pg-stop" type="button" aria-label="Stop response"><i></i></button></form></div></dialog>`);
@@ -88,7 +80,7 @@ function openHelp(button, on) {
   $("pg-talk").innerHTML = "";
   helpBox.put();
   $("pg-topics").innerHTML = helpTopics.map(([ask, answer], i) => `<details name="pg-help"${i ? "" : " open"}><summary>${ask}${icon("oe-chevron")}</summary><p>${answer}</p></details>`).join("");
-  openUnderHeader($("pg-help"), button);
+  $("pg-help").showModal();
   $("pg-answers").scrollTop = 0;
   if (matchMedia("(hover: hover)").matches) $("pg-ask").focus({ preventScroll: true });
 }

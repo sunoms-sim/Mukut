@@ -110,42 +110,9 @@ function reportActivity(split, id) { // id: opens it for that report; null close
   if (id) { side.dataset.reportId = id; drawReportLog(side); }
 }
 
-/* ---------- Send by email. A demo: nothing is sent. ---------- */
-document.body.insertAdjacentHTML("beforeend", `<dialog class="sc pg" id="re-mail" aria-labelledby="re-title"><header><h2 id="re-title">Send by email</h2><button type="button" class="os-close" data-re-close aria-label="Close">${icon("close")}</button></header>
-  <form class="pg-body" id="re-form" novalidate><label class="oe-field"><span>To</span><input class="oe-box" id="re-to" type="text" inputmode="email" autocomplete="off" placeholder="name@company.com" /><small id="re-note">Use a comma between addresses</small></label>
-    <label class="oe-field"><span>Subject</span><input class="oe-box" id="re-subject" autocomplete="off" /></label>
-    <label class="oe-field"><span>Message</span><textarea class="oe-box" id="re-text" placeholder="Add a short message (optional)"></textarea></label>
-    <div class="oe-field"><span>Attach as</span><div class="cz-seg" id="re-kind" role="radiogroup" aria-label="Attach as">${["PDF", "Excel"].map((k) => `<button type="button" role="radio" aria-checked="${k === "PDF"}">${k}</button>`).join("")}</div></div></form>
-  <footer class="cz-foot"><button type="button" class="od-convert" data-re-close>Cancel</button><button type="submit" class="set-apply" form="re-form" id="re-send">Send</button></footer></dialog>`);
-let mailing = null; // { id, name, button }
+/* ---------- Send by email (components/send/send.js) ---------- */
 const addresses = (text) => text.split(/[,;\s]+/).filter(Boolean), badAddress = (list) => list.find((a) => !/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(a));
-const mailTo = () => addresses($("re-to").value);
-function openMail(button, id, name) {
-  mailing = { id, name, button };
-  $("re-form").reset();
-  $("re-subject").value = name;
-  checkMail();
-  openUnderHeader($("re-mail"), button);
-  $("re-to").focus();
-}
-function checkMail(left) { // left: the box was left, so a mistake can be pointed out
-  const wrong = badAddress(mailTo());
-  $("re-send").disabled = !mailTo().length || Boolean(wrong);
-  if (!wrong || left) {
-    $("re-note").textContent = wrong ? `Check this address: ${wrong}` : "Use a comma between addresses";
-    $("re-note").classList.toggle("bad", Boolean(wrong));
-  }
-}
-$("re-to").addEventListener("input", () => checkMail());
-$("re-to").addEventListener("change", () => checkMail(true));
-$("re-kind").addEventListener("click", (e) => { if (e.target.matches("button")) for (const b of $("re-kind").children) b.setAttribute("aria-checked", b === e.target); });
-$("re-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if ($("re-send").disabled) return checkMail(true);
-  const { id, name } = mailing, to = mailTo(), kind = $("re-kind").querySelector('[aria-checked="true"]').textContent;
-  $("re-mail").close();
+const openMail = (from, id, name) => openSend({ title: "Send by email", subject: name, from, sent(to, kind) {
   logReport(id, `sent this report to ${to.join(", ")} (${kind})`);
-  showToast("Report sent", `${name} · ${to.length === 1 ? to[0] : `${to.length} people`}`);
-});
-$("re-mail").addEventListener("close", () => mailing.button.focus({ preventScroll: true, focusVisible: false }));
-$("re-mail").addEventListener("click", (e) => { if (e.target === $("re-mail") || e.target.closest("[data-re-close]")) $("re-mail").close(); });
+  showToast("Report sent", `${name} · ${sentTo(to)}`);
+} });

@@ -1,10 +1,5 @@
 /* Print preview of an order */
-.op { --w: 1040px; height: calc(100dvh - 60px); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 24px 64px #0f121440; }
-.op[open] { display: flex; flex-direction: column; animation: search-in .18s ease-out; }
-.op::backdrop { background: #ffffff80; }
-.op > header { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 64px; padding: 1px 24px 0; border-bottom: 1px solid var(--bg-icon); }
 .op header > div { flex: 1; min-width: 0; }
-.op h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
 .op header small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-3); }
 .op header button { display: flex; align-items: center; gap: 8px; }
 .op-zoom { display: flex; align-items: center; gap: 2px; padding: 0 2px; border-radius: 8px; background: var(--bg-2); }
@@ -12,7 +7,7 @@
 .op-zoom button { padding: 5px 6px; border-radius: 6px; }
 .op-zoom button:hover { background: var(--bg-3); }
 .op-zoom b { min-width: 32px; font-size: 12px; font-weight: 500; line-height: 16px; text-align: center; }
-.op header .set-close { flex-shrink: 0; display: grid; }
+.op header .set-close { display: grid; }
 .op-canvas { flex: 1; min-height: 0; padding: 32px 12px; overflow: auto; outline: 0; background: var(--bg-3); }
 .op-sheet { width: 794px; min-height: 1123px; margin: 0 auto; padding: 48px 56px; display: flex; flex-direction: column; background: #fff; box-shadow: 0 4px 16px #0f12141f; font-size: 12px; line-height: 16px; }
 .op-sheet b { font-weight: 500; color: var(--text); }
@@ -52,15 +47,11 @@
 .op-signs b { display: block; margin-bottom: 4px; }
 .op-end { display: flex; justify-content: space-between; padding-top: 7px; border-top: 1px solid var(--bg-icon); color: var(--text-3); }
 @media (max-width: 760px) {
-  .op { height: calc(100dvh - 16px); }
   .op header .op-zoom { margin-right: 0; }
-  .op > header { gap: 6px; padding: 1px 8px 0 12px; }
+  .op > header { gap: 6px !important; padding: 0 8px 0 12px !important; }
   .op header small, .op header .od-convert span, .op header .set-apply span { display: none; }
   .op header .od-convert { display: flex; padding: 0 11px; }
   .op header .set-apply { padding: 0 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .op[open] { animation: none; }
 }
 @page { size: A4; margin: 0; }
 /* only the sheet */

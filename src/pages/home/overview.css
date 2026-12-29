@@ -47,9 +47,8 @@
   .kpis { grid-template-columns: 1fr; }
 }
 
-/* Customize, on Overview and Dashboard: the pop-up under the page header */
-.sc.ov { max-height: min(720px, calc(100dvh - 88px)); }
+/* Customize, on Overview and Dashboard: a pop-up */
 .ov .cz { flex: 1; min-height: 0; position: static; width: auto; border: 0; border-radius: 0; box-shadow: none; transform: none; visibility: visible; transition: none; }
-.ov .cz-body { padding: 20px 24px; }
+.ov .cz-body { padding: 24px max(24px, calc(50% - 179px)); }
 .ov .cz-body p { margin-bottom: 20px; }
 .ov .cz ul { margin: 0 -8px; }

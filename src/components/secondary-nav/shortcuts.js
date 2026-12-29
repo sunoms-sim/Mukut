@@ -37,13 +37,12 @@ $("side-shortcuts").addEventListener("click", (e) => {
 
 /* ---------- The pop-up. Nothing changes until Apply. ---------- */
 document.body.insertAdjacentHTML("beforeend", `<dialog class="sc" id="sc" aria-labelledby="sc-title">
-  <header><h2 id="sc-title">Edit shortcuts</h2><button type="button" class="os-close" data-sc-close aria-label="Close">${icon("close")}</button></header>
+  <header><h2 id="sc-title">Edit shortcuts</h2><button type="button" class="set-apply" id="sc-apply">Apply</button><button type="button" class="od-convert" data-sc-reset title="Reset to default">Reset</button><button type="button" class="set-close" data-sc-close aria-label="Close">${icon("close-red")}</button></header>
   <div class="sc-main">
     <section class="sc-pages" aria-label="All pages"><label class="ap-find sc-find"><input type="search" id="sc-find" autocomplete="off" aria-label="Search pages" placeholder="Search pages…" />${icon("search-line")}</label>
       <div class="sc-list" id="sc-list"></div></section>
     <section class="sc-mine cz" aria-labelledby="sc-mine-title"><h3 id="sc-mine-title">Your shortcuts <span id="sc-count"></span></h3><p>Drag to reorder.</p><ul id="sc-mine"></ul></section>
-  </div>
-  <footer class="cz-foot"><button type="button" class="tb-reset" data-sc-reset>Reset to default</button><button type="button" class="od-convert" data-sc-close>Cancel</button><button type="button" class="set-apply" id="sc-apply">Apply</button></footer></dialog>`);
+  </div></dialog>`);
 
 function drawShortcutPages() {
   const text = $("sc-find").value.trim(), find = text.toLowerCase();

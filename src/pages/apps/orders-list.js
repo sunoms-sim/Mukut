@@ -91,13 +91,19 @@ const orderList = makeTable($("po-page-view"), {
   more: () => [["edit", "Edit"], ["copy", "Clone"], ["delete", "Delete", "danger"], ["send", "Send"], ["print", "Print"]],
   act(o, what, row) {
     if (what === "edit") openOrderRow(o[0], true);
-    else if (what === "send") openSend(o, row.querySelector(".po-dots"));
+    else if (what === "send") sendOrder(o, row.querySelector(".po-dots"));
     else if (what === "print") openPrint(printedRow(o), row.querySelector(".po-dots"));
     else changeOrders([o], what);
   },
   bulk: (list) => [...(list.some((o) => o[5] === "Pending approval") ? [["approve", "Approve"]] : []), ["delete", "Delete", "danger"]],
   actAll: (list, what) => changeOrders(list, what),
 });
+function sendOrder([no, vendor, , due], from) {
+  const mail = vendorCard(vendor).sections[0][1].find(([k]) => k === "Email")[1];
+  openSend({ title: `Send ${no}`, to: mail.includes("@") ? [mail] : [], subject: `Purchase order ${no}`, pdf: `${no}.pdf`, from,
+    text: `Dear ${vendor},\n\nPlease find our purchase order ${no} attached. Kindly confirm that you can deliver by ${shortDate(due)}.\n\nBest regards,\n${ME}`,
+    sent: (to) => showToast("Order sent", `${no} · ${sentTo(to)}`) });
+}
 // Changes one or many orders. The message can take it back.
 function changeOrders(list, what) {
   const before = ORDERS.map((o) => [...o]), waiting = list.filter((o) => o[5] === "Pending approval"), one = list[0][0];

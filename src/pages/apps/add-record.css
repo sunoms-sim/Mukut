@@ -1,26 +1,10 @@
-/* Add new vendor or item: a pop-up over the order */
-.ad { --w: 776px; height: min(856px, calc(100dvh - 124px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
-.ad[open] { animation: search-in .18s ease-out; }
-.ad::backdrop { background: #0003; }
+/* The pop-ups with a form, such as Add vendor: one column in the middle (the frame is in components/overlay/overlay.css) */
 .ad form { height: 100%; display: flex; flex-direction: column; }
-.ad header { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
-.ad h2 { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
-.ad header :is(.od-convert, .set-close) { background: var(--bg); }
-.ad header :is(.od-convert, .set-close):hover { background: var(--bg-3); }
-.ad header .set-apply { display: flex; align-items: center; gap: 8px; }
-.ad .set-apply:disabled { background: var(--bg-3); color: #a3a6a9; box-shadow: none; cursor: default; }
-.ad .set-apply:disabled img { filter: brightness(0); opacity: .35; }
-.ad .od-convert:disabled, .ad .od-convert:disabled:hover { border-color: var(--line); background: var(--bg); color: #a3a6a9; cursor: default; }
 .ad-body { flex: 1; min-height: 0; padding: 24px; overflow-y: auto; }
 .ad-body > div { display: flex; flex-direction: column; gap: 24px; max-width: 358px; margin: 0 auto; }
 .ad-body small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--error); }
 .ad-body small:empty { display: none; }
-/* Send, from a row's ⋮ menu (order-send.js) */
+/* Send by email (components/send/send.js) */
 #os-text { height: 184px; }
 .os-pdf { gap: 8px; padding: 3px; font-weight: 500; }
 .os-pdf i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 3px; background: #eef2f5; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--brand); }
-@media (max-width: 560px) {
-  .ad header { padding: 0 16px; }
-  .ad header .set-apply img { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .ad[open] { animation: none; } }

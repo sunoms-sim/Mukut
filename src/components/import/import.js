@@ -4,10 +4,10 @@
 //   sample: the sample file, first its headings; make(values, list): a new item from { field name: value }; sort: how the list opens after an import
 // Imported rows stay until the page is refreshed, like every change in this demo.
 const IMPORT_STEPS = ["Upload", "Match columns", "Review"], IMPORT_MOST = 1000; // rows in one file
-document.body.insertAdjacentHTML("beforeend", `<dialog class="sc im" id="im" aria-labelledby="im-title">
-  <header><h2 id="im-title"></h2><ol class="im-steps" id="im-steps"></ol><button type="button" class="os-close" data-im="close" aria-label="Close">${icon("close")}</button></header>
-  <div class="im-body" id="im-body" tabindex="-1"></div>
-  <footer class="cz-foot"><span id="im-hint" role="status"></span><button type="button" class="od-convert" id="im-back"></button><button type="button" class="set-apply" id="im-next"></button></footer></dialog>`);
+document.body.insertAdjacentHTML("beforeend", `<dialog class="im" id="im" aria-labelledby="im-title">
+  <header><h2 id="im-title"></h2><button type="button" class="set-apply" id="im-next"></button><button type="button" class="od-convert" id="im-back">Back</button><button type="button" class="set-close" data-im="close" aria-label="Close">${icon("close-red")}</button></header>
+  <div class="im-bar"><ol class="im-steps" id="im-steps"></ol><span id="im-hint" role="status"></span></div>
+  <div class="im-body" id="im-body" tabindex="-1"></div></dialog>`);
 
 let im = null; // the import that is open: { table, fields, step, file, heads, lines, map, rows, only }
 function openImport(table) {
@@ -142,8 +142,8 @@ function drawFoot() {
     : wrong ? [`Fix ${plural(wrong, "cell")}, or untick ${wrong === 1 ? "its row" : "their rows"}`, "bad"] : [!going.length ? (im.rows.every((r) => r.cells.some((c) => c.again)) ? "Everything in this file is already in the list" : "Tick the rows to import") : out ? `${plural(out, "row")} will be skipped` : "Every row is ready", out ? "" : "good"];
   $("im-hint").textContent = hint;
   $("im-hint").className = tone;
-  $("im-back").textContent = im.step ? "Back" : "Cancel";
-  $("im-next").innerHTML = im.busy ? `${icon("spinner")}Importing…` : im.step < 2 ? "Next" : `Import ${plural(going.length, im.table.spec.noun)}`;
+  $("im-back").hidden = !im.step;
+  $("im-next").innerHTML = im.busy ? `${icon("spinner")}Importing…` : im.step < 2 ? "Next" : `Import ${plural(going.length, im.table.spec.noun).replace(/ .*/, '<span class="en-long">$&</span>')}`;
   $("im-next").disabled = im.busy || [!im.file, need.length > 0, wrong > 0 || !going.length][im.step];
   $("im-back").disabled = im.busy;
   $("im").classList.toggle("busy", im.busy);
@@ -201,7 +201,7 @@ function goStep(step) {
 
 /* ---------- Clicks and changes ---------- */
 $("im-steps").addEventListener("click", (e) => { const b = e.target.closest("[data-im-step]"); if (b && !im.busy) goStep(+b.dataset.imStep); });
-$("im-back").addEventListener("click", () => (im.step ? goStep(im.step - 1) : closeImport()));
+$("im-back").addEventListener("click", () => goStep(im.step - 1));
 $("im-next").addEventListener("click", () => (im.step < 2 ? goStep(im.step + 1) : finishImport()));
 $("im").addEventListener("click", (e) => {
   const what = e.target.closest("[data-im]")?.dataset.im, only = e.target.closest("[data-im-only]");
