@@ -417,7 +417,7 @@ function makeTable(root, spec) {
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); customize(false, true); } });
 
   /* Resizing a column by its right edge. Every column has the same narrowest and widest width. */
-  const NARROWEST = 80, WIDEST = 480;
+  const NARROWEST = 80, WIDEST = 360;
   head.addEventListener("pointerdown", (e) => {
     const name = e.target.closest("[data-size]")?.dataset.size, cols = shownColumns(), at = cols.indexOf(name);
     if (!name || e.button) return;
