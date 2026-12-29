@@ -1,9 +1,10 @@
 // Panels that open from the left rail (Search, Quick Add, Quick Access, profile, alerts). Only one is open at a time.
-const overlays = {}; // name -> { el, icon, ext, light, onOpen }
+const overlays = {}; // name -> { el, icon, ext, light, onOpen, onClose }
 let openOverlay = null;
 
 function showOverlay(name) {
   if (name === openOverlay) return;
+  overlays[openOverlay]?.onClose?.();
   openOverlay = name;
   for (const [label, o] of Object.entries(overlays)) {
     const on = label === name;
