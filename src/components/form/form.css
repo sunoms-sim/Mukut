@@ -12,6 +12,7 @@
 .oe-box b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #eef2f5; font-weight: 600; }
 .oe-box > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oe-box > :is(select, input) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
+.oe-box > select:disabled { opacity: 0; cursor: default; }
 .oe-box:hover { border-color: #a3a6a9; }
 .oe-box:focus, .oe-box:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
 .oe-box.oe-empty > span, input.oe-box::placeholder { color: var(--text-3); opacity: 1; }
@@ -25,4 +26,4 @@ input.oe-box { min-width: 0; outline-offset: -1px; }
   .oe-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 .oe-box:has(> select:disabled), .oe-box:has(> select:disabled):hover { border-color: var(--line); background: var(--bg-2); cursor: default; }
-.oe-box:has(> select:disabled) > * { opacity: .6; }
+.oe-box:has(> select:disabled) > :not(select) { opacity: .6; }
