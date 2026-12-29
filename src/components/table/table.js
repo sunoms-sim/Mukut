@@ -196,13 +196,15 @@ function makeTable(root, spec) {
 
   /* Columns: widths, and the ones that stay in view */
   const widthOf = (name) => {
-    const first = (byName.get(name) ?? spec.actionColumn).w[tightTable.matches ? 1 : 0], chosen = view.layout.widths[name] ?? first;
-    return name === ACTION ? Math.max(first, chosen) : chosen; // the button and ⋮ always fit
+    const first = (byName.get(name) ?? spec.actionColumn).w[tightTable.matches ? 1 : 0];
+    return name === ACTION ? first : view.layout.widths[name] ?? first; // the button and ⋮ just fit, so that one has only this width
   };
   function drawWidths() {
     const names = shownColumns(), cols = [spec.tickWidth[tightTable.matches ? 1 : 0], ...names.map((name, i) => widthOf(name) + (phoneTable.matches ? (i ? 0 : 12) : i === names.length - 1 && name !== ACTION && !view.layout.widths[name] ? 14 : 0))]; // a pinned column has more space beside it
+    const sum = (list) => list.reduce((a, b) => a + b, 0), grows = (i) => i && names[i - 1] !== ACTION, spare = scroll.clientWidth - sum(cols), base = sum(cols.filter((_, i) => grows(i)));
+    if (spare > 0) cols.forEach((w, i) => { if (grows(i)) cols[i] = w + (spare * w) / base; }); // the room that is left goes to the columns with data
     find("colgroup").innerHTML = cols.map((w) => `<col style="width:${w}px" />`).join("");
-    table.style.minWidth = `${cols.reduce((a, b) => a + b, 0)}px`;
+    table.style.minWidth = `${Math.floor(sum(cols))}px`;
     markEdges();
   }
   function markEdges() { // a frozen column gets a shadow while others are hidden behind it
@@ -256,7 +258,7 @@ function makeTable(root, spec) {
     view.page = Math.max(1, Math.min(view.page, pages));
     const from = (view.page - 1) * size, shown = lines.slice(from, from + size), onPage = shown.filter((l) => l.x).map((l) => spec.idOf(l.x)), ticked = onPage.filter((id) => view.picked.has(id)).length;
     head.innerHTML = `<tr><th scope="col" class="fz-t">${tick(onPage.length && ticked === onPage.length, `Select all ${spec.noun}s on this page`, "data-all")}</th>${cols.map((name, i) => {
-      const on = name === view.sort.by, edge = `<span class="tb-size" data-size="${name}" title="Drag to resize, double-click to reset"></span>`;
+      const on = name === view.sort.by, edge = name === ACTION ? "" : `<span class="tb-size" data-size="${name}" title="Drag to resize, double-click to reset"></span>`;
       return `<th scope="col" class="${freezeOf(i, cols.length).trim()}"${on ? ` aria-sort="${view.sort.up ? "ascending" : "descending"}"` : ""}>${name === ACTION ? name : `<button type="button" data-sort="${name}">${name}${on ? icon("sort-down") : ""}</button>`}${edge}</th>`;
     }).join("")}</tr>`;
     head.querySelector(".po-tick").indeterminate = ticked > 0 && ticked < onPage.length;
@@ -428,7 +430,8 @@ function makeTable(root, spec) {
       if (!moved && Math.abs(by) < 3) return;
       moved = true;
       const widths = { ...start, [name]: Math.max(56, start[name] + by) }, short = room - Object.values(widths).reduce((a, b) => a + b, 0);
-      if (short > 0 && cols.length > 1) widths[cols[at + 1] ?? cols[at - 1]] += short; // no gap: the next column takes the room
+      const near = [cols[at + 1], ...cols.slice(0, at).reverse()].find((n) => n && n !== ACTION);
+      if (short > 0 && near) widths[near] += short; // no gap: the next column takes the room
       Object.assign(view.layout.widths, widths);
       drawWidths();
     };
@@ -513,7 +516,8 @@ function makeTable(root, spec) {
     if (cell && !cell.matches(".c-action")) { if (cell.scrollWidth > cell.clientWidth) cell.title = cell.textContent; else cell.removeAttribute("title"); }
   });
   scroll.addEventListener("scroll", markEdges, { passive: true });
-  new ResizeObserver(markEdges).observe(scroll);
+  let roomWas = 0;
+  new ResizeObserver(() => { if (scroll.clientWidth === roomWas) return markEdges(); roomWas = scroll.clientWidth; drawWidths(); }).observe(scroll);
   for (const size of [tightTable, phoneTable]) size.addEventListener("change", drawWidths);
 
   view.layout = loadLayout();
