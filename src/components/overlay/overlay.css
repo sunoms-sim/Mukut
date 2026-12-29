@@ -9,11 +9,13 @@
 /* Pop-ups (every <dialog>, --w is its width) are in the middle of the window, but they and their shade never cover the Primary nav */
 dialog { width: min(var(--w), calc(100vw - 96px)); margin: auto auto auto max(80px, calc(50vw - var(--w) / 2)); clip-path: inset(-100vmax -100vmax -100vmax calc(64px - max(80px, 50vw - var(--w) / 2))); } /* the shadow stops there too */
 dialog::backdrop { left: 64px; background: #0003; }
-/* All of them look the same, except the small question (confirm.css): this size, a grey header with the title, the main button, the second button and the red cross */
-dialog:where(:not(.cf)) { --w: 776px; height: min(856px, calc(100dvh - 124px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
-dialog:where(:not(.cf))[open] { display: flex; flex-direction: column; animation: search-in .18s ease-out; }
-dialog:where(:not(.cf)) header { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
-dialog:where(:not(.cf)) header h2 { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
+dialog.pg { clip-path: none; }
+@media (max-width: 560px) { dialog.pg { clip-path: inset(-100vmax -100vmax -100vmax -16px); } }
+/* All of them look the same, except the small question (confirm.css) and the small ones under the page header (.pg, page-menu.css): this size, a grey header with the title, the main button, the second button and the red cross */
+dialog:where(:not(.cf, .pg)) { --w: 776px; height: min(856px, calc(100dvh - 124px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
+dialog:where(:not(.cf, .pg))[open] { display: flex; flex-direction: column; animation: search-in .18s ease-out; }
+dialog:where(:not(.cf, .pg)) header { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+dialog:where(:not(.cf, .pg)) header h2 { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
 dialog header :is(.od-convert, .set-close) { flex-shrink: 0; background: var(--bg); }
 dialog header :is(.od-convert, .set-close):hover { background: var(--bg-3); }
 dialog header .set-apply { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
@@ -21,7 +23,7 @@ dialog header .set-apply:disabled { background: var(--bg-3); color: #a3a6a9; box
 dialog header .set-apply:disabled img { filter: brightness(0); opacity: .35; }
 dialog header .od-convert:disabled, dialog header .od-convert:disabled:hover { border-color: var(--line); background: var(--bg); color: #a3a6a9; cursor: default; }
 @media (max-width: 560px) {
-  dialog:where(:not(.cf)) header { padding: 0 16px; }
+  dialog:where(:not(.cf, .pg)) header { padding: 0 16px; }
   dialog form header .set-apply img { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { dialog:where(:not(.cf))[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { dialog:where(:not(.cf, .pg))[open] { animation: none; } }

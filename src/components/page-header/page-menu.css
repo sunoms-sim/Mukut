@@ -1,5 +1,15 @@
 /* The More menu in the page header, its Learn more and Send feedback pop-ups (.pg-drop and .pg-link are also in Import), and the printed sheet */
 .side-menu.pg-menu { width: 152px; }
+/* Learn more, Send feedback and Customize (Overview and Dashboard): small, just under the page header, without a shade */
+.pg { inset: auto; --w: 400px; height: fit-content; max-width: none; max-height: calc(100dvh - 88px); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 1px 2px #0f172914, 0 12px 32px #0f172929; }
+.pg[open] { display: flex; flex-direction: column; animation: search-in .18s ease-out; }
+.pg::backdrop { background: none; }
+.pg > header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 1px 18px 0 24px; border-bottom: 1px solid var(--bg-icon); }
+.pg h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
+@media (max-width: 760px) { .pg .cz-foot { padding: 12px 16px; } }
+@media (prefers-reduced-motion: reduce) { .pg[open] { animation: none; } }
+.pg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px; overflow-y: auto; }
+.pg-body p { font-size: 12px; line-height: 16px; color: var(--text-3); }
 .pg-link { font-weight: 500; color: var(--link); }
 .pg-link:hover { text-decoration: underline; }
 .pg-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 136px; padding: 24px; border: 1px dashed #c9cbcd; border-radius: 4px; text-align: center; transition: background-color .12s, border-color .12s; }
@@ -11,8 +21,9 @@
 .pg-drop.bad small { color: var(--error); }
 .pg .cz-seg { flex: none; }
 .pg .cz-seg button { height: 32px; }
-#pg-text { height: 184px; resize: none; }
-.pg-answers { flex: 1; min-height: 0; padding: 16px max(0px, calc(50% - 280px)); overflow-y: auto; }
+#pg-text { height: 120px; resize: none; }
+#pg-help { max-height: min(640px, calc(100dvh - 88px)); }
+.pg-answers { flex: 1; min-height: 0; padding: 8px 0; overflow-y: auto; }
 .pg-answers summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; font-weight: 500; cursor: pointer; list-style: none; }
 .pg-answers summary::-webkit-details-marker { display: none; }
 .pg-answers summary:hover { background: var(--bg-2); }
@@ -23,7 +34,7 @@
 .pg-answers .thread { gap: 20px; padding: 0 24px; overflow-wrap: anywhere; }
 .pg-answers .thread:not(:empty) { margin: 8px 0; padding-top: 16px; border-top: 1px solid var(--line); }
 .pg-answers .ai-body { padding-left: 0; }
-.pg-ask { flex-shrink: 0; padding: 8px max(16px, calc(50% - 264px)) 24px; }
+.pg-ask { flex-shrink: 0; padding: 8px 16px 16px; }
 .pg-ask .chat-box { padding: 6px 6px 6px 12px; }
 .pg-ask :is(textarea, .cb-marks) { font-size: 14px; line-height: 20px; }
 @media (max-width: 760px) { /* room for the More button beside the title */

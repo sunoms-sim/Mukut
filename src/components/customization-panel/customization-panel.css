@@ -30,7 +30,7 @@
 .cz .switch[aria-checked="true"]::before { transform: translateX(14px); }
 .cz .switch:disabled { background: #c9cbcd; cursor: default; }
 .cz-foot { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--bg-icon); }
-:is(.cz, .sc) .set-apply:disabled { background: var(--bg-3); color: #a3a6a9; box-shadow: none; cursor: default; }
+:is(.cz, .pg) .set-apply:disabled { background: var(--bg-3); color: #a3a6a9; box-shadow: none; cursor: default; }
 @media (max-width: 760px) {
   .en-vendor { position: static; margin: 0 8px 16px; border-radius: 4px; }
   .en-long, #en-send img { display: none; }
