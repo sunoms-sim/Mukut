@@ -106,7 +106,7 @@ function drawOrderInfo() {
 }
 function drawOrder() {
   $("od-tools").innerHTML = orderDraft ? `<button type="button" class="od-convert oe-save" data-od="save" ${keyOf("S")}>Save${keyHint("S")}</button><button type="button" class="od-convert oe-drop" data-od="discard" ${keyOf("D")}>Discard${keyHint("D")}</button>`
-    : `${toolButton("edit", `Edit${keyHint("E")}`, "od-edit", ` ${keyOf("E")}`)}${toolButton("print", "Print", "od-print")}${toolButton("activity", "Activity", "history", ' data-os="activity"')}${toolButton("more", "More", "more-vertical")}<span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span>`;
+    : `${toolButton("edit", `Edit${keyHint("E")}`, "od-edit", ` ${keyOf("E")}`)}${toolButton("print", "Print", "od-print")}${toolButton("activity", "Activity", "history", ' data-os="activity"')}${toolButton("more", "More", "more-vertical", ' aria-haspopup="menu" aria-expanded="false"')}<span class="od-open">Open</span><span>Received : 2</span><span>Billed : 0</span>`;
   $("od-tools").hidden = inEntry;
   $("od-gear").hidden = !orderDraft;
   drawOrderInfo();
@@ -191,6 +191,16 @@ function openOrderRow(no, edit) { // from a row of the list
   orderFrom = { no, page: shownPage, top: orderList.scroll.scrollTop, left: orderList.scroll.scrollLeft };
   goTo("Apps", `${shownPage}/${ORDER_PAGE}`);
   if (edit) editOrder(true);
+}
+// Send, Clone and Delete under More. The page always shows the sample order; in the list it is the row that was opened, or the first one, which has the same figures.
+function orderMore(button, byKey) {
+  popMenu(button, "More actions", [["send", "Send"], ["copy", "Clone"], ["delete", "Delete", "danger"]], (what) => {
+    const row = ORDERS.find((o) => o[0] === (orderFrom?.no ?? "PO-2026-0452")), shown = [ORDER_NAME, order.vendor, order.date, order.delivery, row?.[4] ?? "Gazipur WH", "", 0, orderSum(order).total];
+    button.focus({ preventScroll: true, focusVisible: false }); // where a pop-up goes back to
+    if (what === "send") sendOrder(shown, button, (to) => logActivity(["event", "os-check", `Mustak Hossain sent this order to ${to.join(", ")}`, clock()]));
+    else if (what === "copy") changeOrders([shown], "copy");
+    else askDelete(ORDER_NAME, `${order.vendor} · ${taka(shown[7])}`, () => { closeOrder(); changeOrders([row], "delete", [shown]); });
+  }, byKey, "at-start");
 }
 const closeOrder = () => goTo("Apps", shownPage === FIRST_PAGE ? "" : shownPage);
 $("od-back").addEventListener("click", closeOrder);

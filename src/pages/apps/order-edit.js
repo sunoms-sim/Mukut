@@ -87,6 +87,7 @@ $("od-tools").addEventListener("click", (e) => {
   else if (act === "discard") editOrder(false);
   else if (act === "save") { saveOrder(); if (orderDraft) return; } // not saved: stay on the empty item
   else if (act === "print") return openPrint();
+  else if (act === "more") return orderMore(e.target.closest("button"), e.detail === 0);
   else return;
   $("od-tools").querySelector("button").focus({ preventScroll: true });
 });

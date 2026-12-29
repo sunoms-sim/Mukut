@@ -21,7 +21,7 @@ function popMenu(button, label, items, pick, byKey, look = "") {
   el.innerHTML = items.map(([what, text, tone = ""]) => `<button type="button" role="menuitem" class="${tone}" data-do="${what}">${text}</button>`).join("");
   document.body.append(el);
   const r = button.getBoundingClientRect(), below = r.bottom + 4 + el.offsetHeight < innerHeight - 8;
-  el.style.left = `${look.includes("cb-menu") ? r.left : Math.max(8, r.right - el.offsetWidth)}px`; // ends where the button ends, so it stays inside; the chat box has its + on the left
+  el.style.left = `${/cb-menu|at-start/.test(look) ? r.left : Math.max(8, r.right - el.offsetWidth)}px`; // ends where the button ends, so it stays inside; the chat box and the order's More are on the left
   el.style.top = `${below ? r.bottom + 4 : r.top - 4 - el.offsetHeight}px`;
   button.setAttribute("aria-expanded", "true");
   button.parentElement.classList.add("on");

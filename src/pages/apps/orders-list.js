@@ -98,16 +98,16 @@ const orderList = makeTable($("po-page-view"), {
   bulk: (list) => [...(list.some((o) => o[5] === "Pending approval") ? [["approve", "Approve"]] : []), ["delete", "Delete", "danger"]],
   actAll: (list, what) => changeOrders(list, what),
 });
-function sendOrder([no, vendor, , due], from) {
+function sendOrder([no, vendor, , due], from, then) {
   const mail = vendorCard(vendor).sections[0][1].find(([k]) => k === "Email")[1];
   openSend({ title: `Send ${no}`, to: mail.includes("@") ? [mail] : [], subject: `Purchase order ${no}`, pdf: `${no}.pdf`, from,
     text: `Dear ${vendor},\n\nPlease find our purchase order ${no} attached. Kindly confirm that you can deliver by ${shortDate(due)}.\n\nBest regards,\n${ME}`,
-    sent: (to) => showToast("Order sent", `${no} · ${sentTo(to)}`) });
+    sent(to) { then?.(to); showToast("Order sent", `${no} · ${sentTo(to)}`); } });
 }
-// Changes one or many orders. The message can take it back.
-function changeOrders(list, what) {
-  const before = ORDERS.map((o) => [...o]), waiting = list.filter((o) => o[5] === "Pending approval"), one = list[0][0];
-  let done = list, title;
+// Changes one or many orders. The message can take it back. shown: what the message calls them
+function changeOrders(list, what, shown = list) {
+  const before = ORDERS.map((o) => [...o]), waiting = list.filter((o) => o[5] === "Pending approval"), one = shown[0][0];
+  let done = shown, title;
   if (what === "approve") {
     done = waiting;
     for (const o of done) o[5] = "Approved";
