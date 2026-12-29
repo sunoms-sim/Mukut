@@ -98,7 +98,7 @@ function drawRecord() {
   $("ar-actions").innerHTML = (x ? page.actions(x) : [["create", page.save, true], ...(record.key === "scheduled" ? [["draft", 'Save<span class="en-long"> as Draft</span>']] : [])]).map(([act, label, main]) => `<button type="button" class="${main ? "set-apply" : "od-convert"}" data-act="${act}">${label}</button>`).join("")
     + `<button type="button" class="set-close" data-act="close" aria-label="Close">${icon("close-red")}</button>`;
   $("ar-tools").hidden = !x;
-  if (x) $("ar-tools").innerHTML = draft ? `<button type="button" class="od-convert oe-save" data-act="save" ${keyOf("S")}>Save${keyHint("S")}</button><button type="button" class="od-convert oe-drop" data-act="discard" ${keyOf("D")}>Discard${keyHint("D")}</button>`
+  if (x) $("ar-tools").innerHTML = draft ? `<button type="button" class="od-convert oe-save" data-act="save" ${keyOf("S")}>Save${keyTip("S")}</button><button type="button" class="od-convert oe-drop" data-act="discard" ${keyOf("D")}>Discard${keyTip("D")}</button>`
     : `<button type="button" data-act="edit" ${keyOf("E")}>${icon("od-edit")}Edit${keyTip("E")}</button><button type="button" data-act="more" aria-haspopup="menu" aria-expanded="false">${icon("more-vertical")}More</button><span class="ar-gap"></span>${page.badges(x)}`;
   $("ar-info").innerHTML = draft ? `<div class="ar-form">${formRows(page.form)}</div>` : `<div class="od-vendor"><span>${page.lead}</span><p><b>${esc(x.name[0].toUpperCase())}</b><strong>${esc(x.name)}</strong></p></div><div class="od-rest"><div>${pairRows(page.facts(x))}</div></div>`;
   showRecordTab(record.tab);

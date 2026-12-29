@@ -1,10 +1,6 @@
-/* The keys under Save and Discard. They take no room, so the buttons stay in line with the others. */
 [aria-keyshortcuts] { position: relative; }
-.od-key { position: absolute; left: 0; right: 0; bottom: 2px; font: 500 9px/10px Lato, sans-serif; text-align: center; color: var(--text-3); white-space: nowrap; pointer-events: none; }
-/* Edit shows its keys on hover, in a tag like the ones of the Primary nav, under the button */
+/* Edit, Save and Discard show their keys on hover, in a tag like the ones of the Primary nav, under the button */
 .od-tip { position: absolute; z-index: 2; left: 50%; top: calc(100% + 7px); padding: 7px 12px; border-radius: 8px; background: var(--brand); color: #fff; font: 500 12px/16px Lato, sans-serif; white-space: nowrap; box-shadow: 0 1px 2px #0f172926, 0 8px 20px #0f172924; pointer-events: none; opacity: 0; transform: translate(-50%, -8px) scale(.96); transform-origin: center top; transition: opacity .16s ease-out, transform .22s cubic-bezier(.2, .8, .2, 1); }
 .od-tip::before { content: ""; position: absolute; left: calc(50% - 4px); top: -3px; width: 8px; height: 8px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
 :is(button:hover, button:focus-visible) > .od-tip { opacity: 1; transform: translate(-50%, 0); transition-delay: .16s; }
-.od-convert[aria-keyshortcuts] { padding-bottom: 8px !important; } /* the word and its keys together in the middle of the box */
-.od-convert > .od-key { bottom: 4px; }
-@media (hover: none), (max-width: 560px) { .od-key, .od-tip { display: none; } } /* no keyboard there */
+@media (hover: none), (max-width: 560px) { .od-tip { display: none; } } /* no keyboard there */
