@@ -96,6 +96,7 @@ function showOrderTab(at) {
   $("od-tabs").querySelectorAll("button").forEach((b, i) => { b.setAttribute("aria-selected", i === at); b.tabIndex = i === at ? 0 : -1; });
   $("od-panel").setAttribute("aria-label", ORDER_TABS[at][0]);
   $("od-panel").innerHTML = (inEntry && entryTabs[ORDER_TABS[at][0]] || ORDER_TABS[at][1])();
+  if ($("re-cc")) drawCc(); // order-recurring.js
   markPanelButtons();
 }
 const toolButton = (act, label, img, more = "") => `<button type="button" data-od="${act}"${more}>${icon(img)}${label}</button>`;

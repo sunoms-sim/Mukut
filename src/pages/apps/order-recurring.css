@@ -1,4 +1,19 @@
-/* The Recurring tab of a new order: one column, as wide as a field in General Information */
-.re-form { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 357.5px; }
+/* The Recurring tab of a new order, in the two columns of General Information */
+.re-form { display: flex; flex-direction: column; gap: 24px; }
+.re-form > :is(.re-flip, .oe-field) { max-width: 357.5px; }
+.re-form > .oe-field { margin-top: -8px; } /* belongs to the switch above it */
 .re-flip { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .re-flip > span { color: var(--text-2); }
+.re-end { grid-column: -2; } /* under End by */
+.re-cc { height: auto; min-height: 40px; padding: 5px; cursor: text; }
+.re-cc > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.re-cc span { display: flex; align-items: center; gap: 4px; max-width: 100%; min-height: 28px; padding: 6px 4px 6px 8px; border-radius: 4px; background: var(--bg-2); font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text); overflow-wrap: anywhere; }
+.re-cc span.bad { background: #fdf0f0; color: var(--error); }
+.re-cc span button { flex-shrink: 0; padding: 2px; border-radius: 4px; }
+.re-cc span button:hover { background: var(--bg-3); }
+.re-cc span img { display: block; width: 12px; height: 12px; }
+.re-cc input { flex: 1; min-width: 120px; height: 28px; padding: 0 6px; border: 0; outline: 0; background: none; font: inherit; color: inherit; }
+.re-cc:not(:focus-within) span ~ input { flex: 0; min-width: 0; width: 0; padding: 0; } /* no empty line under the tags */
+.re-cc input::placeholder { color: var(--text-3); opacity: 1; }
+#re-cc-note { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); overflow-wrap: anywhere; }
+#re-cc-note.bad { color: var(--error); }
