@@ -74,6 +74,9 @@ tr[data-id]:hover .po-status, .po-picked .po-status { background: var(--bg); }
 .tb-size::after { content: ""; position: absolute; top: 12px; bottom: 12px; right: 4px; width: 1px; background: transparent; transition: background-color .12s; }
 thead:hover .tb-size::after { background: #c9cbcd; }
 .tb-size:hover::after, .tb-sizing .tb-size:active::after { background: var(--focus) !important; }
+.tb-sizing .tb-size.limit.limit::after { width: 2px; background: var(--error) !important; } /* as narrow or as wide as it gets */
+html.tb-drag, html.tb-drag * { cursor: col-resize !important; }
+html.tb-limit, html.tb-limit * { cursor: url("../../../assets/icons/resize-limit.svg") 12 12, not-allowed !important; }
 .fz-r .tb-size { right: auto; left: 0; }
 .tb-sizing { cursor: col-resize; user-select: none; }
 /* A bottom scroll bar that is easy to grab; the side one stays thin */
