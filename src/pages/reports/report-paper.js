@@ -5,7 +5,7 @@ const PAPERS = { A4: [210, 297], A3: [297, 420], Letter: [216, 279], Legal: [216
 /* ---------- The paper ---------- */
 // el gets a bar (tools on the left, zoom on the right) and the paper under it.
 // Rows with others under them can be closed by a click: foldName() makes their name, and data-in on a row lists what it is under. What is closed stays closed until fit().
-// show(html, { paper, turn, margins }) draws the report and says if its table is too wide; fit() goes back to the zoom that fills the width
+// show(html, { paper, turn, margins }) draws the report and says if its table is too wide; fit() goes back to the zoom it opens with
 function paperView(el, label, tools) {
   el.innerHTML = `<div class="rb-bar">${tools}<button type="button" class="pg-link rb-all" hidden></button><span class="op-zoom"><button type="button" data-paper-zoom="-10" aria-label="Zoom out">${icon("op-minus")}</button><b></b><button type="button" data-paper-zoom="10" aria-label="Zoom in">${icon("op-plus")}</button></span></div>
     <div class="rb-canvas" tabindex="0" role="region" aria-label="${label}"><div class="rb-paper"></div></div>`;
@@ -18,10 +18,10 @@ function paperView(el, label, tools) {
     all.hidden = !folds().length;
     all.textContent = folds().every((b) => closed.has(b.dataset.fold)) ? "Expand all" : "Collapse all";
   };
-  let zoom = null, width = 0; // null: the paper fills the width
+  let zoom = null, width = 0; // null: the paper fills the width, up to 150%
   const drawZoom = () => {
     if (!width || !canvas.clientWidth) return;
-    const now = zoom ?? Math.max(20, ((canvas.clientWidth - 2 * parseFloat(getComputedStyle(canvas).paddingLeft)) / width) * 100);
+    const now = zoom ?? Math.min(150, Math.max(20, ((canvas.clientWidth - 2 * parseFloat(getComputedStyle(canvas).paddingLeft)) / width) * 100));
     paper.style.zoom = now / 100;
     size.textContent = `${Math.round(now)}%`;
   };
