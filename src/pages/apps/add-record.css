@@ -1,5 +1,5 @@
 /* Add new vendor or item: a pop-up over the order */
-.ad { width: min(776px, calc(100vw - 32px)); height: min(856px, calc(100dvh - 124px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
+.ad { --w: 776px; height: min(856px, calc(100dvh - 124px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
 .ad[open] { animation: search-in .18s ease-out; }
 .ad::backdrop { background: #0003; }
 .ad form { height: 100%; display: flex; flex-direction: column; }

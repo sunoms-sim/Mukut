@@ -1,5 +1,5 @@
 /* A question before something is lost */
-.cf { width: min(480px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 0; border: 1px solid #c9cbcd; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
+.cf { --w: 480px; max-width: none; padding: 0; border: 1px solid #c9cbcd; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
 .cf[open] { animation: search-in .18s ease-out; }
 .cf::backdrop { background: #0003; }
 .cf header { display: flex; align-items: flex-start; gap: 16px; padding: 24px 18px 0 24px; }

@@ -33,4 +33,10 @@ function addOverlay(label, options) {
 }
 
 $("scrim").addEventListener("click", closeOverlay);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openOverlay) closeOverlay(); });
+// The Primary nav still works beside a pop-up. A click there counts as one beside the pop-up, which closes it or asks its question; once it is closed, the icon gets the click.
+document.addEventListener("click", (e) => {
+  const open = document.querySelector("dialog.cf[open]") ?? document.querySelector("dialog[open]");
+  if (!open || !e.isTrusted || !e.detail || e.clientX >= 64 || e.target.closest(".fp")) return;
+  open.dispatchEvent(new MouseEvent("click"));
+  if (!document.querySelector("dialog[open]")) document.elementFromPoint(e.clientX, e.clientY)?.closest(".rail button")?.click();
+});

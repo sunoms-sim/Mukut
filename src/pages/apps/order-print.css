@@ -1,5 +1,5 @@
 /* Print preview of an order */
-.op { width: min(1040px, calc(100vw - 64px - 32px)); height: calc(100dvh - 60px); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 24px 64px #0f121440; }
+.op { --w: 1040px; height: calc(100dvh - 60px); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 24px 64px #0f121440; }
 .op[open] { display: flex; flex-direction: column; animation: search-in .18s ease-out; }
 .op::backdrop { background: #ffffff80; }
 .op > header { flex-shrink: 0; display: flex; align-items: center; gap: 12px; height: 64px; padding: 1px 24px 0; border-bottom: 1px solid var(--bg-icon); }
@@ -53,7 +53,7 @@
 .op-signs b { display: block; margin-bottom: 4px; }
 .op-end { display: flex; justify-content: space-between; padding-top: 7px; border-top: 1px solid var(--bg-icon); color: var(--text-3); }
 @media (max-width: 760px) {
-  .op { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
+  .op { height: calc(100dvh - 16px); }
   .op > header { gap: 6px; padding: 1px 8px 0 12px; }
   .op header small, .op header .od-convert span, .op header .set-apply span { display: none; }
   .op header .od-convert { display: flex; padding: 0 11px; }
@@ -68,7 +68,7 @@
   body:has(.op[open]) { display: block; height: auto; overflow: visible; }
   html:has(.op[open]) { height: auto; }
   body:has(.op[open]) > :not(.op), .op[open] > header { display: none !important; }
-  .op[open] { position: static; display: block; width: auto; height: auto; overflow: visible; box-shadow: none; border-radius: 0; animation: none; }
+  .op[open] { position: static; display: block; margin: 0; clip-path: none; width: auto; height: auto; overflow: visible; box-shadow: none; border-radius: 0; animation: none; }
   .op-canvas { padding: 0; overflow: visible; background: none; }
   .op-sheet { zoom: 1 !important; width: 210mm; min-height: 296mm; margin: 0; box-shadow: none; }
   .op-top > i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

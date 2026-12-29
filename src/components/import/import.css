@@ -1,5 +1,5 @@
 /* Import: the pop-up with three steps */
-.sc.im { width: min(1040px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 48px)); }
+.sc.im { --w: 1040px; height: min(720px, calc(100dvh - 48px)); }
 .im > header { gap: 16px; }
 .im > header > * { flex: 1; }
 .im > header > .os-close { flex: none; }

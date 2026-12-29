@@ -43,7 +43,7 @@ function openUnderHeader(el, button) {
   el.style.top = `${head.bottom + 8}px`; // just under the page header, ending where the ⋮ button ends
   el.showModal();
   const room = document.documentElement.clientWidth;
-  el.style.right = `${Math.max(16, Math.min(room - 16 - el.offsetWidth, room - button.getBoundingClientRect().right))}px`; // stays on a small screen
+  el.style.right = `${Math.max(16, Math.min(room - 80 - el.offsetWidth, room - button.getBoundingClientRect().right))}px`; // stays on a small screen, beside the Primary nav
 }
 $("pg-text").addEventListener("input", () => { $("pg-send").disabled = !$("pg-text").value.trim(); });
 $("pg-kinds").addEventListener("click", (e) => { if (e.target.dataset.pgKind) pickFeedback(e.target.dataset.pgKind); });
