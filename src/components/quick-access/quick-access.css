@@ -6,13 +6,17 @@
 .qa-head button:hover { background: var(--bg-2); }
 .qa-head [data-close] { margin-left: auto; }
 #access-edit { position: relative; margin-left: -4px; }
-#access-edit[hidden] { display: none; }
 #access-edit.on, #access-edit.on:hover { background: var(--brand); }
 /* While editing: only the apps, to drag or remove */
 .qa-hint { flex-shrink: 0; margin-bottom: -16px; padding: 0 8px; font-size: 12px; line-height: 16px; color: var(--text-3); }
 .qa-edit { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .qa-edit li { display: flex; align-items: center; padding-right: 7px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
-.qa-edit li:hover { border-color: #c9cbcd; }
+.qa-edit li:hover, .qa-edit li.dragging { border-color: #c9cbcd; }
+.qa-edit .fresh { animation: qa-in .25s cubic-bezier(.2, .8, .2, 1); }
+@keyframes qa-in { from { opacity: 0; transform: translateY(-8px); } }
+.qa-hint:has(+ :empty), .qa-edit:empty, .qa-add:empty { display: none; }
+.qa-add { flex-shrink: 0; }
+.qa-edit:not(:empty) + .qa-add { margin-top: -8px; }
 .qa-grip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 8px; border-radius: 4px; font-weight: 500; cursor: grab; touch-action: none; }
 .qa-grip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qa-off { flex-shrink: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; }
@@ -20,18 +24,12 @@
 .drawer > .qa-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 24px; padding: 16px; overflow-y: auto; }
 .qa-body section { flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; }
 .qa-body h3 { display: flex; align-items: center; gap: 8px; padding: 8px 8px 6px; font-size: 14px; font-weight: 500; line-height: 20px; }
-.qa-star { width: 28px; height: 28px; display: grid; place-items: center; margin: -4px 0 -4px auto; border-radius: 6px; opacity: 0; transition: opacity .12s; }
-.qa-body section:hover .qa-star, .qa-star:focus-visible { opacity: 1; }
-.qa-star:hover { background: var(--bg-3); }
 .qa-body h3 { padding-right: 4px; }
 .qa-none { padding: 8px; color: var(--text-3); }
-@media (hover: none) {
-  .qa-star { opacity: 1; }
-}
 .rail-item.bump img { animation: rail-bump .5s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes rail-bump { 40% { transform: scale(1.35) rotate(18deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .rail-item.bump img { animation: none; }
+  .rail-item.bump img, .qa-edit .fresh { animation: none; }
 }
 .qa-item { display: flex; align-items: center; margin-left: 24px; padding-right: 4px; border-radius: 8px; color: var(--text-2); }
 .qa-item:hover, .qa-item:focus-within { background: var(--bg-2); color: var(--text); }

@@ -20,21 +20,26 @@ try {
 // Apps without shortcuts of their own show their pages
 const quickSection = (name) => QUICK_ACCESS.find(([app]) => app === name) ?? APPS.flat().filter(([app]) => app === name).map(([app, img, pages]) => [app, img, pages.map((p) => [p, pageSlug(p)])])[0];
 
+// An app while editing: drag it, or take it off
+const quickRow = ([title, img]) => `<li><button type="button" class="qa-grip" aria-label="Move ${esc(title)}: use the up and down arrow keys">${icon("oe-grip")}${icon(img)}<span>${esc(title)}</span></button><button type="button" class="qa-off" data-off="${esc(title)}" aria-label="Remove ${esc(title)}" title="Remove">${icon("close")}</button></li>`;
+function drawQuickAdd() { // the list with the apps that are not in the panel yet
+  const free = APPS.flat().map(([app]) => app).filter((app) => !quickDraft.includes(app));
+  $("access-add").innerHTML = free.length ? imSelect("Add an app", "", free, "", "Select an app to add") : "";
+}
 function drawQuickAccess() {
   const label = quickDraft ? "Save" : "Edit";
-  $("access-edit").innerHTML = `${icon(quickDraft ? "ad-save" : "od-edit")}<span class="od-tip" aria-hidden="true">${label}</span>`;
+  $("access-edit").innerHTML = `${icon(quickDraft ? "save" : "od-edit")}<span class="od-tip" aria-hidden="true">${label}</span>`;
   $("access-edit").setAttribute("aria-label", `${label} Quick Access`);
   $("access-edit").classList.toggle("on", Boolean(quickDraft));
-  $("access-edit").hidden = !quickDraft && !quickApps.length;
   if (quickDraft) {
-    $("access-body").innerHTML = quickDraft.length ? `<p class="qa-hint">Drag to reorder.</p><ul class="qa-edit">${quickDraft.map(quickSection).filter(Boolean).map(([title, img]) => `<li><button type="button" class="qa-grip" aria-label="Move ${esc(title)}: use the up and down arrow keys">${icon("oe-grip")}${icon(img)}<span>${esc(title)}</span></button><button type="button" class="qa-off" data-off="${esc(title)}" aria-label="Remove ${esc(title)}" title="Remove">${icon("close")}</button></li>`).join("")}</ul>`
-      : '<p class="qa-none">No apps left. Save to keep it empty, or close to go back.</p>';
+    $("access-body").innerHTML = `<p class="qa-hint">Drag to reorder.</p><ul class="qa-edit">${quickDraft.map(quickSection).filter(Boolean).map(quickRow).join("")}</ul><div class="qa-add" id="access-add"></div>`;
+    drawQuickAdd();
     return;
   }
   $("access-body").innerHTML = quickApps.map(quickSection).filter(Boolean).map(([title, img, items]) => `
-    <section data-quick="${esc(title)}"><h3>${icon(img)}${esc(title)}<button type="button" class="qa-star" data-unstar="${esc(title)}" aria-label="Remove ${esc(title)} from Quick Access" title="Remove from Quick Access">${icon("star")}</button></h3>${items.map(([item, page]) => `
+    <section data-quick="${esc(title)}"><h3>${icon(img)}${esc(title)}</h3>${items.map(([item, page]) => `
       <div class="qa-item"><button type="button" class="qa-open" data-go="${page}">${esc(item)}</button><button type="button" class="qa-new" data-go="${page}/new" aria-label="New ${esc(item.toLowerCase())}">${icon("qa-plus")}</button></div>`).join("")}</section>`).join("")
-    || '<p class="qa-none">Nothing here yet. In Apps, open an app and click its star to add it.</p>';
+    || '<p class="qa-none">Nothing here yet. Click the pencil above to add an app.</p>';
 }
 
 // Adding puts the app at the top. Both ways can be undone from the message.
@@ -57,20 +62,27 @@ function toggleQuickApp(name) {
 }
 
 $("access-body").addEventListener("click", (e) => {
-  const { go, unstar, off } = e.target.closest("button")?.dataset ?? {};
+  const { go, off } = e.target.closest("button")?.dataset ?? {};
   if (off) {
     const at = quickDraft.indexOf(off);
     quickDraft.splice(at, 1);
-    drawQuickAccess();
+    glide($("access-body"), () => glide(e.target.closest("ul"), () => e.target.closest("li").remove()));
+    drawQuickAdd(); // the app can be chosen again
     const left = $("access-body").querySelectorAll(".qa-off");
     (left[Math.min(at, left.length - 1)] ?? $("access-edit")).focus({ preventScroll: true, focusVisible: e.detail === 0 });
   } else if (go) goTo("Apps", go);
-  else if (unstar) {
-    toggleQuickApp(unstar);
-    $("access").focus({ preventScroll: true });
-  }
 });
 
+$("access-body").addEventListener("change", (e) => {
+  const { value } = e.target, list = $("access-body").querySelector(".qa-edit");
+  if (!value) return;
+  quickDraft.push(value);
+  glide($("access-body"), () => { list.insertAdjacentHTML("beforeend", quickRow(quickSection(value))); });
+  list.lastElementChild.classList.add("fresh");
+  drawQuickAdd();
+  $("access-add").querySelector("select")?.focus({ preventScroll: true, focusVisible: false });
+  $("access-body").scrollTo({ top: $("access-body").scrollHeight, behavior: "smooth" });
+});
 sortable($("access-body"), "li", ".qa-grip", (from, to) => { moveIn(quickDraft, from, to); drawQuickAccess(); });
 $("access-edit").addEventListener("click", () => {
   const list = quickDraft;

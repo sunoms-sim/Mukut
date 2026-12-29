@@ -27,6 +27,47 @@ const shownTable = () => tables.find((t) => t.root.offsetParent);
 const column = (name, kind, value, more = {}) => ({ name, kind, value, show: (x) => esc(String(value(x))), out: value, cls: "", w: [110, 100], ...more });
 
 /* ---------- Dragging by the dots: columns here, and the lines of an order. done(from, to) gets the old and new place. ---------- */
+// Runs change(), which moves, adds or removes rows of a list, and lets the others glide to their new place
+const stillMotion = matchMedia("(prefers-reduced-motion: reduce)"), GLIDE = { duration: 200, easing: "cubic-bezier(.2, .8, .2, 1)" };
+function glide(list, change, except) {
+  const rows = [...list.children].filter((r) => r !== except), were = rows.map((r) => r.getBoundingClientRect().top);
+  change();
+  if (stillMotion.matches) return;
+  rows.forEach((r, i) => {
+    if (!r.isConnected) return;
+    r.getAnimations().forEach((a) => { if (a.id === "glide") a.cancel(); });
+    const by = were[i] - r.getBoundingClientRect().top;
+    if (by) r.animate([{ transform: `translateY(${by}px)` }, { transform: "none" }], { ...GLIDE, id: "glide" });
+  });
+}
+// Dragging a row of a list: it lifts up and follows the pointer, the others make room, and it lands softly. landed(its new place)
+function carry(row, start, landed) {
+  const list = row.parentElement, grab = start.clientY - row.getBoundingClientRect().top;
+  let by = 0;
+  const place = (y) => { // where the pointer has it, inside the list
+    row.style.transform = "none";
+    const box = list.getBoundingClientRect(), top = Math.max(box.top - 4, Math.min(y - grab, box.bottom + 4 - row.offsetHeight));
+    by = top - row.getBoundingClientRect().top;
+    row.style.transform = `translateY(${by}px) scale(1.02)`;
+  };
+  const move = (ev) => {
+    place(ev.clientY);
+    for (let n = list.children.length; n; n--) { // a fast drag passes more than one row at a time
+      const at = row.offsetTop + by, next = row.nextElementSibling, last = row.previousElementSibling;
+      if (next && at + row.offsetHeight > next.offsetTop + next.offsetHeight / 2) glide(list, () => next.after(row), row);
+      else if (last && at < last.offsetTop + last.offsetHeight / 2) glide(list, () => last.before(row), row);
+      else break;
+      place(ev.clientY);
+    }
+  };
+  const end = () => {
+    for (const [type, run] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) removeEventListener(type, run);
+    const rest = () => { row.style.transform = ""; row.classList.remove("dragging"); landed([...list.children].indexOf(row)); };
+    if (stillMotion.matches || !by) return rest();
+    row.animate([{ transform: `translateY(${by}px) scale(1.02)` }, { transform: "none" }], GLIDE).onfinish = rest;
+  };
+  for (const [type, run] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) addEventListener(type, run);
+}
 function sortable(root, item, grip, done) {
   root.addEventListener("pointerdown", (e) => {
     const handle = e.target.closest(grip), row = handle?.closest(item);
@@ -34,6 +75,7 @@ function sortable(root, item, grip, done) {
     e.preventDefault();
     const list = row.parentElement, from = [...list.children].indexOf(row);
     row.classList.add("dragging");
+    if (row.matches("li")) return carry(row, e, (to) => { if (to !== from) done(from, to); });
     const move = (ev) => {
       const over = [...list.children].find((r) => r !== row && ev.clientY >= r.getBoundingClientRect().top && ev.clientY < r.getBoundingClientRect().bottom);
       if (!over) return;

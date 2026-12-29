@@ -19,6 +19,7 @@
 .oe-grip { display: block; margin: 8px 0 0 6px; padding: 6px; border-radius: 4px; cursor: grab; touch-action: none; }
 .oe-grip:hover { background: var(--bg-2); }
 .dragging { opacity: .6; }
+li.dragging { position: relative; z-index: 2; opacity: 1; background: var(--bg) !important; border-radius: 4px; box-shadow: 0 1px 2px #0f17291a, 0 10px 24px #0f17292e; }
 .dragging, .dragging * { cursor: grabbing !important; }
 .oe-items label { max-width: 380px; }
 .oe-items small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
