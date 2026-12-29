@@ -18,10 +18,10 @@ function paperView(el, label, tools) {
     all.hidden = !folds().length;
     all.textContent = folds().every((b) => closed.has(b.dataset.fold)) ? "Expand all" : "Collapse all";
   };
-  let zoom = null, width = 0; // null: the paper fills the width, up to 150%
+  let zoom = null, width = 0; // null: the paper fills the width, up to 120%
   const drawZoom = () => {
     if (!width || !canvas.clientWidth) return;
-    const now = zoom ?? Math.min(150, Math.max(20, ((canvas.clientWidth - 2 * parseFloat(getComputedStyle(canvas).paddingLeft)) / width) * 100));
+    const now = zoom ?? Math.min(120, Math.max(20, ((canvas.clientWidth - 2 * parseFloat(getComputedStyle(canvas).paddingLeft)) / width) * 100));
     paper.style.zoom = now / 100;
     size.textContent = `${Math.round(now)}%`;
   };
