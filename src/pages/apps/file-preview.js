@@ -3,8 +3,8 @@
 document.body.insertAdjacentHTML("beforeend", `<dialog class="op fv" id="fv" aria-labelledby="fv-title">
   <header><div><h2 id="fv-title"></h2><small id="fv-about"></small></div>
     <span class="op-zoom"><button type="button" data-fv-zoom="-10" aria-label="Zoom out">${icon("op-minus")}</button><b id="fv-size" role="status"></b><button type="button" data-fv-zoom="10" aria-label="Zoom in">${icon("op-plus")}</button></span>
-    <button type="button" class="od-convert" data-fv="save">${icon("op-save")}<span>Download</span></button><button type="button" class="set-apply" data-fv="print">${icon("op-print")}<span>Print</span></button>
-    <button type="button" class="op-close" data-fv="close" aria-label="Close preview">${icon("close-red")}</button></header>
+    <button type="button" class="set-apply" data-fv="print">${icon("op-print")}<span>Print</span></button><button type="button" class="od-convert" data-fv="save">${icon("op-save")}<span>Download</span></button>
+    <button type="button" class="set-close" data-fv="close" aria-label="Close preview">${icon("close-red")}</button></header>
   <div class="op-canvas" id="fv-canvas" tabindex="0"><div id="fv-pages"></div></div></dialog>`);
 
 const FILE_ROWS = 200, FILE_TEXT = 200000; // how much of a long list or text is shown

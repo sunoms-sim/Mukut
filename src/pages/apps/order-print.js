@@ -2,8 +2,8 @@
 document.body.insertAdjacentHTML("beforeend", `<dialog class="op" id="op" aria-labelledby="op-title">
   <header><div><h2 id="op-title">Print preview</h2><small id="op-about"></small></div>
     <span class="op-zoom"><button type="button" data-op-zoom="-10" aria-label="Zoom out">${icon("op-minus")}</button><b id="op-size" role="status"></b><button type="button" data-op-zoom="10" aria-label="Zoom in">${icon("op-plus")}</button></span>
-    <button type="button" class="od-convert" data-op-print>${icon("op-save")}<span>Save as PDF</span></button><button type="button" class="set-apply" data-op-print>${icon("op-print")}<span>Print</span></button>
-    <button type="button" class="op-close" data-op-close aria-label="Close print preview">${icon("close-red")}</button></header>
+    <button type="button" class="set-apply" data-op-print>${icon("op-print")}<span>Print</span></button><button type="button" class="od-convert" data-op-print>${icon("op-save")}<span>Save as PDF</span></button>
+    <button type="button" class="set-close" data-op-close aria-label="Close print preview">${icon("close-red")}</button></header>
   <div class="op-canvas" id="op-canvas" tabindex="0"><div class="op-sheet" id="op-sheet"></div></div></dialog>`);
 
 const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
