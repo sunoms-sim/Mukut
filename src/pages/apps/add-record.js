@@ -1,4 +1,4 @@
-// Add new vendor / Add new item: the panel beside an order, opened from the search list of a field (components/form/picker.js).
+// Add new vendor / Add new item: a pop-up over the order, opened from the search list of a field (components/form/picker.js).
 // What is added is chosen in the order at once. It's a demo: it lasts until the site is reloaded.
 const newVendors = {}; // name -> what was typed, for the vendor panel (order-panels.js)
 const ADD_FORMS = {
@@ -12,9 +12,10 @@ const ADD_FORMS = {
       ITEMS.push({ name: x.name, unit: x.unit, spec: x.spec, code: x.code, sku: `CODE-${String(ITEMS.length + 1).padStart(4, "0")}`, material: "—", onHand: 0, price, last: 0, buy: price, sell: 0, stock: 0, reserved: 0, reorder: 0 });
     } },
 };
-$("od-split").insertAdjacentHTML("beforeend", '<div class="ad-scrim" id="ad-scrim"></div><aside class="ad" id="ad" role="dialog" aria-labelledby="ad-title"></aside>');
+document.body.insertAdjacentHTML("beforeend", '<dialog class="ad" id="ad" aria-labelledby="ad-title"></dialog>');
 
-let adding = null; // { kind, at }: at is the line of the order, for an item
+let adding = null; // { kind, at, first }: at is the line of the order, for an item; first is what the form opened with
+const addDrafts = {}; // kind -> what Draft kept, for the next time it is opened
 const addValues = () => Object.fromEntries([...$("ad").querySelectorAll("[data-ad]")].map((el) => [el.dataset.ad, el.value.trim()]));
 const addTarget = ({ kind, at }) => (kind === "vendor" ? $("od-info").querySelector('[data-oe="vendor"]') : $("od-panel").querySelector(`[data-line="${at}"] [data-oe-line="item"]`));
 function checkAdd() { // says what is wrong, and Save waits for a good name
@@ -22,12 +23,9 @@ function checkAdd() { // says what is wrong, and Save waits for a good name
   const wrong = { name: name && exists(name) ? `This ${adding.kind} already exists.` : "", email: email && !/^\S+@\S+\.\S+$/.test(email) ? "Enter a full email address." : "" };
   for (const note of $("ad").querySelectorAll("[data-ad-wrong]")) note.textContent = note.dataset.adWrong === "email" && document.activeElement?.dataset.ad === "email" ? "" : wrong[note.dataset.adWrong]; // not while the address is being typed
   $("ad-save").disabled = !name || Boolean(wrong.name || wrong.email);
+  $("ad-draft").disabled = !Object.entries(addValues()).some(([key, value]) => value && key !== "unit"); // the unit always has one
 }
-// Nothing can be done with the order itself until the panel is closed
-function pauseOrder(on) {
-  for (const b of document.querySelectorAll("#en-send, #en-draft, #od-actions :is(.set-apply, .od-convert), #od-tools button, .page-head .set-ai")) b.disabled = on;
-}
-const addFilled = () => Boolean(adding) && Object.entries(addValues()).some(([key, value]) => value && key !== "unit"); // the unit always has one
+const addFilled = () => Boolean(adding) && JSON.stringify(addValues()) !== adding.first;
 function askToClose() {
   if (!addFilled()) return closeAdd(true); // nothing to lose
   const { kind } = adding;
@@ -35,34 +33,37 @@ function askToClose() {
     yes: "Close", no: "Keep editing" }, () => closeAdd(true));
 }
 function openAdd(kind, field, typed) {
-  const { title, fields } = ADD_FORMS[kind];
-  openOrderPanel(null);
-  openCustomize(false);
-  if (aiPanel.shown()) setAppAi(false);
+  const { title, fields } = ADD_FORMS[kind], kept = typed && typed !== addDrafts[kind]?.name ? {} : addDrafts[kind] ?? {}; // another name starts a new one
   adding = { kind, at: field.closest("tr")?.dataset.line };
-  const box = ([key, label, hint, type = "text"]) => (Array.isArray(hint) ? imSelect(label, `data-ad="${key}"`, hint, hint[0])
-    : `<input class="oe-box" data-ad="${key}" ${type === "decimal" ? 'inputmode="decimal"' : `type="${type}"`} maxlength="80" autocomplete="off" placeholder="${hint}" value="${key === "name" ? esc(typed) : ""}" aria-label="${label.replace(/ <.*/, "")}" />`);
-  $("ad").innerHTML = `<div class="os-title"><h2 id="ad-title">${title}</h2><button type="button" class="os-close" data-ad-close aria-label="Close">${icon("close")}</button></div>
-    <form id="ad-form" novalidate><div class="ad-body">${fields.map((f) => editBox(f[1], box(f) + (["name", "email"].includes(f[0]) ? `<small data-ad-wrong="${f[0]}" role="status"></small>` : ""))).join("")}</div>
-    <div class="cz-foot"><button type="button" class="od-convert" data-ad-close>Cancel</button><button type="submit" class="set-apply" id="ad-save">Save</button></div></form>`;
+  const box = ([key, label, hint, type = "text"]) => (Array.isArray(hint) ? imSelect(label, `data-ad="${key}"`, hint, kept[key] ?? hint[0])
+    : `<input class="oe-box" data-ad="${key}" ${type === "decimal" ? 'inputmode="decimal"' : `type="${type}"`} maxlength="80" autocomplete="off" placeholder="${hint}" value="${esc(kept[key] ?? "")}" aria-label="${label.replace(/ <.*/, "")}" />`);
+  $("ad").innerHTML = `<form id="ad-form" novalidate><header><h2 id="ad-title">${title}</h2><button type="submit" class="set-apply" id="ad-save">${icon("ad-save")}Save</button>
+      <button type="button" class="od-convert" id="ad-draft">Draft</button><button type="button" class="set-close" data-ad-close aria-label="Close">${icon("close-red")}</button></header>
+    <div class="ad-body"><div>${fields.map((f) => editBox(f[1], box(f) + (["name", "email"].includes(f[0]) ? `<small data-ad-wrong="${f[0]}" role="status"></small>` : ""))).join("")}</div></div></form>`;
+  adding.first = JSON.stringify(addValues());
+  const name = $("ad").querySelector("input");
+  if (typed) name.value = typed;
   checkAdd();
-  $("od-split").classList.add("ad-open");
-  $("od-card").inert = true;
-  pauseOrder(true);
-  $("ad").querySelector("input").focus({ preventScroll: true });
+  $("ad").showModal();
+  name.focus({ preventScroll: true });
 }
 function closeAdd(focus) {
   if (!adding) return;
   const was = adding;
   adding = null;
-  $("od-split").classList.remove("ad-open");
-  $("od-card").inert = false;
-  pauseOrder(false);
+  $("ad").close();
   if (focus) addTarget(was)?.focus({ preventScroll: true });
+}
+function draftAdd() {
+  const { kind } = adding;
+  addDrafts[kind] = addValues();
+  closeAdd(true);
+  showToast(`${kind === "vendor" ? "Vendor" : "Item"} saved as draft`, `Choose “Add new ${kind}” to finish it.`);
 }
 function saveAdd() {
   const was = adding, x = addValues();
   ADD_FORMS[was.kind].save(x);
+  if (JSON.stringify(addDrafts[was.kind]) === was.first) delete addDrafts[was.kind]; // it was the draft
   closeAdd();
   if (was.kind === "vendor") drawOrderInfo(); else showOrderTab(orderTab); // its list has the new one now
   const field = addTarget(was);
@@ -75,5 +76,10 @@ $("ad").addEventListener("input", checkAdd);
 for (const type of ["focusin", "focusout"]) $("ad").addEventListener(type, () => { if (adding) setTimeout(() => adding && checkAdd()); });
 $("ad").addEventListener("change", (e) => { if (e.target.matches("select")) e.target.closest(".oe-box").querySelector("span").textContent = e.target.value; });
 $("ad").addEventListener("submit", (e) => { e.preventDefault(); if (!$("ad-save").disabled) saveAdd(); });
-$("ad").addEventListener("click", (e) => { if (e.target.closest("[data-ad-close]")) askToClose(); });
+$("ad").addEventListener("click", (e) => {
+  if (e.target.closest("#ad-draft")) draftAdd();
+  else if (e.target === $("ad") || e.target.closest("[data-ad-close]")) askToClose(); // the dimmed page counts as the dialog itself
+});
+$("ad").addEventListener("cancel", (e) => { e.preventDefault(); askToClose(); });
+$("ad").addEventListener("close", () => closeAdd()); // however the browser closed it
 $("ad").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); askToClose(); } });
