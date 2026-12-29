@@ -15,6 +15,10 @@
 .ad-body > div { display: flex; flex-direction: column; gap: 24px; max-width: 358px; margin: 0 auto; }
 .ad-body small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--error); }
 .ad-body small:empty { display: none; }
+/* Send, from a row's ⋮ menu (order-send.js) */
+#os-text { height: 184px; }
+.os-pdf { gap: 8px; padding: 3px; font-weight: 500; }
+.os-pdf i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 3px; background: #eef2f5; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--brand); }
 @media (max-width: 560px) {
   .ad header { padding: 0 16px; }
   .ad header .set-apply img { display: none; }

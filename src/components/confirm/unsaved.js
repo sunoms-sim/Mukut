@@ -3,6 +3,7 @@ const orderText = (o) => JSON.stringify({ ...o, setup: 0, discount: o.discount.v
 function unsavedWork() {
   const ask = (note, tip = "") => ({ title: "Leave without saving?", note, text: `If you leave now, what you entered on this page will be lost.${tip}`, yes: "Leave", no: "Keep editing" });
   if (addFilled()) return ask(`The new ${adding.kind} and this order are not saved yet.`);
+  if (sendFilled()) return ask("This email is not sent yet.");
   if (scheduleFilled()) return ask(scheduling.task ? "Your changes to this schedule are not saved yet." : "This schedule is not saved yet.");
   if (orderDraft && orderText(orderDraft) !== orderText(inEntry ? blankEntry() : order)) {
     return inEntry ? ask("This entry is not saved yet.", " To finish it later, use Save as Draft.") : ask(`Your changes to ${ORDER_NAME} are not saved yet.`, " To keep them, use Save.");

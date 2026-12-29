@@ -88,8 +88,13 @@ const orderList = makeTable($("po-page-view"), {
     column("Reference", "text", (o) => `REF-${3000 + +o[0].slice(-4)}`, { w: [110, 92], off: true }),
   ],
   importing: ORDER_IMPORT, button: () => "View", open: (o) => openOrderRow(o[0]),
-  more: (o) => [...(o[5] === "Pending approval" ? [["approve", "Approve"]] : []), ["edit", "Edit"], ["copy", "Duplicate"], ...(["Received", "Cancelled"].includes(o[5]) ? [] : [["cancel", "Cancel order"]]), ["delete", "Delete", "danger"]],
-  act: (o, what) => (what === "edit" ? openOrderRow(o[0], true) : changeOrders([o], what)),
+  more: () => [["edit", "Edit"], ["copy", "Clone"], ["delete", "Delete", "danger"], ["send", "Send"], ["print", "Print"]],
+  act(o, what, row) {
+    if (what === "edit") openOrderRow(o[0], true);
+    else if (what === "send") openSend(o, row.querySelector(".po-dots"));
+    else if (what === "print") openPrint(printedRow(o), row.querySelector(".po-dots"));
+    else changeOrders([o], what);
+  },
   bulk: (list) => [...(list.some((o) => o[5] === "Pending approval") ? [["approve", "Approve"]] : []), ["delete", "Delete", "danger"]],
   actAll: (list, what) => changeOrders(list, what),
 });
@@ -101,9 +106,6 @@ function changeOrders(list, what) {
     done = waiting;
     for (const o of done) o[5] = "Approved";
     title = "approved";
-  } else if (what === "cancel") {
-    for (const o of done) { o[5] = "Cancelled"; o[6] = null; }
-    title = "cancelled";
   } else if (what === "delete") {
     const gone = new Set(list);
     ORDERS.splice(0, ORDERS.length, ...ORDERS.filter((o) => !gone.has(o)));
@@ -111,11 +113,11 @@ function changeOrders(list, what) {
   } else { // a draft with the next number, on top of the list
     const no = `PO-2026-${String(Math.max(...ORDERS.map((o) => +o[0].slice(-4))) + 1).padStart(4, "0")}`, [, vendor, , due, place, , , total] = list[0], today = new Date().toLocaleDateString("en-CA");
     ORDERS.unshift([no, vendor, today, due > today ? due : today, place, "Draft", 0, total]);
-    title = "duplicated";
+    title = "cloned";
   }
   orderList.draw();
   const skipped = list.length - done.length;
-  showToast(done.length === 1 ? `Order ${title}` : `${plural(done.length, "order")} ${title}`, what === "copy" ? `${ORDERS[0][0]} is a draft copy of ${one}` : skipped ? `${skipped} not waiting for approval, so left as they were` : done.length === 1 ? `${done[0][0]} · ${done[0][1]}` : "Undo to put them back", ["Undo", () => { ORDERS.splice(0, ORDERS.length, ...before); orderList.draw(); }]);
+  showToast(done.length === 1 ? `Order ${title}` : `${plural(done.length, "order")} ${title}`, what === "copy" ? `${ORDERS[0][0]} is a draft, cloned from ${one}` : skipped ? `${skipped} not waiting for approval, so left as they were` : done.length === 1 ? `${done[0][0]} · ${done[0][1]}` : "Undo to put them back", ["Undo", () => { ORDERS.splice(0, ORDERS.length, ...before); orderList.draw(); }]);
 }
 
 { const [page, sub] = route(); openAppPage(page === "#apps" ? sub : ""); }
