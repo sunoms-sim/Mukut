@@ -61,6 +61,9 @@
 .od-bar:has(+ [hidden]) { border-bottom-color: transparent; }
 .od-filters { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 20px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-2); }
 .od-filters ~ .od-fold { margin-left: 8px; }
+/* Collapsed: only the title and the arrow */
+.od-bar:has(> .od-fold[aria-expanded="false"]) > :is(.od-filters, .od-tool) { display: none; }
+.od-filters ~ .od-fold[aria-expanded="false"] { margin-left: auto; }
 .od-drop, .od-tool { display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid #c9cbcd; border-radius: 4px; }
 .od-filters .po-add { height: 28px; white-space: nowrap; }
 .od-tool { flex-shrink: 0; width: 28px; padding: 0; }
