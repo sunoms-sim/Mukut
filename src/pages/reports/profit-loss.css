@@ -16,7 +16,6 @@
 .pl-chart .switch[aria-checked="true"]::before { transform: translateX(14px); }
 .pl-table :is(th, td) { padding: 5px 6px !important; } /* so it prints on one page */
 .pl-table .pl-line th { padding-left: 16px !important; }
-.pl-table .pl-line td:nth-child(2) { font-weight: 600 !important; color: var(--text) !important; }
 .pl-table .pl-section th { padding-top: 12px !important; font-size: 11px; font-weight: 700 !important; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3) !important; }
 .pl-table .pl-key > * { background: var(--bg-2); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .rb-paper .pl-table .pl-key:hover > * { background: var(--bg-3); }
