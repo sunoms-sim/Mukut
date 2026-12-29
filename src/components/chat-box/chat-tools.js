@@ -4,7 +4,7 @@ const PROJECTS = ["Gazipur warehouse extension", "Head office renovation", "Tong
 const AI_FEATURES = [
   { name: "Summarize", about: "The main points of a record, a list or a file", icon: "list-view" },
   { name: "Compare", about: "Put records, prices or periods side by side", icon: "columns" },
-  { name: "Draft an email", about: "To a customer, a vendor or your team", icon: "en-send" },
+  { name: "Draft an email", about: "To a customer, a vendor or your team", icon: "od-edit" },
   { name: "Build a report", about: "Say what you need and get a report", icon: "report", text: "I can build this in the AI report builder, where you can also change it by chatting.", button: "Build the report", open(rest) { goTo("Report", "ai"); if (rest && route()[1] === "ai") { startAiOver(); askReport(rest); } } },
   { name: "Schedule a task", about: "Let SIM AI do something again and again", icon: "ai-scheduled", text: "Choose how often it should run, and I'll do it for you every time.", button: "Set up the task", open: () => goTo("SIM AI", "scheduled/new") },
   { name: "Create a purchase order", about: "Start a new order to a vendor", icon: "purchase", text: "The entry form is ready. Check it before you send it for approval.", button: "Open the purchase order form", open: () => goTo("Apps", "purchase-orders/new") },
@@ -115,9 +115,21 @@ function chatTools(box) {
     const from = at - m[2].length - 1, after = input.value.slice(from);
     return box.marks.some((k) => after.startsWith(k.text) && at - from >= k.text.length) || /^\s/.test(m[2]) ? null : { sign: m[1], from, find: m[2] };
   }
-  function place() {
-    const { el } = list, r = form.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12, up = below < 300 && above > below;
-    Object.assign(el.style, { width: `${Math.min(r.width, 480)}px`, left: `${r.left}px`, maxHeight: `${Math.min(360, up ? above : below)}px`, top: up ? "auto" : `${r.bottom + 4}px`, bottom: up ? `${innerHeight - r.top + 4}px` : "auto" });
+  function signAt() { // how far from the left the @ or / is, measured on a hidden copy of the text
+    const copy = document.createElement("div");
+    copy.className = "cb-marks";
+    copy.style.cssText = `width: ${input.clientWidth}px; visibility: hidden;`;
+    copy.append(input.value.slice(0, list.from), document.createElement("span"));
+    copy.lastChild.textContent = list.sign;
+    copy.append(input.value.slice(list.from + 1));
+    input.parentElement.append(copy);
+    const x = copy.querySelector("span").getBoundingClientRect().left;
+    copy.remove();
+    return x;
+  }
+  function place() { // under the box, or above it, starting where the @ or / is
+    const { el } = list, r = form.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12, up = below < 300 && above > below, width = Math.min(400, Math.max(260, r.width - 48));
+    Object.assign(el.style, { width: `${width}px`, left: `${Math.max(r.left, Math.min(signAt() - 13, r.right - width))}px`, maxHeight: `${Math.min(360, up ? above : below)}px`, top: up ? "auto" : `${r.bottom + 4}px`, bottom: up ? `${innerHeight - r.top + 4}px` : "auto" });
   }
   function mark(at, scroll = true) {
     list.at = at;

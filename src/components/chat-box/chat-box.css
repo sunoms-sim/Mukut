@@ -1,8 +1,8 @@
 /* The box to ask SIM AI, on Overview and in a chat */
 .greeting { padding: 8px 0; font-size: 32px; font-weight: 700; line-height: 40px; letter-spacing: -.005em; }
-.chat-box { position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 4px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); cursor: text; transition: box-shadow .15s, border-color .15s; }
+.chat-box { position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 4px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); cursor: text; transition: box-shadow .15s, border-color .15s, background-color .15s; }
 .chat-box:hover, .chat-box:focus-within { border-color: #c9cbcd; box-shadow: 0 4px 20px #00000014; }
-.chat-box:focus-within { border-color: var(--focus); }
+.chat-box:focus-within { background: #fcfcfc; }
 /* The text: one line, up to three, then it scrolls. .cb-marks under it colors the @ and / names. */
 .cb-text { position: relative; flex: 1; min-width: 0; align-self: center; padding: 6px 4px; }
 .cb-text > * { font: 400 16px/24px Lato, Taka, Bangla, sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }
