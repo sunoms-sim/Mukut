@@ -1,4 +1,4 @@
-/* The Attached tab of a new order: files on the left, notes on the right */
+/* The Attached tab of an order: files on the left, notes on the right */
 .at-drop i { width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 50%; background: var(--bg-2); }
 .at-drop:is(:hover, .over) i { background: var(--bg); }
 .oe-field:has(> .at-drop) + .oe-field textarea { height: 138px; }
@@ -11,3 +11,5 @@
 .at-list small { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
 .at-remove { flex-shrink: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; }
 .at-remove:hover { background: var(--bg-2); }
+.at-view .at-list { margin-top: 0; }
+.at-view .oe-field > p { white-space: pre-line; overflow-wrap: anywhere; }
