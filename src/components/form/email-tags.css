@@ -1,0 +1,13 @@
+/* A field for email addresses, each one a small tag (email-tags.js) */
+.em-box { height: auto; min-height: 40px; padding: 5px; cursor: text; }
+.em-box > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.em-box span { display: flex; align-items: center; gap: 4px; max-width: 100%; min-height: 28px; padding: 6px 4px 6px 8px; border-radius: 4px; background: var(--bg-2); font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text); overflow-wrap: anywhere; }
+.em-box span.bad { background: #fdf0f0; color: var(--error); }
+.em-box span button { flex-shrink: 0; padding: 2px; border-radius: 4px; }
+.em-box span button:hover { background: var(--bg-3); }
+.em-box span img { display: block; width: 12px; height: 12px; }
+.em-box input { flex: 1; min-width: 120px; height: 28px; padding: 0 6px; border: 0; outline: 0; background: none; font: inherit; color: inherit; }
+.em-box:not(:focus-within) span ~ input { flex: 0; min-width: 0; width: 0; padding: 0; } /* no empty line under the tags */
+.em-box input::placeholder { color: var(--text-3); opacity: 1; }
+.oe-field > .em-note { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); overflow-wrap: anywhere; }
+.oe-field > .em-note.bad { color: var(--error); }

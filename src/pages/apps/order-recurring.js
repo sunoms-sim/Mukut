@@ -18,27 +18,7 @@ function recurringTab() {
       ${r.end === RECUR_ENDS[1] ? editBox("End date", date("endDate", "End date", r.endDate, `min="${r.start}"`), "re-end") : ""}
       ${r.end === RECUR_ENDS[2] ? editBox("Number of orders", `<input class="oe-box" data-re="count" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Number of orders" placeholder="12" value="${r.count || ""}" />`, "re-end") : ""}</div>
     ${flip("auto", "Auto-generate PO")}${flip("mail", "Send email notification")}
-    ${r.mail ? editBox("CC", `<div class="oe-box re-cc"><div><input type="text" inputmode="email" id="re-cc" maxlength="500" autocomplete="off" spellcheck="false" aria-label="CC: add an email address" aria-describedby="re-cc-note" /></div></div><small id="re-cc-note" role="status"></small>`) : ""}` : ""}</div></div>`;
-}
-// The CC addresses are small tags in the box, with the next one typed after them
-function drawCc() {
-  const { cc } = orderDraft.recurring, box = $("re-cc").parentElement, wrong = cc.filter((a) => badAddress([a]));
-  box.querySelectorAll("span").forEach((tag) => tag.remove());
-  $("re-cc").insertAdjacentHTML("beforebegin", cc.map((a, i) => `<span${wrong.includes(a) ? ' class="bad"' : ""}>${esc(a)}<button type="button" data-re-cc="${i}" aria-label="Remove ${esc(a)}">${icon("close")}</button></span>`).join(""));
-  $("re-cc").placeholder = cc.length ? "" : "Enter email addresses";
-  $("re-cc-note").textContent = wrong.length ? `${wrong[0]} is not a full email address.` : "Press Enter after each address.";
-  $("re-cc-note").classList.toggle("bad", wrong.length > 0);
-}
-function addCc() { // one address, or many pasted at once
-  const { cc } = orderDraft.recurring;
-  for (const a of addresses($("re-cc").value)) if (!cc.some((x) => x.toLowerCase() === a.toLowerCase())) cc.push(a);
-  $("re-cc").value = "";
-  drawCc();
-}
-function removeCc(at) {
-  orderDraft.recurring.cc.splice(at, 1);
-  drawCc();
-  $("re-cc").focus({ preventScroll: true });
+    ${r.mail ? editBox("CC", emailBox("re-cc", "CC")) : ""}` : ""}</div></div>`;
 }
 function setRecurring(key, value) {
   const r = orderDraft.recurring;
@@ -53,23 +33,13 @@ function setRecurring(key, value) {
 }
 $("od-panel").addEventListener("click", (e) => {
   const flip = e.target.closest(".switch[data-re]");
-  if (flip) return setRecurring(flip.dataset.re, flip.getAttribute("aria-checked") !== "true");
-  const remove = e.target.closest("[data-re-cc]");
-  if (remove) removeCc(+remove.dataset.reCc);
-  else if (e.target.closest(".re-cc")) $("re-cc").focus({ preventScroll: true });
+  if (flip) setRecurring(flip.dataset.re, flip.getAttribute("aria-checked") !== "true");
 });
-$("od-panel").addEventListener("keydown", (e) => {
-  if (e.target.id !== "re-cc" || e.isComposing) return;
-  if (["Enter", ",", ";", " "].includes(e.key)) { e.preventDefault(); addCc(); }
-  else if (e.key === "Backspace" && !e.target.value && orderDraft.recurring.cc.length) removeCc(orderDraft.recurring.cc.length - 1);
-});
-$("od-panel").addEventListener("focusout", (e) => { if (e.target.id === "re-cc" && e.target.value.trim() && orderDraft) addCc(); });
 $("od-panel").addEventListener("change", (e) => {
   const { re } = e.target.dataset;
   if (re && re !== "count") setRecurring(re, re === "every" ? +e.target.value : e.target.value);
 });
 $("od-panel").addEventListener("input", (e) => {
-  if (e.target.id === "re-cc" && /[,;\s]/.test(e.target.value.trim())) return addCc(); // pasted
   if (e.target.dataset.re !== "count") return;
   e.target.value = e.target.value.replace(/\D/g, "");
   orderDraft.recurring.count = +e.target.value;

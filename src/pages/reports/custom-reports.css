@@ -1,16 +1,13 @@
 /* Custom reports: the builder, four steps in one box */
 .in-custom .primary img { display: block; }
 /* The schedule pop-up */
-.sc.sch { --w: 480px; height: fit-content; max-height: calc(100dvh - 48px); }
+.ad .sr-about { font-size: 12px; line-height: 16px; color: var(--text-3); }
 .sr-about strong { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--text); }
 .sr-two { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; }
-.sch .oe-field > small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
-.sch .oe-field > small.bad { color: var(--error); }
-.sch .cz-seg button { height: 32px; }
-.pg-body .sr-next { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 4px; background: var(--bg-2); color: var(--text-2); }
-.sr-remove { margin-right: auto; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--error); }
-.sr-remove:hover { text-decoration: underline; }
-.sch .set-apply:disabled { background: var(--bg-3); }
+@media (max-width: 560px) { .sr-two { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+#sr .cz-seg button { height: 32px; }
+.sr-next { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 4px; background: var(--bg-2); font-size: 12px; line-height: 16px; color: var(--text-2); }
+.sr-remove { color: var(--error); }
 /* The list: Standard reports (reports.css), with a second column */
 .cr-heads { display: flex; justify-content: space-between; align-items: center; height: 40px; margin-bottom: 4px; padding: 0 32px 0 12px; border-radius: 4px; background: var(--bg-2); font-weight: 600; }
 .cr-heads span:last-child, .cr-row time { flex: 0 0 104px; }
