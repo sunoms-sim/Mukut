@@ -37,6 +37,7 @@ function slashFeatures(find) {
     ["Saved prompts", prompts.filter((p) => has(p.name, p.about, p.group)).slice(0, find ? 6 : 4).map((p) => ({ title: p.name, note: p.about, icon: "ai-prompts", text: p.about, plain: true }))]];
 }
 
+const pageIcon = (name) => (name === "My approvals" ? "my-approvals" : /^(PO \d|New PO)/.test(name) ? "purchase" : "list-view");
 function chatTools(box) {
   const { form, input } = box, plus = form.querySelector(".round:not(.mic)"), mic = form.querySelector(".mic"), id = `${form.id}-list`;
   form.insertAdjacentHTML("afterbegin", '<ul class="cb-files cb-in" aria-label="Attached" hidden></ul>');
@@ -47,10 +48,13 @@ function chatTools(box) {
   plus.setAttribute("aria-expanded", "false");
 
   /* ---------- Files and the project, shown above the text ---------- */
+  let page = "", leavePage = null; // the page the question is about, such as PO 00332, and what its ✕ does
+  box.about = (name, off) => { [page, leavePage] = [name || "", off]; box.draw(); };
   box.draw = () => {
     const { files, project } = box;
-    chips.hidden = !files.length && !project;
-    chips.innerHTML = (project ? `<li class="cb-file cb-project"><span>${icon("app-projects")}${esc(project)}</span><button type="button" data-cb-off="project" aria-label="Remove the project ${esc(project)}">${icon("close")}</button></li>` : "")
+    chips.hidden = !files.length && !project && !page;
+    chips.innerHTML = (page ? `<li class="cb-file cb-project"><span>${icon(pageIcon(page))}${esc(page)}</span><button type="button" data-cb-off="page" aria-label="Don't ask about ${esc(page)}">${icon("close")}</button></li>` : "")
+      + (project ? `<li class="cb-file cb-project"><span>${icon("app-projects")}${esc(project)}</span><button type="button" data-cb-off="project" aria-label="Remove the project ${esc(project)}">${icon("close")}</button></li>` : "")
       + files.map((f, i) => `<li class="cb-file">${fileCard(f, i)}<button type="button" data-cb-off="${i}" aria-label="Remove ${esc(f.name)}">${icon("close")}</button></li>`).join("");
   };
   const change = (next) => { const at = input.selectionStart; box.put({ ...box.state(), ...next }); input.focus({ preventScroll: true }); input.setSelectionRange(at, at); };
@@ -70,7 +74,8 @@ function chatTools(box) {
   }
   chips.addEventListener("click", (e) => {
     const { cbOff } = e.target.closest("[data-cb-off]")?.dataset ?? {};
-    if (cbOff === "project") change({ project: "" });
+    if (cbOff === "page") { leavePage(); input.focus({ preventScroll: true }); }
+    else if (cbOff === "project") change({ project: "" });
     else if (cbOff) change({ files: box.files.filter((_, i) => i !== +cbOff) });
   });
   chooser.addEventListener("change", () => { if (chooser.files.length) attach([...chooser.files]); chooser.value = ""; });

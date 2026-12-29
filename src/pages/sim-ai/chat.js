@@ -1,6 +1,6 @@
 // SIM AI conversations: shows questions, a thinking state, then the answer as it is written.
 const chats = {}; // id -> { el, title }
-// nextAbout: what the next new chat is about, after coming here from the side panel in Apps: its @ tag and the order to link to
+// nextAbout: what the next new chat is about, after coming here from the side panel in Apps: its name and the order to link to
 let nextAbout = {}, chat = null, openPage = null, chatCount = 0, noteTimer;
 const scroller = document.querySelector(".body");
 // Where a conversation is shown. The order page has a second one in its side panel.
@@ -141,11 +141,10 @@ for (const [id, [title, day, turns]] of Object.entries(SAMPLE_CHATS)) {
   });
 }
 
-// The @ tag above the chat box, as in the side panel
+// The page the chat is about, in the chat box, as in the side panel
 function showChatTag() {
   const tag = chat ? chat.tag : nextAbout.tag;
-  $("chat-tag").hidden = !tag;
-  $("chat-tag").textContent = `@${tag}`;
+  promptBox.about(tag, () => { (chat ?? nextAbout).tag = ""; showChatTag(); });
 }
 // Called whenever the address changes. The id is a chat or an AI page such as "scheduled".
 // Anything else shows the New chat page.

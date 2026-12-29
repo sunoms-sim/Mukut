@@ -4,9 +4,9 @@
 .chat-box:hover, .chat-box:focus-within { border-color: #c9cbcd; box-shadow: 0 4px 20px #00000014; }
 .chat-box:focus-within { border-color: var(--focus); }
 /* The text: one line, up to three, then it scrolls. .cb-marks under it colors the @ and / names. */
-.cb-text { position: relative; flex: 1; min-width: 0; padding: 6px 4px; }
+.cb-text { position: relative; flex: 1; min-width: 0; align-self: center; padding: 6px 4px; }
 .cb-text > * { font: 400 16px/24px Lato, Taka, Bangla, sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }
-.chat-box textarea { position: relative; display: block; width: 100%; height: 24px; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: none; color: var(--text); }
+.chat-box textarea { position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: none; color: var(--text); }
 .chat-box textarea.cb-long { overflow: hidden auto; }
 .chat-box textarea::placeholder { overflow: hidden; color: var(--text-3); opacity: 1; white-space: nowrap; text-overflow: ellipsis; }
 .chat-box textarea.marked { -webkit-text-fill-color: transparent; caret-color: var(--text); }
@@ -28,13 +28,13 @@
 .stop i { width: 12px; height: 12px; border-radius: 2px; background: #fff; }
 /* Attached files and the project, above the text and in the question that was sent */
 .cb-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.cb-in { flex: 0 0 100%; max-height: 120px; padding: 4px 4px 8px; overflow-y: auto; cursor: default; }
+.cb-in { flex: 0 0 100%; max-height: 140px; padding: 4px 4px 8px; overflow-y: auto; cursor: default; }
 .cb-in[hidden] { display: none; }
 .cb-file { display: flex; align-items: center; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
 .cb-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 4px; }
 .cb-open > :is(i, img) { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 3px; object-fit: cover; background: #eef2f5; font-size: 10px; font-style: normal; font-weight: 700; line-height: 12px; text-transform: uppercase; color: var(--brand); }
 .cb-open span { min-width: 0; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 16px; }
-.cb-open small { display: block; font-size: 11px; font-weight: 400; color: var(--text-3); }
+.cb-file .cb-open small { width: auto; line-height: 16px; text-align: left; display: block; font-size: 11px; font-weight: 400; color: var(--text-3); }
 .cb-open:hover span { color: var(--link); }
 .cb-file > [data-cb-off] { flex-shrink: 0; width: 24px; height: 24px; display: grid; place-items: center; margin-right: 6px; border-radius: 4px; }
 .cb-file > [data-cb-off]:hover { background: var(--bg-3); }

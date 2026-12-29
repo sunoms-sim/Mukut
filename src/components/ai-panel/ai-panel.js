@@ -11,7 +11,7 @@ $("od-split").insertAdjacentHTML("beforeend", `
       <button type="button" id="oa-history" aria-label="Chat history" aria-pressed="false">${icon("history")}</button>
       <button type="button" id="oa-close" aria-label="Close SIM AI">${icon("close")}</button></header>
     <div class="oa-talk" id="oa-talk"></div>
-    <div class="oa-foot"><span class="oa-tag" id="oa-tag"></span>
+    <div class="oa-foot">
       <form class="chat-box" id="oa-form">
         <button class="round" type="button" title="Add files or a project" aria-label="Add files or a project">${icon("chat-add")}</button>
         <textarea id="oa-input" rows="1"></textarea>
@@ -24,7 +24,7 @@ $("od-split").insertAdjacentHTML("beforeend", `
 
 const aiButton = document.querySelector(".page-head .set-ai");
 const aiBeside = () => currentView === "Apps" || document.body.classList.contains("in-approvals"); // pages with this panel
-const aiPlaces = {}; // one per page: its texts, the chat that is showing, and whether a next question is about the page (the @ tag)
+const aiPlaces = {}; // one per page: its texts, the chat that is showing, and whether a next question is about the page (its name in the box)
 let aiPlace = { key: "", chat: null, tagged: true }, panelNoteTimer;
 const aiPanel = { scroller: $("oa-talk"), form: $("oa-form"), input: $("oa-input"), reply: null, shown: () => $("oa").parentElement.classList.contains("oa-open") };
 
@@ -46,8 +46,7 @@ function showAiChat(next) {
   aiPlace.chat = next;
   $("oa-history").setAttribute("aria-pressed", "false");
   const tag = next ? next.tag : aiPlace.tagged && aiPlace.tag;
-  $("oa-tag").hidden = !tag;
-  $("oa-tag").textContent = `@${tag}`;
+  panelBox.about(tag, () => { if (next) next.tag = ""; else aiPlace.tagged = false; showAiChat(next); });
   $("oa-input").placeholder = tag ? aiPlace.ask : "Ask SIM AI anything…";
   $("oa-input").setAttribute("aria-label", $("oa-input").placeholder.replace("…", ""));
   const talk = $("oa-talk");
@@ -80,7 +79,7 @@ function syncAppAi() {
   const open = aiPanel.shown(), name = orderOpen || approvals ? "" : APP_PAGES[shownPage].name;
   aiPlace = aiPlaces[key] ??= { key, chat: null, tagged: true, ...(orderOpen
     ? { tag: inEntry ? "New PO" : ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
-    : approvals ? { tag: "My approvals", ask: "Ask SIM AI about your approvals…", hello: "How can I help with your approvals?", prompts: APPROVAL_PROMPTS }
+    : approvals ? { tag: "My approvals", ask: "Ask about your approvals…", hello: "How can I help with your approvals?", prompts: APPROVAL_PROMPTS }
     : { tag: name, ask: "Ask SIM AI about this list…", hello: `How can I help with ${/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}?`, prompts: LIST_PROMPTS }) };
   setAppAi(false);
   $(orderOpen ? "od-split" : approvals ? "rq-split" : "po-split").append($("oa"));
