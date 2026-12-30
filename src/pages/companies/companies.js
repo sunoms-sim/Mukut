@@ -107,6 +107,7 @@ addEventListener("popstate", () => $("co-form").close());
 function openCompanies(on) {
   const was = document.body.classList.contains("view-companies");
   document.body.classList.toggle("view-companies", on);
+  if (was && !on) placeRail(false); // the menus were hidden, so the highlight had no place to go to
   if (!on) return;
   if (!was) companiesFrom = window.leaveTrail && trail.length && trail.at(-1).hash !== "#companies" ? trail.at(-1).hash : null;
   drawCompanies();
