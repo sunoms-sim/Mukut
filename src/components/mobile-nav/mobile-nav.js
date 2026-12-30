@@ -12,6 +12,7 @@ function drawPhoneBars() {
   for (const b of mbTabs) {
     const on = b.dataset.mb === tab, v = VIEWS[b.dataset.mb];
     b.classList.toggle("on", on);
+    b.classList.toggle("open", on && openOverlay === "Your profile");
     if (b.dataset.mb === menu) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     if (v) b.querySelector("img").src = `assets/icons/${on ? v.activeIcon : v.icon}.svg`;
   }

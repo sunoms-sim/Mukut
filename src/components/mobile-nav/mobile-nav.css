@@ -1,7 +1,7 @@
 /* Phones. Loaded after every other file, because it changes how they look on a small screen. */
 .mb-top, .mb-tabs, .mb-shade, .mb-section, .mb-menu, .mb-dots, .side-title, .greet-name, [data-phone] { display: none; }
 @media (max-width: 760px) {
-  :root { --mb-top: 56px; --mb-tabs: 80px; }
+  :root { --mb-top: 56px; --mb-tabs: 64px; }
   body { flex-direction: column; height: 100dvh; }
   .rail, .expand, .side-head :is(img[data-company-logo], strong), .greet-mark { display: none; }
   .page { min-height: 0; }
@@ -13,13 +13,14 @@
   .mb-top button:active { background: var(--bg-2); }
   .mb-top i { position: absolute; right: 6px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--error); box-shadow: 0 0 0 1.5px var(--bg); }
 
-  /* The tabs at the bottom, above the sheets */
+  /* The tabs at the bottom, above the sheets: only icons, and the name beside the icon while its sheet is open */
   .mb-tabs { position: relative; z-index: 3; flex-shrink: 0; display: flex; height: var(--mb-tabs); padding: 7px 8px 0; border-top: 1px solid var(--line); background: var(--bg); }
-  .mb-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 16px; color: var(--text-2); }
-  .mb-tabs i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 4px; transition: background-color .15s; }
+  .mb-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .mb-tabs i { min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0 6px; border-radius: 4px; font-style: normal; transition: background-color .15s; }
+  .mb-tabs span { max-width: 0; overflow: hidden; opacity: 0; font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--text-2); transition: max-width .25s cubic-bezier(.2, .8, .2, 1), margin .25s, opacity .2s; }
   .mb-tabs [data-mb="Your profile"] img { border-radius: 50%; }
-  .mb-tabs .on { font-weight: 600; color: var(--text); }
   .mb-tabs .on i { background: var(--bg-icon); }
+  :is(.mb-tabs .open, body:not(.side-closed) .mb-tabs .on) span { max-width: 48px; margin-left: 4px; opacity: 1; }
 
   /* The page header: the section above the title, and the title opens the menu */
   .page-head { position: relative; --gap: 8px !important; height: 54px; padding: 0 16px 12px; border-bottom-color: var(--line) !important; }
@@ -145,5 +146,5 @@
 /* My Organizations has its own header */
 .view-companies :is(.mb-top, .mb-tabs) { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .mb-tabs i, .mb-dots i { transition: none; }
+  .mb-tabs :is(i, span), .mb-dots i { transition: none; }
 }

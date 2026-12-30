@@ -113,11 +113,14 @@ window.addEventListener("popstate", ({ state }) => { // the browser's Back and F
   history.pushState({ trail }, "", shownHash || location.pathname + location.search); // stay here until it is answered
   leaveFirst(() => { goingBack = true; history.back(); });
 });
-// A page's rail icon also brings back its collapsed sidebar. On phones the menu is a sheet over the page, so there it takes a second tap; Apps opens it at once, to choose from.
+// A page's rail icon also brings back its collapsed sidebar. On phones a tab opens its menu as a sheet first, over its page; a second tap closes it.
 for (const label of Object.keys(VIEWS)) railButton(label)?.addEventListener("click", () => {
-  const again = label === menuView() && !openOverlay, wasOpen = !document.body.classList.contains("side-closed");
-  if (!onPhone() && label !== "Setting") setSidebar(true, false);
-  if (onPhone() && again) return setSidebar(!wasOpen);
-  goTo(label, "", false);
-  if (onPhone() && label === "Apps" && menuView() === "Apps") setSidebar(true);
+  if (!onPhone()) {
+    if (label !== "Setting") setSidebar(true, false);
+    return goTo(label, "", false);
+  }
+  if (label === menuView() && !openOverlay) return setSidebar(document.body.classList.contains("side-closed"));
+  const show = () => setSidebar(true);
+  if (label === menuView()) { showOverlay(null); return show(); } // from a panel, back to the page that is already there
+  leaveFirst(() => { goTo(label, "", false); show(); });
 });

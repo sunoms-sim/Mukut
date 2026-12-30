@@ -48,6 +48,7 @@ src/
 | --- | --- |
 | Brand color or other colors | `src/base/base.css` |
 | Icons in the primary nav | `src/components/primary-nav/primary-nav.js` |
+| Bars at the top and bottom on phones | `src/components/mobile-nav/` |
 | Apps and their pages | `src/components/secondary-nav/apps-menu.js` |
 | Sample orders | `src/pages/apps/orders-list.js` |
 | Sample approvals | `src/pages/home/my-approvals.js` |
