@@ -25,7 +25,7 @@ function popMenu(button, label, items, pick, byKey, look = "") {
   el.style.top = `${below ? r.bottom + 4 : r.top - 4 - el.offsetHeight}px`;
   button.setAttribute("aria-expanded", "true");
   button.parentElement.classList.add("on");
-  sideMenu = { el, button };
+  sideMenu = { el, button, top: r.top };
   if (byKey) el.firstElementChild.focus();
   el.addEventListener("click", (e) => {
     const what = e.target.closest("[data-do]")?.dataset.do;
@@ -46,6 +46,8 @@ document.addEventListener("keydown", (e) => {
     items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
   }
 }, true);
-document.addEventListener("scroll", () => closeSideMenu(), true);
+document.addEventListener("scroll", () => { // only when its button moves away from it
+  if (sideMenu && Math.abs(sideMenu.button.getBoundingClientRect().top - sideMenu.top) > 1) closeSideMenu();
+}, true);
 addEventListener("resize", () => closeSideMenu());
 addEventListener("popstate", () => closeSideMenu());

@@ -30,6 +30,16 @@
 .co-card dt { font-size: 12px; line-height: 16px; color: var(--text-3); }
 .co-card dd { margin: 2px 0 0; overflow-wrap: anywhere; color: var(--text-2); }
 .co-card > p { flex-shrink: 0; display: flex; gap: 8px; }
+.co-card [data-co-do="open"] { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.co-card [data-co-do="open"] img { transition: transform .15s; }
+.co-card [data-co-do="open"][aria-expanded="true"] img { transform: rotate(180deg); }
+.co-card .set-apply img { filter: brightness(0) invert(1); }
+.side-menu.co-menu { width: 240px; }
+.co-menu button { position: relative; height: auto; padding: 8px 32px 8px 10px; text-align: left; }
+.co-menu b { display: block; font-weight: 500; line-height: 20px; color: var(--text); }
+.co-menu small { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.co-menu .here { background: url(../../../assets/icons/me-check.svg) no-repeat right 10px center; }
+.co-menu .here:is(:hover, :focus) { background-color: var(--bg-2); }
 .co-card > p .set-close { width: 40px; }
 #co-money:disabled { background: var(--bg-2); color: var(--text-3); }
 @media (max-width: 760px) {

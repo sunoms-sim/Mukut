@@ -8,24 +8,28 @@ function drawCompany() { // wherever the open company shows
   drawWorkspaces();
   drawSettings();
 }
-function switchCompany(to) {
-  const other = to !== company;
+function switchCompany(to, space = 0) { // space: which of its workspaces to open
+  const other = to !== company, moved = other || space !== workspace;
   company = to;
   if (other) {
     drawCompany();
     loadedPages.clear(); // every page loads once more, for the new company
   }
+  workspace = space;
+  drawWorkspaces();
   fromNav = true; // a new breadcrumb: the pages before belong to the other company
   goTo("Home");
-  if (other) showToast(`You are now in ${to.name}`, to.spaces[0][0]);
+  if (moved) showToast(`You are now in ${to.name}`, to.spaces[space][0]);
 }
 
 /* ---------- The page ---------- */
 const coFacts = (facts) => `<dl>${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
+// Opens straight away, or asks which workspace when there are more
+const coOpen = (c) => `<button type="button" class="${c === company ? "od-convert" : "set-apply"}" data-co-do="open"${c.spaces.length > 1 ? ' aria-haspopup="menu" aria-expanded="false"' : ""}>${c === company ? "Go to" : "Switch"} organization${c.spaces.length > 1 ? icon("oe-chevron") : ""}</button>`;
 const coCard = (c) => `<li class="co-card" data-co="${c.id}"><img class="co-logo" src="${c.large ?? c.logo}" alt="" />
     <div><h3>${esc(c.name)}${c === company ? '<span class="co-tag here">Current</span>' : ""}${c === firstCompany ? '<span class="co-tag">Default</span>' : ""}</h3>
       ${coFacts([["Plan", c.plan], ["Organization ID", c.id], ["Country", c.country], ["Created on", c.created], ["Your role", c.role], ["Workspaces", c.spaces.map(([name]) => name).join(", ")]])}</div>
-    <p>${c === company ? '<button type="button" class="od-convert" data-co-do="open">Go to organization</button>' : '<button type="button" class="set-apply" data-co-do="open">Switch organization</button>'}<button type="button" class="set-close" data-co-do="more" aria-label="More options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-dark")}</button></p></li>`;
+    <p>${coOpen(c)}<button type="button" class="set-close" data-co-do="more" aria-label="More options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-dark")}</button></p></li>`;
 const portalCard = (c) => `<li class="co-card"><img class="co-logo" src="${letterLogo(c.name)}" alt="" />
     <div><h3>${esc(c.name)}<span class="co-tag">${c.role}</span></h3>${coFacts([["Audit ID", c.id], ["Fiscal year", c.year], ["Country", c.country], ["Contact person", c.contact], ["Access until", c.until], ["Waiting for an answer", c.open]])}</div>
     <p><button type="button" class="od-convert">Go to portal</button></p></li>`;
@@ -37,7 +41,10 @@ $("co-page").addEventListener("click", (e) => {
   const b = e.target.closest("[data-co-do]"), c = COMPANIES.find((x) => x.id === e.target.closest("[data-co]")?.dataset.co);
   if (e.target.closest("#co-new")) return openCompanyForm();
   if (!b) return;
-  if (b.dataset.coDo === "open") return switchCompany(c);
+  if (b.dataset.coDo === "open") {
+    if (c.spaces.length < 2) return switchCompany(c);
+    return popMenu(b, `Workspaces of ${esc(c.name)}`, c.spaces.map(([name, role], i) => [i, `<b>${esc(name)}</b><small>${esc(role)}</small>`, c === company && i === workspace ? "here" : ""]), (i) => switchCompany(c, +i), e.detail === 0, "co-menu");
+  }
   popMenu(b, `Options for ${esc(c.name)}`, [...(c === firstCompany ? [] : [["first", "Set as default"]]), ["settings", "Organization settings"], ...(c === company ? [] : [["leave", "Leave organization", "danger"]])], (what) => {
     if (what === "first") {
       firstCompany = c;
