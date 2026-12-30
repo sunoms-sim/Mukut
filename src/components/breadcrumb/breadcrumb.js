@@ -30,6 +30,7 @@ function leaveTrail() {
 }
 function moveTrail({ fresh, kept } = {}) {
   const { hash } = location;
+  if (trail.at(-1)?.hash === "#companies") { fresh = true; kept = null; } // coming back from My Organizations always starts a new one
   if (kept) trail = kept; // the browser's Back and Forward
   else if (fresh || !trail.length) trail = ownTrail(hash);
   else {
