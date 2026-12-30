@@ -6,7 +6,7 @@ const VIEWS = {
   Apps: { hash: "#apps", title: "Chart of accounts", action: "Add", icon: "nav-apps", activeIcon: "nav-apps-active" },
   Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
   Integrations: { hash: "#integrations", title: "Explore integrations", action: "Request an integration" }, // opened from the profile menu, so it has no icon in the rail
-  Companies: { hash: "#companies", title: "Select company", action: "New company" }, // Manage in the profile menu
+  Companies: { hash: "#companies", title: "My Organizations", action: "" }, // Manage in the profile menu
   Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
 };
 let currentView = "Home";

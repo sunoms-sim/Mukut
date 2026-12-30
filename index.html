@@ -137,6 +137,10 @@
     </aside>
 
     <main class="page">
+      <header class="co-head" data-view="Companies" hidden>
+        <button type="button" class="rail-logo" id="co-home" aria-label="Back to SIM"><span>M</span></button>
+        <button type="button" class="co-me" id="co-me" aria-haspopup="menu" aria-expanded="false"><span><strong>Mustak Hossain</strong><small>mustak@xyzbuilders.com</small></span><img class="co-photo" src="assets/images/photo.png" width="36" height="36" alt="" /><img src="assets/icons/chevron-down.svg" width="16" height="16" alt="" /></button>
+      </header>
       <header class="page-head">
         <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side"><img class="expand-logo" src="assets/images/logo.png" alt="" data-company-logo /><img class="expand-icon" src="assets/icons/sidebar.svg" width="16" height="16" alt="" /></button>
         <nav class="crumb" id="crumb" aria-label="Breadcrumb" hidden></nav>
@@ -148,7 +152,6 @@
           <button class="set-close" id="set-close" type="button" aria-label="Close settings"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
         <button class="primary" id="page-primary" type="button"><img src="assets/icons/plus-inverse.svg" width="16" height="16" alt="" /><span id="page-action">Customize</span></button>
-        <button class="set-close" id="co-close" type="button" data-view="Companies" aria-label="Close" hidden><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         <button class="set-close po-more" id="po-more" type="button" data-view="Apps" aria-label="More options" aria-haspopup="menu" aria-expanded="false" hidden><img src="assets/icons/more-dark.svg" width="16" height="16" alt="" /></button>
         <div class="set-actions" id="od-actions" hidden>
           <button class="set-apply" type="button" data-carry="grn">Receive</button>
@@ -229,7 +232,7 @@
         <section class="ab" id="ab-page" aria-label="AI report builder" hidden></section>
         <section class="od-split" id="rb-page" aria-label="Report builder" hidden></section>
         <section class="ig" id="ig-page" data-view="Integrations" aria-label="Integrations" hidden></section>
-        <section class="co" id="co-page" data-view="Companies" aria-label="My companies" hidden></section>
+        <section class="co" id="co-page" data-view="Companies" aria-label="My Organizations" hidden></section>
         <section class="set" id="settings-page" data-view="Setting" aria-label="General Settings" hidden></section>
       </div>
       <div class="composer" id="composer" hidden><p id="composer-note" role="status"></p></div>

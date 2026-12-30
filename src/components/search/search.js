@@ -149,7 +149,7 @@ body.addEventListener("click", (e) => {
   input.focus();
 });
 document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); showOverlay("Search"); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && currentView !== "Companies") { e.preventDefault(); showOverlay("Search"); }
 });
 
 syncView();
