@@ -48,7 +48,7 @@ function moveTrail({ fresh, kept } = {}) {
   drawTrail();
 }
 
-// The pages before this one. In the AI report builder a report being made comes after the builder's first page, which has the same address.
+// The pages before this one, oldest first; the menu under the dots lists the latest first. In the AI report builder a report being made comes after the builder's first page, which has the same address.
 const trailBefore = () => [...trail.slice(0, -1), ...(making && location.hash.endsWith("#report/ai") ? [{ title: "AI report builder", run: startAiOver }] : [])];
 function drawTrail() {
   const before = trailBefore(), last = before.at(-1);
@@ -70,6 +70,6 @@ function closePage() {
 $("crumb").addEventListener("click", (e) => {
   const b = e.target.closest("button"), before = trailBefore();
   if (b?.matches(".bc-last")) openCrumb(before.at(-1));
-  else if (b) popMenu(b, "Earlier pages", before.slice(0, -1).map((x, i) => [i, esc(x.title)]), (i) => openCrumb(before[i]), e.detail === 0, "at-start bc-menu");
+  else if (b) popMenu(b, "Earlier pages", before.slice(0, -1).map((x, i) => [i, esc(x.title)]).reverse(), (i) => openCrumb(before[i]), e.detail === 0, "at-start bc-menu");
 });
 moveTrail({ fresh: true });
