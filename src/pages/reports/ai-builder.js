@@ -74,10 +74,11 @@ function drawAiPage() {
 function drawAiHead() {
   if ($("ab-page").hidden) return;
   const { def } = making ?? {};
-  $("ab-crumb").hidden = $("ab-actions").hidden = !making;
+  $("ab-actions").hidden = !making;
   $("ab-save").hidden = $("ab-more").hidden = !def;
   $("page-title").textContent = !making ? "AI report builder" : def ? reportName(def) : "New report";
   document.title = `${$("page-title").textContent} · Mukut`;
+  window.drawTrail?.();
 }
 function drawAiSheet() {
   const { def } = making;
@@ -117,7 +118,6 @@ function startAiOver() { // back to the first page
   drawAiPage();
 }
 $("ab-close").addEventListener("click", startAiOver);
-$("ab-crumb").addEventListener("click", (e) => { if (e.target.matches("button")) startAiOver(); });
 function saveAiReport() {
   if (!making?.def) return;
   const { def } = making;
@@ -133,7 +133,7 @@ $("ab-more").addEventListener("click", (e) => openPageMenu($("ab-more"), { steps
 function openAiBuilder(on) {
   if (!on) stopReply(aiPlaceHere);
   $("ab-page").hidden = !on;
-  if (!on) { $("ab-crumb").hidden = $("ab-actions").hidden = true; return; }
+  if (!on) { $("ab-actions").hidden = true; return; }
   document.body.classList.add("in-report");
   $("page-primary").hidden = true;
   drawAiPage();

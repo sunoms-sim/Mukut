@@ -136,7 +136,7 @@ function onRecordAction(e) {
   const b = e.target.closest("[data-act]"), act = b?.dataset.act;
   if (!act) return;
   const { key, item } = record;
-  if (act === "close") goTo("SIM AI", key);
+  if (act === "close") closePage();
   else if (act === "create" || act === "draft") createRecord(act === "draft");
   else if (act === "edit" || act === "discard") editRecord(act === "edit");
   else if (act === "save") saveRecord();
@@ -145,7 +145,6 @@ function onRecordAction(e) {
 }
 $("ar-actions").addEventListener("click", onRecordAction);
 $("ar-tools").addEventListener("click", onRecordAction);
-$("ar-back").addEventListener("click", () => goTo("SIM AI", record.key));
 $("ar-card").addEventListener("click", (e) => {
   const tab = e.target.closest("#ar-tabs [role=tab]"), bar = e.target.closest(".od-bar"), b = e.target.closest("button");
   if (tab) return showRecordTab([...$("ar-tabs").children].indexOf(tab));
@@ -189,14 +188,13 @@ let recordAt = "";
 function openAiPage(key, detail) {
   const page = AI_PAGES[key], item = page?.items.find((x) => x.id.toLowerCase() === detail) ?? null, open = Boolean(item || (page && detail === "new"));
   for (const k of Object.keys(AI_PAGES)) $(`ai-${k}`).hidden = k !== key || open;
-  $("ai-record").hidden = $("ar-crumb").hidden = $("ar-actions").hidden = !open;
+  $("ai-record").hidden = $("ar-actions").hidden = !open;
   if (page) document.body.classList.add("view-apps"); // laid out like the pages in Apps
   document.body.classList.toggle("in-record", open);
   if (page) $("po-more").hidden = open; // the list has its table options there
   document.body.classList.toggle("in-ai-list", Boolean(page) && !open);
   if (!open) { record = null; recordAt = ""; return; }
   $("page-primary").hidden = true;
-  $("ar-back").textContent = page.title;
   $("page-title").textContent = item ? item.id : "Entry";
   document.title = `${$("page-title").textContent} · Mukut`;
   if (recordAt === `${key}/${detail}`) return;

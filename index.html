@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="src/components/secondary-nav/secondary-nav.css" />
     <link rel="stylesheet" href="src/components/menu/menu.css" />
     <link rel="stylesheet" href="src/components/page-header/page-header.css" />
+    <link rel="stylesheet" href="src/components/breadcrumb/breadcrumb.css" />
     <link rel="stylesheet" href="src/components/chat-box/chat-box.css" />
     <link rel="stylesheet" href="src/pages/home/overview.css" />
     <link rel="stylesheet" href="src/pages/sim-ai/sim-ai.css" />
@@ -132,11 +133,7 @@
     <main class="page">
       <header class="page-head">
         <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side"><img class="expand-logo" src="assets/images/logo.png" alt="" /><img class="expand-icon" src="assets/icons/sidebar.svg" width="16" height="16" alt="" /></button>
-        <div class="crumb" id="crumb" hidden><button type="button" data-all-reports>Standard reports</button><span>/</span></div>
-        <div class="crumb" id="rb-crumb" hidden><button type="button">Custom reports</button><span>/</span></div>
-        <div class="crumb" id="ab-crumb" hidden><button type="button">AI report builder</button><span>/</span></div>
-        <div class="crumb" id="od-crumb" hidden><button type="button" id="od-back"></button><span>/</span></div>
-        <div class="crumb" id="ar-crumb" hidden><button type="button" id="ar-back"></button><span>/</span></div>
+        <nav class="crumb" id="crumb" aria-label="Breadcrumb" hidden></nav>
         <h1 id="page-title">Overview</h1>
         <button class="po-switch" id="po-view" type="button" data-view="Apps" aria-label="View: list" hidden><img src="assets/icons/list-view.svg" width="16" height="16" alt="" /></button>
         <button class="set-ai" type="button" data-view="Setting,Apps" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/icons/ai-14.svg" width="14" height="14" alt="" />AI</button>
@@ -169,7 +166,7 @@
         </div>
         <div class="set-actions pl-actions" id="pl-actions" hidden>
           <button class="set-close" id="pl-more" type="button" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><img src="assets/icons/more-dark.svg" width="16" height="16" alt="" /></button>
-          <button class="set-close" type="button" data-all-reports aria-label="Close report"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
+          <button class="set-close" id="pl-close" type="button" aria-label="Close report"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
       </header>
 
@@ -329,6 +326,7 @@
     <script src="src/components/secondary-nav/more-menu.js"></script>
     <script src="src/pages/sim-ai/records.js"></script>
     <script src="src/components/confirm/unsaved.js"></script>
+    <script src="src/components/breadcrumb/breadcrumb.js"></script>
     <script src="src/components/skeleton/skeleton.js"></script>
   </body>
 </html>

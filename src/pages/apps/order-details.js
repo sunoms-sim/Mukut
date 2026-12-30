@@ -161,12 +161,11 @@ function openOrder(id) {
   inEntry = orderOpen && orderAt !== ORDER_PAGE;
   document.body.classList.toggle("in-order", orderOpen);
   document.body.classList.toggle("in-entry", inEntry);
-  $("od-page").hidden = $("od-crumb").hidden = !orderOpen;
+  $("od-page").hidden = !orderOpen;
   $("od-actions").hidden = !orderOpen || inEntry;
   $("en-actions").hidden = !inEntry;
   if (orderOpen) {
     const name = inEntry ? "Entry" : ORDER_NAME;
-    $("od-back").textContent = $("page-title").textContent; // the page it was opened from
     $("page-title").textContent = name;
     document.title = `${name} · Mukut`;
     for (const el of ["po-page-view", "po-view", "po-more", "page-primary"]) $(el).hidden = true;
@@ -204,5 +203,4 @@ function orderMore(button, byKey) {
   }, byKey, "at-start");
 }
 const closeOrder = () => goTo("Apps", shownPage === FIRST_PAGE ? "" : shownPage);
-$("od-back").addEventListener("click", closeOrder);
-$("od-close").addEventListener("click", closeOrder);
+$("od-close").addEventListener("click", () => closePage());

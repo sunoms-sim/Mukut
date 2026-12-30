@@ -62,13 +62,17 @@ function showView(label) {
 // "sub" is a page inside a view, such as a chat: #ai/reorder
 // home: beside the Home menu. Without it, only a page of the open shortcut stays there.
 function goTo(label, sub = "", home = label !== "Home" && isShortcutPage(label, sub)) {
-  const hash = addressOf(label, sub, home);
-  if (hash === location.hash) return syncView();
+  const hash = addressOf(label, sub, home), fresh = fromNav || Boolean(openOverlay); // a new breadcrumb (components/breadcrumb)
+  if (hash === location.hash) return syncView({ fresh });
   leaveFirst(() => {
     history.pushState(null, "", hash || location.pathname + location.search);
-    syncView();
+    syncView({ fresh });
   });
 }
+// Was the last click in the primary or the secondary nav?
+let fromNav = false;
+document.addEventListener("click", (e) => { fromNav = Boolean(e.target.closest(".rail, .side")); }, true);
+document.addEventListener("keydown", () => { fromNav = false; }, true); // a button pressed with Enter still sends its click after this
 // Runs what leaves the page. With something unsaved on it (components/confirm/unsaved.js) it asks first.
 let leaving = false, goingBack = false, shownHash = location.hash;
 function leaveFirst(run) {
@@ -80,7 +84,8 @@ function leaveFirst(run) {
     try { run(); } finally { leaving = false; }
   });
 }
-function syncView() {
+function syncView(move) {
+  window.leaveTrail?.();
   shownHash = location.hash;
   const [page, sub, detail] = route();
   showOverlay(null);
@@ -92,11 +97,12 @@ function syncView() {
   if (window.openPrint) openOrder(page === "#apps" ? detail : "");
   if (window.openReport) openReport(page === "#report" ? sub : "");
   if (window.markShortcut) markShortcut();
+  window.moveTrail?.(move);
   if (window.showLoading) showLoading();
 }
-window.addEventListener("popstate", () => { // the browser's Back and Forward
-  if (goingBack || location.hash === shownHash || !window.unsavedWork?.()) { goingBack = false; return syncView(); }
-  history.pushState(null, "", shownHash || location.pathname + location.search); // stay here until it is answered
+window.addEventListener("popstate", ({ state }) => { // the browser's Back and Forward
+  if (goingBack || location.hash === shownHash || !window.unsavedWork?.()) { goingBack = false; return syncView({ kept: state?.trail }); }
+  history.pushState({ trail }, "", shownHash || location.pathname + location.search); // stay here until it is answered
   leaveFirst(() => { goingBack = true; history.back(); });
 });
 // A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.

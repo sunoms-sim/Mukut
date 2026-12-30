@@ -37,7 +37,7 @@ function finishEntry(title, message) {
 }
 $("en-send").addEventListener("click", () => finishEntry("Sent for approval", `The Finance Manager will review ${entryName()}.`));
 $("en-draft").addEventListener("click", () => finishEntry("Saved as draft", `You can finish ${entryName()} later.`));
-$("en-close").addEventListener("click", closeOrder);
+$("en-close").addEventListener("click", () => closePage());
 $("page-primary").addEventListener("click", () => { if (currentView === "Apps") goTo("Apps", `${shownPage}/new`); });
 
 /* ---------- Customization ---------- */

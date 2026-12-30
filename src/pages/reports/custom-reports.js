@@ -251,8 +251,7 @@ function buildFrom(def) { // the steps, starting with a report that is already f
   builder.def = structuredClone(def);
   drawBuilder();
 }
-$("rb-close").addEventListener("click", () => goTo("Report", "custom"));
-$("rb-crumb").addEventListener("click", (e) => { if (e.target.matches("button")) goTo("Report", "custom"); });
+$("rb-close").addEventListener("click", () => closePage());
 $("rb-more").addEventListener("click", (e) => {
   const { item, viewing } = builder; // a report that isn't saved yet has nobody to send it to and no activity
   openPageMenu($("rb-more"), { export: exportCustom, print: printCustom, ...(viewing && { email: () => openMail($("rb-more"), item.id, item.name), activity: () => reportActivity($("rb-page"), item.id) }) }, e.detail === 0);
@@ -266,7 +265,7 @@ function openCustom(on, detail) {
   customOpen = list;
   $("cr-page").hidden = !list;
   if (list) drawCustomList();
-  $("rb-page").hidden = $("rb-crumb").hidden = $("rb-actions").hidden = !building;
+  $("rb-page").hidden = $("rb-actions").hidden = !building;
   document.body.classList.toggle("in-custom", on);
   if (list) {
     $("page-title").textContent = "Custom reports";

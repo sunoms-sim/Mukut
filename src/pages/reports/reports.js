@@ -40,6 +40,7 @@ document.addEventListener("click", (e) => {
   $("rep-search").value = "";
   drawReports();
 });
+$("pl-close").addEventListener("click", () => closePage());
 $("page-primary").addEventListener("click", () => { if (currentView !== "Report") return; if (openedReport) printStatement(); else goTo("Report", "custom/new"); });
 $("cards").addEventListener("click", (e) => { // the reports card on Overview, which Customize can draw again
   const b = e.target.closest(".card.reports button");
@@ -54,7 +55,7 @@ function openReport(id) {
   const custom = id === "custom", ai = id === "ai";
   if (!STATEMENTS[id]) reportActivity($("pl-page"), null);
   openedReport = Boolean(STATEMENTS[id]);
-  $("pl-page").hidden = $("pl-actions").hidden = $("crumb").hidden = !openedReport;
+  $("pl-page").hidden = $("pl-actions").hidden = !openedReport;
   document.body.classList.toggle("in-report", openedReport);
   $("rep-page").hidden = openedReport || custom || ai || currentView !== "Report";
   if (openedReport) {
