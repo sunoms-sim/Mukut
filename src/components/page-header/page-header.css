@@ -1,6 +1,6 @@
 /* Page header: title, AI button and actions */
 @media (min-width: 761px) {
-  .view-setting .expand { display: none; }
+  :is(.view-setting, .view-integrations) .expand { display: none; }
 }
 /* Collapsed: show the logo, swap to the sidebar icon on hover */
 .expand { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; transition: margin-right var(--glide), width var(--glide), opacity .2s ease-out .1s, visibility 0s; }

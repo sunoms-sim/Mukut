@@ -8,11 +8,11 @@
 .side > * { transition: opacity .2s ease-out .06s; }
 .side-closed .side { margin-left: -240px; visibility: hidden; transition: margin-left var(--glide), visibility 0s .32s; }
 .side-closed .side > * { opacity: 0; transition: opacity .16s ease-out; }
-/* Settings always shows its sidebar */
+/* Settings and Integrations always show their sidebar */
 @media (min-width: 761px) {
-  .view-setting .side { margin-left: 0; visibility: visible; }
-  .view-setting .side > * { opacity: 1; }
-  .view-setting .collapse { visibility: hidden; } /* keeps the menu in the same place */
+  :is(.view-setting, .view-integrations) .side { margin-left: 0; visibility: visible; }
+  :is(.view-setting, .view-integrations) .side > * { opacity: 1; }
+  :is(.view-setting, .view-integrations) .collapse { visibility: hidden; } /* keeps the menu in the same place */
 }
 .side-head { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding-left: 4px; margin-bottom: 22px; }
 .side-head strong { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
