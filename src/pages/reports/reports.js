@@ -37,7 +37,7 @@ document.addEventListener("click", (e) => {
   if (name === "AI report builder") return goTo("Report", "ai");
   if (name === "Custom reports") return goTo("Report", "custom");
   if (name) return; // no page for this report yet
-  if (openedReport || route()[1]) return goTo("Report");
+  if (currentView !== "Report" || openedReport || route()[1]) return goTo("Report");
   $("rep-search").value = "";
   drawReports();
 });
