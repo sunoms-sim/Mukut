@@ -5,6 +5,7 @@ const VIEWS = {
   "SIM AI": { hash: "#ai", title: "New chat", action: "New chat", icon: "nav-ai", activeIcon: "nav-ai-active" },
   Apps: { hash: "#apps", title: "Chart of accounts", action: "Add", icon: "nav-apps", activeIcon: "nav-apps-active" },
   Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
+  Integrations: { hash: "#integrations", title: "Explore integrations", action: "Request an integration" }, // opened from the profile menu, so it has no icon in the rail
   Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
 };
 let currentView = "Home";
@@ -27,6 +28,7 @@ function addressOf(label, sub, home) {
 // Highlight the open panel if there is one, otherwise the current page.
 function paintRail(panel) {
   for (const [label, v] of Object.entries(VIEWS)) {
+    if (!railButton(label)) continue;
     const on = !panel && label === menuView();
     railButton(label).classList.toggle("active", on);
     railButton(label).querySelector("img").src = `assets/icons/${on ? v.activeIcon : v.icon}.svg`;
@@ -96,6 +98,7 @@ function syncView(move) {
   if (window.openAppPage) openAppPage(page === "#apps" ? sub : ""); // these load later and open themselves the first time
   if (window.openPrint) openOrder(page === "#apps" ? detail : "");
   if (window.openReport) openReport(page === "#report" ? sub : "");
+  if (window.openIntegrations) openIntegrations(page === "#integrations" ? sub ?? "" : null);
   if (window.markShortcut) markShortcut();
   window.moveTrail?.(move);
   if (window.showLoading) showLoading();
@@ -106,7 +109,7 @@ window.addEventListener("popstate", ({ state }) => { // the browser's Back and F
   leaveFirst(() => { goingBack = true; history.back(); });
 });
 // A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.
-for (const label of Object.keys(VIEWS)) railButton(label).addEventListener("click", () => {
+for (const label of Object.keys(VIEWS)) railButton(label)?.addEventListener("click", () => {
   const phone = window.matchMedia("(max-width: 760px)").matches;
   if (phone ? label === menuView() && !openOverlay : label !== "Setting") setSidebar(true, false);
   goTo(label, "", false);

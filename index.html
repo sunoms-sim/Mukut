@@ -52,6 +52,7 @@
     <link rel="stylesheet" href="src/components/alerts/alerts.css" />
     <link rel="stylesheet" href="src/components/quick-access/quick-access.css" />
     <link rel="stylesheet" href="src/pages/settings/settings.css" />
+    <link rel="stylesheet" href="src/pages/integrations/integrations.css" />
     <link rel="stylesheet" href="src/pages/reports/reports.css" />
     <link rel="stylesheet" href="src/pages/reports/report-paper.css" />
     <link rel="stylesheet" href="src/pages/reports/profit-loss.css" />
@@ -124,6 +125,10 @@
       <h2 class="group rep-gap fold"><button type="button" aria-expanded="true" aria-controls="rep-favorites">Favorites<img src="assets/icons/chevron-right.svg" width="16" height="16" alt="" /></button></h2>
       <div class="fold-body"><div id="rep-favorites"></div></div>
       </div>
+      <div data-view="Integrations" hidden>
+      <h2 class="group">Integrations</h2>
+      <div id="ig-nav"></div>
+      </div>
       <div data-view="Setting" hidden>
       <h2 class="group">Company setting</h2>
       <div id="set-nav"></div>
@@ -154,6 +159,10 @@
           <button class="set-close" id="en-close" type="button" aria-label="Close entry"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
         <div class="set-actions" id="ar-actions" hidden></div>
+        <div class="set-actions" id="ig-actions" hidden>
+          <button class="set-apply" id="ig-main" type="button">Manage</button>
+          <button class="set-close" id="ig-close" type="button" aria-label="Close integration"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
+        </div>
         <div class="set-actions" id="ab-actions" hidden>
           <button class="set-apply" id="ab-save" type="button">Save<span class="en-long"> report</span></button>
           <button class="set-close" id="ab-more" type="button" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><img src="assets/icons/more-dark.svg" width="16" height="16" alt="" /></button>
@@ -217,6 +226,7 @@
         <section class="rep" id="cr-page" aria-label="Custom reports" hidden></section>
         <section class="ab" id="ab-page" aria-label="AI report builder" hidden></section>
         <section class="od-split" id="rb-page" aria-label="Report builder" hidden></section>
+        <section class="ig" id="ig-page" data-view="Integrations" aria-label="Integrations" hidden></section>
         <section class="set" id="settings-page" data-view="Setting" aria-label="General Settings" hidden></section>
       </div>
       <div class="composer" id="composer" hidden><p id="composer-note" role="status"></p></div>
@@ -326,6 +336,8 @@
     <script src="src/components/secondary-nav/more-menu.js"></script>
     <script src="src/pages/sim-ai/records.js"></script>
     <script src="src/components/confirm/unsaved.js"></script>
+    <script src="src/pages/integrations/integrations-data.js"></script>
+    <script src="src/pages/integrations/integrations.js"></script>
     <script src="src/components/breadcrumb/breadcrumb.js"></script>
     <script src="src/components/skeleton/skeleton.js"></script>
   </body>

@@ -12,6 +12,7 @@ function parentPage(hash) {
   if (page === "#apps" && detail && APP_PAGES[sub]) return at("Apps", sub === FIRST_PAGE ? "" : sub, sub === "purchase-orders" ? "Purchase Order" : APP_PAGES[sub].name);
   if (page === "#ai" && detail && AI_PAGES[sub]) return at("SIM AI", sub, AI_PAGES[sub].title);
   if (page === "#report" && sub === "custom" && detail) return at("Report", "custom", "Custom reports");
+  if (page === "#integrations" && INTEGRATIONS.some((x) => x.id === sub)) return at("Integrations", "", "Explore integrations");
   if (page === "#report" && STATEMENTS[sub]) return at("Report", "", "Standard reports");
 }
 // Deleted chats, tasks, prompts and reports leave the trail
