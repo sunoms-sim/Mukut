@@ -1,5 +1,5 @@
 // Profile menu, opened from the photo in the left rail. Sample account from the design.
-const ME_MENU = [["Profile", "me-profile"], ["Personalization", "me-personalization"], ["Keyboard shortcuts", "me-keyboard"], ["Accessibility", "me-accessibility"], ["Subscription", "me-subscription", "Active"], ["Help Center", "me-help"]];
+const ME_MENU = [["Profile", "me-profile"], ["Personalization", "me-personalization"], ["Keyboard shortcuts", "me-keyboard"], ["Accessibility", "me-accessibility"], ["Integrations", "set-integrations"], ["Subscription", "me-subscription", "Active"], ["Help Center", "me-help"]];
 const WORKSPACES = [["Dhaka HQ", "Procurement · Purchase Manager"], ["Gazipur Factory", "Inventory · Store Supervisor"]];
 let workspace = 0;
 
