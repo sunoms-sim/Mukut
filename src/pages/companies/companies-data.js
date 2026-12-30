@@ -6,6 +6,6 @@ const COMPANIES = [
   { id: "920173384", name: "ABC Builders", full: "ABC Builders", logo: "assets/images/logo-abc.svg", plan: "Premium trial", created: "13 May 2026", country: "Bangladesh", currency: "BDT · ৳", role: "Admin",
     spaces: [["Chattogram Office", "All apps · Admin"], ["Sylhet Site", "Projects · Admin"]] },
 ];
-// Companies this person supplies to: they see only their own orders and bills there
-const PORTALS = [{ id: "VEN-00184", name: "Karim Enterprise", role: "Vendor", country: "Bangladesh", since: "21 Aug 2026", contact: "Rafiq Ahmed", orders: "4 purchase orders", bills: "2 bills · ৳ 1,86,400" }];
+// Companies this person audits: they can look at the books there, not change them
+const PORTALS = [{ id: "AUD-2026-014", name: "Karim Enterprise", role: "Auditor", country: "Bangladesh", year: "FY 2025–26", contact: "Rafiq Ahmed", until: "31 Mar 2027", open: "3 questions" }];
 let company = COMPANIES[0], firstCompany = COMPANIES[0]; // the open one, and the one that opens after signing in

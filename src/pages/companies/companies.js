@@ -27,11 +27,11 @@ const coCard = (c) => `<li class="co-card" data-co="${c.id}"><img class="co-logo
       ${coFacts([["Plan", c.plan], ["Organization ID", c.id], ["Country", c.country], ["Created on", c.created], ["Your role", c.role], ["Workspaces", c.spaces.map(([name]) => name).join(", ")]])}</div>
     <p>${c === company ? '<button type="button" class="od-convert" data-co-do="open">Go to organization</button>' : '<button type="button" class="set-apply" data-co-do="open">Switch organization</button>'}<button type="button" class="set-close" data-co-do="more" aria-label="More options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-dark")}</button></p></li>`;
 const portalCard = (c) => `<li class="co-card"><img class="co-logo" src="${letterLogo(c.name)}" alt="" />
-    <div><h3>${esc(c.name)}<span class="co-tag">${c.role}</span></h3>${coFacts([["Vendor ID", c.id], ["Vendor since", c.since], ["Country", c.country], ["Contact person", c.contact], ["Open orders", c.orders], ["Waiting for payment", c.bills]])}</div>
+    <div><h3>${esc(c.name)}<span class="co-tag">${c.role}</span></h3>${coFacts([["Audit ID", c.id], ["Fiscal year", c.year], ["Country", c.country], ["Contact person", c.contact], ["Access until", c.until], ["Waiting for an answer", c.open]])}</div>
     <p><button type="button" class="od-convert">Go to portal</button></p></li>`;
 function drawCompanies() {
   $("co-page").innerHTML = `<header><div><h2>My Organizations<span>${COMPANIES.length}</span></h2><p>Choose the organization you want to work in.</p></div><button type="button" class="primary" id="co-new">${icon("plus-inverse")}New Organization</button></header><ul>${COMPANIES.map(coCard).join("")}</ul>
-    <header><div><h2>Vendor portal<span>${PORTALS.length}</span></h2><p>Companies you supply to. You see only your own orders and bills there.</p></div></header><ul>${PORTALS.map(portalCard).join("")}</ul>`;
+    <header><div><h2>Audit Portal<span>${PORTALS.length}</span></h2><p>Companies you audit. You can view their books, but not change them.</p></div></header><ul>${PORTALS.map(portalCard).join("")}</ul>`;
 }
 $("co-page").addEventListener("click", (e) => {
   const b = e.target.closest("[data-co-do]"), c = COMPANIES.find((x) => x.id === e.target.closest("[data-co]")?.dataset.co);
