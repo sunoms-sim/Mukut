@@ -31,16 +31,10 @@ const searchChats = () => ["ai-pinned", "ai-recent"].flatMap((from) => [...$(fro
 const TRY_ASKING = ["Which POs are waiting for approval?", "Show overdue bills", "Low stock items in Gazipur"];
 const FILLER = new Set(["a", "all", "by", "for", "in", "month", "my", "of", "show", "the", "this"]);
 
-// Recent searches are kept in this browser only.
-const RECENT_KEY = "mukut-recent-searches";
+// Recent searches, until the page is refreshed
 let recent = ["PO-2026-0452", "Overdue bills this month", "Padma Packaging"];
-try {
-  const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
-  if (Array.isArray(saved)) recent = saved.filter((s) => typeof s === "string");
-} catch { /* storage unavailable: use the defaults */ }
 const saveRecent = (list) => {
   recent = list.slice(0, 5);
-  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* not saved */ }
 };
 const remember = (q) => q && saveRecent([q, ...recent.filter((r) => r.toLowerCase() !== q.toLowerCase())]);
 

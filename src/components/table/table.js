@@ -1,6 +1,7 @@
 // The table every list uses: Apps (orders-list.js), My approvals (my-approvals.js), Scheduled tasks and Prompt library (pages/sim-ai/records.js).
 // It has filters, grouping, search, sorting, paging, ticking rows for bulk actions, resizing columns, CSV export and the Customization panel.
-// Which columns show, their order and width, frozen columns and rows per page are remembered in this browser, for each page.
+// Which columns show, their order and width, frozen columns and rows per page are kept for each page until the page is refreshed: this is a demo, so nothing is saved.
+const tableLayouts = {}; // page -> its layout
 const tick = (on, label, attr) => `<input type="checkbox" class="po-tick" aria-label="${esc(label)}" ${attr}${on ? " checked" : ""} />`;
 const plural = (n, noun) => `${n.toLocaleString("en-IN")} ${noun}${n === 1 ? "" : "s"}`;
 function csvText(lines) {
@@ -160,20 +161,10 @@ function makeTable(root, spec) {
   const split = find(".od-split"), scroll = find(".po-scroll"), table = find("table"), head = find("thead"), rows = find("tbody"), search = find(".po-find input"), panel = find(".tb-cz");
   const filterButton = (name) => () => [...root.querySelectorAll("[data-filter]")].find((b) => b.dataset.filter === name);
 
-  /* What is remembered */
+  /* What is kept until a refresh */
   const freshLayout = () => ({ columns: names.map((name) => [name, !byName.get(name)?.off]), widths: {}, size: PAGE_SIZE });
-  const storeKey = () => `mukut-table/${spec.page()}`;
-  function loadLayout() {
-    const fresh = freshLayout();
-    try {
-      const saved = JSON.parse(localStorage.getItem(storeKey()));
-      const known = saved.columns.filter(([name]) => names.includes(name));
-      known.splice(-1, 0, ...fresh.columns.filter(([name]) => !known.some(([n]) => n === name))); // columns added to the table since then
-      if (known.length === names.length && known.some(([, on]) => on)) return { ...fresh, ...saved, columns: known, size: PAGE_SIZES.includes(saved.size) ? saved.size : PAGE_SIZE };
-    } catch { /* nothing saved, or not allowed: start with the default */ }
-    return fresh;
-  }
-  function keepLayout() { try { localStorage.setItem(storeKey(), JSON.stringify(view.layout)); } catch { /* then it lasts until the page is refreshed */ } }
+  const loadLayout = () => structuredClone(tableLayouts[spec.page()] ?? freshLayout());
+  function keepLayout() { tableLayouts[spec.page()] = structuredClone(view.layout); }
 
   /* Rows */
   const isOn = (name) => { const f = view.filters[name]; return Array.isArray(f) ? f.length > 0 : typeof f === "string" ? Boolean(f.trim()) : Boolean(f && (f.from || f.to)); };

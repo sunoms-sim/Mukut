@@ -1,6 +1,5 @@
 // Shortcuts in the Home menu. Each one opens the list view of its page, with the Home menu still beside it. Edit opens a pop-up with every page, to search, add, remove and reorder.
-// The choice is remembered in this browser.
-const SHORTCUT_KEY = "mukut-shortcuts";
+// A refresh brings the first ones back.
 const FIRST_SHORTCUTS = ["requests-for-quote", "purchase-orders", "vendors", "sales-orders", "customers"];
 // Every page that can be a shortcut: [group, icon, pages], and a page is { id, name, open: [view, page] }
 const SHORTCUT_GROUPS = [
@@ -10,10 +9,6 @@ const SHORTCUT_GROUPS = [
 ];
 const SHORTCUT_PAGES = Object.fromEntries(SHORTCUT_GROUPS.flatMap(([group, , pages]) => pages.map((p) => [p.id, { ...p, group }])));
 let shortcuts = FIRST_SHORTCUTS, shortcutDraft = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(SHORTCUT_KEY));
-  if (Array.isArray(saved)) shortcuts = [...new Set(saved)].filter((id) => Object.hasOwn(SHORTCUT_PAGES, id));
-} catch { /* nothing saved, or not allowed: use the first ones */ }
 
 function drawShortcuts() {
   $("side-shortcuts").innerHTML = shortcuts.map((id) => `<button type="button" class="side-item" data-shortcut="${id}"><span class="row-label">${esc(SHORTCUT_PAGES[id].name)}</span></button>`).join("") || '<p class="sc-none">No shortcuts yet</p>';
@@ -94,7 +89,6 @@ $("sc").addEventListener("click", (e) => {
   } else if (b && "scReset" in b.dataset) setShortcutDraft([...FIRST_SHORTCUTS]);
   else if (b?.id === "sc-apply") {
     shortcuts = shortcutDraft;
-    try { localStorage.setItem(SHORTCUT_KEY, JSON.stringify(shortcuts)); } catch { /* then it lasts until the page is refreshed */ }
     drawShortcuts();
     $("sc").close();
   }

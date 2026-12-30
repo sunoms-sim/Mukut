@@ -10,13 +10,8 @@ const QUICK_ACCESS = [
   ["Manufacturing", "qa-manufacturing", [["Work order", "work-orders"], ["Bill of materials", "bill-of-materials"]]],
 ];
 
-// The apps in the panel, in order. The star beside an app in the Apps sidebar adds or removes it, and the pencil in the panel's header changes them. Kept in this browser.
-const QUICK_KEY = "mukut-quick-access";
+// The apps in the panel, in order. The star beside an app in the Apps sidebar adds or removes it, and the pencil in the panel's header changes them. A refresh brings the first ones back.
 let quickApps = ["Sales", "Inventory"], quickDraft = null; // quickDraft: the list while it is being edited
-try {
-  const saved = JSON.parse(localStorage.getItem(QUICK_KEY));
-  if (Array.isArray(saved)) quickApps = saved.filter((name) => typeof name === "string");
-} catch { /* nothing saved, or not allowed: use the first ones */ }
 // Apps without shortcuts of their own show their pages
 const quickSection = (name) => QUICK_ACCESS.find(([app]) => app === name) ?? APPS.flat().filter(([app]) => app === name).map(([app, img, pages]) => [app, img, pages.map((p) => [p, pageSlug(p)])])[0];
 
@@ -45,7 +40,6 @@ function drawQuickAccess() {
 // Adding puts the app at the top. Both ways can be undone from the message.
 function setQuickApps(list) {
   quickApps = list;
-  try { localStorage.setItem(QUICK_KEY, JSON.stringify(list)); } catch { /* then it lasts until the page is refreshed */ }
   drawQuickAccess();
   paintStars();
 }

@@ -1,24 +1,12 @@
 // Customize on Overview and Dashboard: turn snapshots, cards and charts on or off, and drag them into order.
-// The page shows every change at once. Apply keeps it in this browser; Cancel puts the page back.
+// The page shows every change at once. Apply keeps it until the page is refreshed; Cancel puts the page back.
 // Each page has parts: { part: [title, first list] }, and a list is [name, on] in order. now: what is kept.
 const copyLayout = (layout) => structuredClone(layout);
 const CUSTOM_PAGES = {
-  overview: { title: "Customize overview", key: "mukut-overview", titles: { kpis: "Snapshot", cards: "Cards" }, first: FIRST_OVERVIEW, draw: drawOverview },
-  dashboard: { title: "Customize dashboard", key: "mukut-dashboard", titles: Object.fromEntries(DASHBOARD.map(([name], s) => [s, name])), first: { ...FIRST_DASHBOARD }, draw: drawDashboard },
+  overview: { title: "Customize overview", titles: { kpis: "Snapshot", cards: "Cards" }, first: FIRST_OVERVIEW, draw: drawOverview },
+  dashboard: { title: "Customize dashboard", titles: Object.fromEntries(DASHBOARD.map(([name], s) => [s, name])), first: { ...FIRST_DASHBOARD }, draw: drawDashboard },
 };
-for (const page of Object.values(CUSTOM_PAGES)) {
-  page.now = copyLayout(page.first);
-  try {
-    const saved = JSON.parse(localStorage.getItem(page.key));
-    if (!saved) continue;
-    for (const [part, first] of Object.entries(page.first)) {
-      const names = first.map(([name]) => name);
-      const kept = Array.isArray(saved[part]) ? saved[part].filter((x, i, all) => names.includes(x?.[0]) && all.findIndex((y) => y?.[0] === x[0]) === i).map(([name, on]) => [name, on === true]) : [];
-      page.now[part] = [...kept, ...copyLayout(first.filter(([name]) => !kept.some(([n]) => n === name)))]; // anything new joins at the end
-    }
-    page.draw(page.now);
-  } catch { /* nothing saved, or not allowed: use the first ones */ }
-}
+for (const page of Object.values(CUSTOM_PAGES)) page.now = copyLayout(page.first);
 
 document.body.insertAdjacentHTML("beforeend", `<dialog class="pg ov" id="ov" aria-labelledby="ov-title">
   <header><h2 id="ov-title"></h2><button type="button" class="os-close" data-ov-close aria-label="Close">${icon("close")}</button></header>
@@ -51,7 +39,6 @@ $("ov").addEventListener("click", (e) => {
   if ("ovReset" in d) { customDraft = copyLayout(customPage.first); return showCustomDraft(); }
   if (b?.id === "ov-apply") {
     customPage.now = customDraft;
-    try { localStorage.setItem(customPage.key, JSON.stringify(customDraft)); } catch { /* then it lasts until the page is refreshed */ }
     return $("ov").close();
   }
   const li = e.target.closest("li");
