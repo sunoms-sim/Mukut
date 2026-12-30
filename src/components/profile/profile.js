@@ -21,7 +21,7 @@ $("me").addEventListener("click", (e) => {
 addOverlay("Your profile", {
   el: $("me"), icon: "avatar", ext: "png", light: true,
   onOpen() {
-    $("me").scrollTop = 0;
+    $("me-body").scrollTop = 0;
     $("me").focus({ preventScroll: true });
   },
 });
