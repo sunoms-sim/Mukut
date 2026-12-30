@@ -178,7 +178,7 @@ function openOrder(id) {
     openOrderPanel(null);
     openCustomize(false);
     if ($("op").open) $("op").close();
-    orderDraft = inEntry ? blankEntry() : null;
+    orderDraft = inEntry ? startEntry() : null;
     document.body.classList.toggle("edit-order", inEntry);
     foldOrderBox($("od-card").querySelector(".od-fold"), true);
     orderTab = 0;

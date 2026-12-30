@@ -2,7 +2,7 @@
 // [name, the page in Apps whose entry form it opens]. Where Apps has no page of that name, it is the closest one.
 const QUICK_ADD = [
   ["Sales", [["Invoice", "invoices"], ["Receive payment", "invoices"], ["Quotation", "quotations"], ["Sales order", "sales-orders"], ["Credit note", "invoices"], ["Sales receipt", "invoices"], ["Recurring invoice", "invoices"], ["Delivery note", "sales-orders"], ["Refund receipt", "invoices"], ["Customer", "customers"]]],
-  ["Purchase", [["Expense", "expense-claims"], ["Bill", "bills"], ["Pay bills", "bills"], ["Purchase order", "purchase-orders"], ["Purchase request", "requests-for-quote"], ["Vendor credit", "bills"], ["Goods receipt", "purchase-orders"], ["Vendor", "vendors"]]],
+  ["Purchase", [["Expense", "expense-claims"], ["Bill", "bills"], ["Pay bills", "bills"], ["Purchase order", "purchase-orders"], ["Purchase request", "requests-for-quote"], ["Vendor credit", "bills"], ["Goods receipt", "grn"], ["Vendor", "vendors"]]],
   ["People", [["Payroll run", "pay-runs"], ["Attendance", "timesheets"], ["Leave request", "leave-requests"], ["Timesheet", "timesheets"], ["Employee", "directory"]]],
   ["Projects", [["Project", "all-projects"], ["Project estimate", "project-budgets"], ["Task", "my-tasks"]]],
   ["Other", [["Journal entry", "journal-entries"], ["Bank deposit", "bank-reconciliation"], ["Transfer", "bank-reconciliation"], ["Stock adjustment", "adjustments"], ["Stock transfer", "transfers"], ["Fixed asset", "asset-register"], ["Product / service", "stock-overview"]]],

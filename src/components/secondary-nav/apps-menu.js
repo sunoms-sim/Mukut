@@ -2,7 +2,7 @@
 const APPS = [
   [["Accounting", "journal", ["Chart of accounts", "Journal entries", "Bank reconciliation", "Financial statements"]], ["Expenses", "expense", ["Expense claims", "Reimbursements", "Advances", "Expense categories"]],
     ["Tax", "app-tax", ["VAT returns", "Withholding tax", "Tax rates", "Challans"]], ["Fixed assets", "rep-assets", ["Asset register", "Depreciation", "Asset transfers", "Disposals"]]],
-  [["Purchase", "purchase", ["Requests for quote", "Purchase orders", "Vendors", "Bills"]], ["Sales", "qa-sales", ["Quotations", "Sales orders", "Invoices", "Customers"]],
+  [["Purchase", "purchase", ["Requests for quote", "Purchase orders", "GRN", "Vendors", "Bills"]], ["Sales", "qa-sales", ["Quotations", "Sales orders", "Invoices", "Customers"]],
     ["Inventory", "qa-inventory", ["Stock overview", "Transfers", "Adjustments", "Warehouses"]], ["Manufacturing", "qa-manufacturing", ["Work orders", "Bill of materials", "Production plans", "Quality checks"]]],
   [["Employees", "set-hr", ["Directory", "Departments", "Onboarding", "Documents"]], ["Payroll", "app-payroll", ["Pay runs", "Salary structures", "Payslips", "Loans & advances"]],
     ["Attendance", "history", ["Timesheets", "Leave requests", "Shifts", "Holidays"]], ["Recruitment", "set-users", ["Job openings", "Candidates", "Interviews", "Offers"]]],

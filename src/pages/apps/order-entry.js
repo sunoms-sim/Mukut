@@ -1,6 +1,26 @@
 // New purchase order (#apps/<page>/new) and the Customization panel for its lines.
 const blankEntry = () => ({ vendor: "", date: "", delivery: "", terms: "", category: "", billing: "", shipping: "", termsText: "", conditions: "", files: [], notes: "", payments: [blankPayment()], recurring: blankRecurring(), lines: [{ item: "", qty: 0, price: 0 }], discount: { value: 0, type: "%" }, vat: { value: 15, type: "%" }, setup: defaultSetup() });
 
+// Receive and Convert to Bill on the details page open the form under GRN or Bills, filled with everything the order shows.
+const carriedEntry = () => structuredClone({ ...blankEntry(), termsText: ORDER_TERMS[0][0][0][1], conditions: ORDER_TERMS[0][1][0][1],
+  payments: [{ method: "Bank", from: "City Bank", account: "1402554821", routing: "2252617" }], // the bank transfers in PAYMENT_SCHEDULE
+  recurring: { ...blankRecurring(), on: true, start: "2026-11-11", end: RECUR_ENDS[2] }, // as in RECURRENCE
+  ...order });
+let carrying = false, entryStart = null; // entryStart: what the form opened with, to see if anything was changed
+function startEntry() {
+  entryStart = carrying ? carriedEntry() : blankEntry();
+  return structuredClone(entryStart);
+}
+$("od-actions").addEventListener("click", (e) => {
+  const page = e.target.closest("[data-carry]")?.dataset.carry;
+  if (!page) return;
+  leaveFirst(() => { // unsaved changes to the order are asked about first
+    carrying = true;
+    goTo("Apps", `${page}/new`, false); // in the Apps menu, also when the order was opened from a shortcut in Home
+    carrying = false;
+  });
+});
+
 const entryInfo = (o) => (o.vendor ? `<button type="button" class="en-vendor${$("od-info").querySelector(".en-vendor")?.dataset.name === o.vendor ? "" : " fresh"}" data-os="vendor" data-name="${esc(o.vendor)}" aria-label="Show ${esc(o.vendor)} details"><span>${icon("en-card")}Vendor${icon("en-arrow")}</span>${esc(o.vendor)}</button>` : "") + editInfo(o);
 const entryTabs = {
   "Payment details": paymentTab,
@@ -9,7 +29,7 @@ const entryTabs = {
 };
 
 // It's a demo: nothing is created. Both buttons go back to the list and say what would have happened.
-const entryName = () => (shownPage === "purchase-orders" ? "your purchase order" : "it"); // every page opens this same form
+const entryName = () => ({ "purchase-orders": "your purchase order", grn: "your GRN", bills: "your bill" }[shownPage] ?? "it"); // every page opens this same form
 function finishEntry(title, message) {
   history.replaceState(null, "", addressOf("Apps", shownPage === FIRST_PAGE ? "" : shownPage, inHome())); // Back shouldn't return to the finished form
   syncView();

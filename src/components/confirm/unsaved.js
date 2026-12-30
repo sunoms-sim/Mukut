@@ -5,7 +5,7 @@ function unsavedWork() {
   if (addFilled()) return ask(`The new ${adding.kind} and this order are not saved yet.`);
   if (sendFilled()) return ask("This email is not sent yet.");
   if (scheduleFilled()) return ask(scheduling.task ? "Your changes to this schedule are not saved yet." : "This schedule is not saved yet.");
-  if (orderDraft && orderText(orderDraft) !== orderText(inEntry ? blankEntry() : order)) {
+  if (orderDraft && orderText(orderDraft) !== orderText(inEntry ? entryStart : order)) {
     return inEntry ? ask("This entry is not saved yet.", " To finish it later, use Save as Draft.") : ask(`Your changes to ${ORDER_NAME} are not saved yet.`, " To keep them, use Save.");
   }
   if (record?.draft && JSON.stringify(record.draft) !== JSON.stringify(record.item ?? AI_PAGES[record.key].start())) return ask(record.item ? `Your changes to ${record.item.id} are not saved yet.` : "This entry is not saved yet.");
