@@ -65,7 +65,7 @@ function printPaper(view, { paper, turn, margins: { Top, Right, Bottom, Left } }
   printPage(`${w}mm ${h}mm`, turn.toLowerCase(), `${Top}mm ${Right}mm ${Bottom}mm ${Left}mm`, `<div class="rb-print">${view.paper.innerHTML}</div>`);
 }
 const paperTime = () => new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).replace(/ [ap]m$/, (s) => s.toUpperCase());
-const paperTop = ({ logo = true, org = true, time = true } = {}) => (logo || org || time ? `<div class="rb-top">${logo ? '<img src="assets/images/logo.png" width="28" height="28" alt="" />' : ""}${org ? "<strong>XYZ builder</strong>" : ""}${time ? `<time>${paperTime()}</time>` : ""}</div>` : "");
+const paperTop = ({ logo = true, org = true, time = true } = {}) => (logo || org || time ? `<div class="rb-top">${logo ? `<img src="${company.logo}" width="28" height="28" alt="" />` : ""}${org ? `<strong>${esc(company.name)}</strong>` : ""}${time ? `<time>${paperTime()}</time>` : ""}</div>` : "");
 // bars: [name, value, value before or null]; text and short write a value; up: standing bars, for months and quarters
 function paperChart(title, bars, { text, short, up = false, compared = false, note = "" }) {
   const most = Math.max(0, ...bars.flatMap(([, now, was]) => [now ?? 0, was ?? 0])), part = (n) => `${Math.max(0, (100 * (n ?? 0)) / most).toFixed(1)}%`;

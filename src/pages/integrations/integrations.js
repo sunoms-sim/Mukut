@@ -68,7 +68,7 @@ function drawIg() {
 }
 const igView = (x) => (igAt === x.id ? undefined : ["View", () => goTo("Integrations", x.id)]);
 function igConnect(x, { off, every }) { // the first time
-  Object.assign(x, { on: true, last: 0, off, every, account: "XYZ Builders", who: ME, since: dayOf(new Date()), stop: "Nothing new will sync. What is already in SIM stays as it is." });
+  Object.assign(x, { on: true, last: 0, off, every, account: company.full, who: ME, since: dayOf(new Date()), stop: "Nothing new will sync. What is already in SIM stays as it is." });
   drawIg();
   showToast(`${x.name} connected`, `It syncs ${every.toLowerCase()}`, igView(x));
 }

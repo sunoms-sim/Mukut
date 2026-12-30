@@ -1,0 +1,107 @@
+// Select company (#companies), opened with Manage beside Workspaces in the profile menu: switch to another company, or add one.
+// Switching changes the name, the logo and the workspaces everywhere. A refresh starts with the first company again.
+function drawCompany() { // wherever the open company shows
+  for (const el of document.querySelectorAll("[data-company-name]")) el.textContent = company.name;
+  for (const img of document.querySelectorAll("[data-company-logo]")) img.src = company.logo;
+  $("expand").setAttribute("aria-label", `${company.name}: expand sidebar`);
+  workspace = 0;
+  drawWorkspaces();
+  drawSettings();
+}
+function switchCompany(to) {
+  const other = to !== company;
+  company = to;
+  if (other) {
+    drawCompany();
+    loadedPages.clear(); // every page loads once more, for the new company
+  }
+  fromNav = true; // a new breadcrumb: the pages before belong to the other company
+  goTo("Home");
+  if (other) showToast(`You are now in ${to.name}`, to.spaces[0][0]);
+}
+
+/* ---------- The page ---------- */
+const coCard = (c) => `<li class="co-card${c === company ? " now" : ""}" data-co="${c.id}"><img class="co-logo" src="${c.large ?? c.logo}" alt="" />
+    <div><h3>${esc(c.name)}${c === company ? '<span class="co-tag here">Current</span>' : ""}${c === firstCompany ? '<span class="co-tag">Default</span>' : ""}</h3>
+      <dl>${[["Plan", c.plan], ["Company ID", c.id], ["Country", c.country], ["Created on", c.created], ["Your role", c.role], ["Workspaces", c.spaces.map(([name]) => name).join(", ")]].map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl></div>
+    <p>${c === company ? '<button type="button" class="od-convert" data-co-do="open">Go to company</button>' : '<button type="button" class="set-apply" data-co-do="open">Switch company</button>'}<button type="button" class="set-close" data-co-do="more" aria-label="More options for ${esc(c.name)}" aria-haspopup="menu" aria-expanded="false">${icon("more-dark")}</button></p></li>`;
+function drawCompanies() {
+  $("co-page").innerHTML = `<h2>My companies<span>${COMPANIES.length}</span></h2><p>Choose the company you want to work in. Each one has its own records, people and settings.</p><ul>${COMPANIES.map(coCard).join("")}</ul>`;
+}
+$("co-page").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-co-do]"), c = COMPANIES.find((x) => x.id === e.target.closest("[data-co]")?.dataset.co);
+  if (!b) return;
+  if (b.dataset.coDo === "open") return switchCompany(c);
+  popMenu(b, `Options for ${esc(c.name)}`, [...(c === firstCompany ? [] : [["first", "Set as default"]]), ["settings", "Company settings"], ...(c === company ? [] : [["leave", "Leave company", "danger"]])], (what) => {
+    if (what === "first") {
+      firstCompany = c;
+      drawCompanies();
+      showToast(`${c.name} is your default`, "It opens first when you sign in");
+    } else if (what === "settings") {
+      if (c !== company) switchCompany(c);
+      goTo("Setting");
+    } else askFirst({ title: `Leave ${c.name}?`, note: `${c.role} · company ID ${c.id}`, text: "You will no longer see its records. An admin has to invite you to come back.", yes: "Leave", danger: true }, () => {
+      const at = COMPANIES.indexOf(c), was = firstCompany;
+      COMPANIES.splice(at, 1);
+      if (firstCompany === c) firstCompany = company;
+      drawCompanies();
+      showToast(`You left ${c.name}`, "Undo to stay in it", ["Undo", () => { COMPANIES.splice(at, 0, c); firstCompany = was; drawCompanies(); }]);
+    });
+  }, e.detail === 0, "wide");
+});
+$("page-primary").addEventListener("click", () => { if (currentView === "Companies") openCompanyForm(); });
+$("me").addEventListener("click", (e) => { if (e.target.closest('[data-me="Manage workspaces"]')) goTo("Companies"); });
+let companiesFrom = null; // the page it was opened from, for the ✕
+$("co-close").addEventListener("click", () => (companiesFrom === null ? goTo("Home") : openCrumb({ hash: companiesFrom })));
+
+/* ---------- New company ---------- */
+const COMPANY_PLACES = { Bangladesh: "BDT · ৳", India: "INR · ₹", "United Arab Emirates": "AED · د.إ", "United Kingdom": "GBP · £", "United States": "USD · $" };
+document.body.insertAdjacentHTML("beforeend", '<dialog class="ad" id="co-form" aria-labelledby="co-form-title"></dialog>');
+function openCompanyForm() {
+  const places = Object.keys(COMPANY_PLACES);
+  $("co-form").innerHTML = `<form novalidate><header><h2 id="co-form-title">New company</h2><button type="submit" class="set-apply" disabled>Create</button><button type="button" class="set-close" data-co-shut aria-label="Close">${icon("close-red")}</button></header>
+    <div class="ad-body"><div>${editBox("Company name <i>*</i>", '<input class="oe-box" id="co-name" type="text" maxlength="60" autocomplete="off" aria-label="Company name" placeholder="As it should show in SIM" />')}
+      ${editBox("Country", formSelect('id="co-place"', "Country", places.map((p) => [p, p]), places[0]))}
+      ${editBox("Currency", `<input class="oe-box" id="co-money" type="text" aria-label="Currency" value="${COMPANY_PLACES[places[0]]}" disabled />`)}
+      ${editBox("First workspace", '<input class="oe-box" id="co-space" type="text" maxlength="60" autocomplete="off" aria-label="First workspace" placeholder="Head office" />')}</div></div></form>`;
+  $("co-form").showModal();
+  $("co-name").focus({ preventScroll: true });
+}
+function closeCompanyForm() {
+  $("co-form").close();
+  $("page-primary").focus({ preventScroll: true, focusVisible: false });
+}
+function askToCloseCompanyForm() {
+  if (!$("co-name").value.trim() && !$("co-space").value.trim()) return closeCompanyForm();
+  askFirst({ title: "Close “New company”?", note: "This company is not created yet.", text: "If you close now, what you entered will be lost.", yes: "Close", no: "Keep editing" }, closeCompanyForm);
+}
+$("co-form").addEventListener("input", () => { $("co-form").querySelector("[type=submit]").disabled = !$("co-name").value.trim(); });
+$("co-form").addEventListener("change", (e) => {
+  if (e.target.id !== "co-place") return;
+  e.target.parentElement.querySelector("span").textContent = e.target.value;
+  $("co-money").value = COMPANY_PLACES[e.target.value];
+});
+$("co-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("co-name").value.trim(), country = $("co-place").value;
+  if (!name) return;
+  const made = { id: String(930000000 + Math.floor(Math.random() * 9999999)), name, full: name, logo: letterLogo(name), plan: "Premium trial", created: dayOf(new Date()), country, currency: COMPANY_PLACES[country], role: "Admin", spaces: [[$("co-space").value.trim() || "Head office", "All apps · Admin"]] };
+  COMPANIES.push(made);
+  closeCompanyForm();
+  drawCompanies();
+  showToast(`${name} created`, "Your trial starts today", ["Switch", () => switchCompany(made)]);
+});
+$("co-form").addEventListener("click", (e) => { if (e.target === $("co-form") || e.target.closest("[data-co-shut]")) askToCloseCompanyForm(); });
+$("co-form").addEventListener("cancel", (e) => { e.preventDefault(); askToCloseCompanyForm(); });
+$("co-form").addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector(".fp")) { e.preventDefault(); e.stopPropagation(); askToCloseCompanyForm(); } });
+addEventListener("popstate", () => $("co-form").close());
+
+// Called by syncView whenever the address changes
+function openCompanies(on) {
+  const was = document.body.classList.contains("view-companies");
+  document.body.classList.toggle("view-companies", on);
+  if (!on) return;
+  if (!was) companiesFrom = window.leaveTrail && trail.length && trail.at(-1).hash !== "#companies" ? trail.at(-1).hash : null;
+  drawCompanies();
+}
+openCompanies(location.hash === "#companies");

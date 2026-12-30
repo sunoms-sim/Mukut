@@ -19,7 +19,7 @@ $("po-more").addEventListener("click", (e) => {
 
 /* ---------- Print: a clean sheet with only the table. It is removed after printing. ---------- */
 function printSheet(title, note, head, rows, turn = "landscape") {
-  printPage("A4", turn, "12mm", `<header><h1>${esc(title)}</h1><p>XYZ builder · ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} · ${esc(note)}</p></header><table><thead>${head}</thead><tbody>${rows}</tbody></table>`);
+  printPage("A4", turn, "12mm", `<header><h1>${esc(title)}</h1><p>${esc(company.name)} · ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} · ${esc(note)}</p></header><table><thead>${head}</thead><tbody>${rows}</tbody></table>`);
 }
 function printPage(paper, turn, margin, html) {
   document.querySelector(".pg-sheet")?.remove();

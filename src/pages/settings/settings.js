@@ -50,9 +50,9 @@ const settingControl = (label, kind, value) => {
   return `<div class="set-seg" role="radiogroup" ${name}>${BRAND_COLOURS.map(([c, hex], i) => `<button type="button" role="radio" aria-checked="${!i}" style="--dot:${hex}"><i></i>${c}</button>`).join("")}</div>`;
 };
 function drawSettings() {
-  $("settings-page").innerHTML = `<h2>General Settings</h2><p>Changes apply to everyone in XYZ Builders. Last updated 12 Dec 2026 by Mahmudul Hasan.</p>` +
+  $("settings-page").innerHTML = `<h2>General Settings</h2><p>Changes apply to everyone in ${esc(company.full)}. Last updated 12 Dec 2026 by Mahmudul Hasan.</p>` +
     SETTINGS.map(([title, rows]) => `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${rows.map(([label, kind, value, { info } = {}]) => `
-      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="assets/images/logo-large.png" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? icon(kind === "locked" ? "info-disabled" : "info") : ""}</span>${settingControl(label, kind, value)}</div>`).join("")}</details>`).join("");
+      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="' + (company.large ?? company.logo) + '" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? icon(kind === "locked" ? "info-disabled" : "info") : ""}</span>${settingControl(label, kind, typeof value === "string" ? value.replace("XYZ Builders", company.full) : value)}</div>`).join("")}</details>`).join("");
 }
 drawSettings();
 
