@@ -1,9 +1,9 @@
 // Profile menu, opened from the photo in the left rail. Sample account from the design.
-const ME_MENU = [["Profile", "me-profile"], ["Personalization", "me-personalization"], ["Keyboard shortcuts", "me-keyboard"], ["Accessibility", "me-accessibility"], ["Integrations", "set-integrations"], ["Subscription", "me-subscription", "Active"], ["Help Center", "me-help"]];
+const ME_MENU = [["Profile", "me-profile"], ["Personalization", "me-personalization"], ["Keyboard shortcuts", "me-keyboard"], ["Accessibility", "me-accessibility"], ["Settings", "oe-gear"], ["Integrations", "set-integrations"], ["Subscription", "me-subscription", "Active"], ["Help Center", "me-help"]];
 let workspace = 0;
 
 $("me-menu").innerHTML = ME_MENU.map(([label, img, badge]) => `
-  <button type="button" class="me-item" data-me="${esc(label)}">${icon(img)}<span>${esc(label)}</span>${badge ? `<span class="me-badge">${esc(badge)}</span>` : ""}${icon("me-chevron")}</button>`).join("");
+  <button type="button" class="me-item" data-me="${esc(label)}"${label === "Settings" ? " data-phone" : ""}>${icon(img)}<span>${esc(label)}</span>${badge ? `<span class="me-badge">${esc(badge)}</span>` : ""}${icon("me-chevron")}</button>`).join("");
 
 function drawWorkspaces() { // every organization with its workspaces
   $("me-spaces").innerHTML = COMPANIES.map((c) => `<h3>${esc(c.name)}</h3>${c.spaces.map(([name, role], i) => `
@@ -13,6 +13,7 @@ function drawWorkspaces() { // every organization with its workspaces
 drawWorkspaces();
 
 $("me").addEventListener("click", (e) => {
+  if (e.target.closest("[data-phone]")) return goTo("Setting"); // on a computer it is in the Primary nav
   const el = e.target.closest("[data-space]");
   if (!el || el.getAttribute("aria-checked") === "true") return;
   switchCompany(COMPANIES.find((c) => c.id === el.dataset.org), +el.dataset.space);

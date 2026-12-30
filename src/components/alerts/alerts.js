@@ -29,6 +29,7 @@ function drawAlerts() {
   const total = unreadIn("All") + unreadIn("Inbox"), badge = railButton("Alerts").querySelector(".badge");
   badge.textContent = total;
   badge.hidden = !total;
+  $("mb-dot").hidden = !total;
 }
 drawAlerts();
 

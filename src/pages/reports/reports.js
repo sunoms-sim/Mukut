@@ -19,6 +19,7 @@ $("rep-favorites").innerHTML = reportLinks(REPORT_FAVORITES);
 function drawReports() {
   const find = $("rep-search").value.trim().toLowerCase();
   const groups = REPORTS.map(([title, img, items]) => [title, img, title.toLowerCase().includes(find) ? items : items.filter((r) => r.toLowerCase().includes(find))]).filter(([, , items]) => items.length);
+  if (!find) $("rep-search").placeholder = onPhone() ? `Search ${groups.reduce((n, [, , items]) => n + items.length, 0)} reports` : "Search reports";
   $("rep-count").textContent = groups.reduce((n, [, , items]) => n + items.length, 0);
   $("rep-list").innerHTML = groups.map(([title, img, items]) => `<details open><summary><i>${icon(img)}</i>${esc(title)}<small>${items.length}</small>${icon("rep-chevron")}</summary>${items.map((name) => reportRow(standardReport(name))).join("")}</details>`).join("")
     || `<p class="rep-none">No reports match “${esc($("rep-search").value.trim())}”.</p>`;

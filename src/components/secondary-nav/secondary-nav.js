@@ -6,12 +6,13 @@ $("side-home").innerHTML = SIDE_HOME.map(([label, img, active]) => `
 
 function setSidebar(open, moveFocus = true) {
   document.body.classList.toggle("side-closed", !open);
+  window.shadePage?.(open);
   if (moveFocus) $(open ? "collapse" : "expand").focus({ preventScroll: true });
 }
 $("collapse").addEventListener("click", () => setSidebar(false));
 $("expand").addEventListener("click", () => setSidebar(true));
 
 // On phones the sidebar covers the page, so start with it closed.
-if (window.matchMedia("(max-width: 760px)").matches) {
+if (onPhone()) {
   document.body.classList.add("side-closed");
 }

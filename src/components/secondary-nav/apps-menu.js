@@ -64,7 +64,7 @@ $("app-list").addEventListener("click", (e) => {
     }
     updateApps();
   } else if (appPage) {
-    if (window.matchMedia("(max-width: 760px)").matches) setSidebar(false, false); // it covers the page on phones
+    if (onPhone()) setSidebar(false, false); // it covers the page on phones
     openOnly(APP_PAGES[appPage].app);
     goTo("Apps", appPage === FIRST_PAGE ? "" : appPage);
   }

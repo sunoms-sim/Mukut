@@ -21,7 +21,7 @@ function drawIgNav() {
 $("ig-nav").addEventListener("click", (e) => {
   const to = e.target.closest("[data-ig-go]")?.dataset.igGo;
   if (to === undefined) return;
-  if (matchMedia("(max-width: 760px)").matches) setSidebar(false, false); // it covers the page on phones
+  if (onPhone()) setSidebar(false, false); // it covers the page on phones
   goTo("Integrations", to);
 });
 

@@ -52,6 +52,7 @@ function drawOverview(layout) {
   const kpis = pick(layout.kpis, KPIS, "label"), cards = pick(layout.cards, CARDS, "title");
   $("kpis").style.setProperty("--in-row", kpis.length < 5 ? Math.max(1, kpis.length) : kpis.length < 7 ? 3 : 4);
   $("kpis").innerHTML = kpis.map(kpiCard).join("");
+  $("cards").classList.toggle("first-order", JSON.stringify(layout.cards) === JSON.stringify(FIRST_OVERVIEW.cards)); // phones start with Needs action
   $("cards").innerHTML = cards.map(overviewCard).join("");
   $("kpis").querySelectorAll(".spark").forEach((el, n) => readSpark(el, kpis[n]));
 }

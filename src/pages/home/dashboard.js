@@ -203,6 +203,6 @@ function openDashboard(page) {
 }
 [...$("side-home").children].forEach((item, i) => item.addEventListener("click", () => {
   goTo("Home", HOME_PAGES[i].slice(1));
-  if (window.matchMedia("(max-width: 760px)").matches) setSidebar(false, false);
+  if (onPhone()) setSidebar(false, false);
 }));
 openDashboard(route()[0]);

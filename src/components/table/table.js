@@ -219,13 +219,15 @@ function makeTable(root, spec) {
     if (typeof f === "string") return `${name}: ${f.trim()}`;
     return `${name}: ${f.from && f.to ? `${say(f.from)} – ${say(f.to)}` : f.from ? `from ${say(f.from)}` : `up to ${say(f.to)}`}`;
   }
+  // On phones there is only room for the filters in use. The others are under Add filter.
+  const filterNames = () => [...new Set([...spec.filters, ...view.added])].filter((name) => !phoneTable.matches || isOn(name) || view.added.includes(name));
   function drawTools() {
-    const open = tablePop?.name;
-    part("filters").innerHTML = [...spec.filters, ...view.added].map((name) => `<button type="button" class="po-drop${isOn(name) ? " on" : ""}" data-filter="${name}" aria-haspopup="dialog" aria-expanded="${open === name}"><span>${esc(chipText(name))}</span>${icon("select-chevron")}</button>`).join("")
-      + (spec.filters.length + view.added.length < spec.columns.length ? `<button type="button" class="po-add" data-add-filter aria-haspopup="menu" aria-expanded="false">${icon("add-filter")}Add filter</button>` : "")
+    const open = tablePop?.name, shown = filterNames();
+    part("filters").innerHTML = shown.map((name) => `<button type="button" class="po-drop${isOn(name) ? " on" : ""}" data-filter="${name}" aria-haspopup="dialog" aria-expanded="${open === name}"><span>${esc(chipText(name))}</span>${icon("select-chevron")}</button>`).join("")
+      + (shown.length < spec.columns.length ? `<button type="button" class="po-add" data-add-filter aria-haspopup="menu" aria-expanded="false">${icon("add-filter")}Add filter</button>` : "")
       + (narrowed() || view.added.length ? '<button type="button" class="po-add" data-clear>Clear</button>' : "");
     const group = find("[data-group]");
-    group.innerHTML = `<span>Group by${view.group ? `: ${view.group}` : ""}</span>${icon("select-chevron")}`;
+    group.innerHTML = `${icon("list-view")}<span>Group by${view.group ? `: ${view.group}` : ""}</span>${icon("select-chevron")}`;
     group.classList.toggle("on", Boolean(view.group));
   }
   function drawRows() {
@@ -463,7 +465,7 @@ function makeTable(root, spec) {
     const b = e.target.closest("button"), row = e.target.closest("tr[data-id]"), d = b?.dataset ?? {}, byKey = e.detail === 0;
     if (e.target.matches(".po-tick")) { shift = e.shiftKey; return; }
     if (d.filter) return tablePop?.name === d.filter ? closeTablePop(true) : openFilter(d.filter);
-    if ("addFilter" in d) return popMenu(b, "Add filter", spec.columns.filter((c) => !spec.filters.includes(c.name) && !view.added.includes(c.name)).map((c) => [c.name, c.name]), (name) => { view.added.push(name); drawTools(); openFilter(name); }, byKey);
+    if ("addFilter" in d) return popMenu(b, "Add filter", spec.columns.filter((c) => !filterNames().includes(c.name)).map((c) => [c.name, c.name]), (name) => { view.added.push(name); drawTools(); openFilter(name); }, byKey);
     if ("clear" in d) return clear();
     if ("group" in d) return popMenu(b, "Group by", ["", ...spec.groups].map((name) => [name || "none", name || "No grouping", name === view.group ? "now" : ""]), (name) => { view.group = name === "none" ? "" : name; view.folded.clear(); redrawFrom1(); }, byKey);
     if ("sizes" in d) return popMenu(b, "Rows per page", PAGE_SIZES.map((n) => [n, n, n === view.layout.size ? "now" : ""]), (n) => { view.layout.size = +n; keepLayout(); view.page = 1; drawRows(); scroll.scrollTop = 0; b.focus({ preventScroll: true, focusVisible: false }); }, byKey, "tb-sizes");
@@ -517,7 +519,7 @@ function makeTable(root, spec) {
   scroll.addEventListener("scroll", markEdges, { passive: true });
   let roomWas = 0;
   new ResizeObserver(() => { if (scroll.clientWidth === roomWas) return markEdges(); roomWas = scroll.clientWidth; drawWidths(); }).observe(scroll);
-  for (const size of [tightTable, phoneTable]) size.addEventListener("change", drawWidths);
+  for (const size of [tightTable, phoneTable]) size.addEventListener("change", () => { drawWidths(); drawTools(); });
 
   view.layout = loadLayout();
   const api = {

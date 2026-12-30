@@ -194,7 +194,8 @@ function openOrderRow(no, edit) { // from a row of the list
 }
 // Send, Clone and Delete under More. The page always shows the sample order; in the list it is the row that was opened, or the first one, which has the same figures.
 function orderMore(button, byKey) {
-  popMenu(button, "More actions", [["send", "Send"], ["copy", "Clone"], ["delete", "Delete", "danger"]], (what) => {
+  popMenu(button, "More actions", [...(onPhone() ? [["bill", "Convert to Bill"]] : []), ["send", "Send"], ["copy", "Clone"], ["delete", "Delete", "danger"]], (what) => {
+    if (what === "bill") return document.querySelector('#od-actions [data-carry="bills"]').click(); // no room for the button on phones
     const row = ORDERS.find((o) => o[0] === (orderFrom?.no ?? "PO-2026-0452")), shown = [ORDER_NAME, order.vendor, order.date, order.delivery, row?.[4] ?? "Gazipur WH", "", 0, orderSum(order).total];
     button.focus({ preventScroll: true, focusVisible: false }); // where a pop-up goes back to
     if (what === "send") sendOrder(shown, button, (to) => logActivity(["event", "os-check", `Mustak Hossain sent this order to ${to.join(", ")}`, clock()]));

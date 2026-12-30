@@ -4,6 +4,7 @@ let openOverlay = null;
 
 function showOverlay(name) {
   if (name === openOverlay) return;
+  if (name && onPhone()) setSidebar(false, false); // one sheet at a time
   overlays[openOverlay]?.onClose?.();
   openOverlay = name;
   for (const [label, o] of Object.entries(overlays)) {
@@ -23,7 +24,7 @@ function showOverlay(name) {
 function closeOverlay() {
   const from = openOverlay;
   showOverlay(null);
-  if (from) railButton(from).focus({ preventScroll: true });
+  if (from) (onPhone() ? document.querySelector(`[data-mb="${from}"]`) ?? $("mb-menu") : railButton(from)).focus({ preventScroll: true });
 }
 
 function addOverlay(label, options) {
@@ -37,7 +38,7 @@ $("scrim").addEventListener("click", closeOverlay);
 // The Primary nav still works beside a pop-up. A click there counts as one beside the pop-up, which closes it or asks its question; once it is closed, the icon gets the click.
 document.addEventListener("click", (e) => {
   const open = document.querySelector("dialog.cf[open]") ?? document.querySelector("dialog[open]");
-  if (!open || !e.isTrusted || !e.detail || e.clientX >= 64 || e.target.closest(".fp")) return;
+  if (!open || !e.isTrusted || !e.detail || onPhone() || e.clientX >= 64 || e.target.closest(".fp")) return;
   open.dispatchEvent(new MouseEvent("click"));
   if (!document.querySelector("dialog[open]")) document.elementFromPoint(e.clientX, e.clientY)?.closest(".rail button")?.click();
 });

@@ -37,6 +37,7 @@ function paintRail(panel) {
     else railButton(label).removeAttribute("aria-current");
   }
   if (window.placeRail) placeRail();
+  window.drawPhoneBars?.();
 }
 
 function showView(label) {
@@ -103,6 +104,8 @@ function syncView(move) {
   if (window.openCompanies) openCompanies(page === "#companies");
   if (window.markShortcut) markShortcut();
   window.moveTrail?.(move);
+  if (onPhone()) setSidebar(false, false); // a choice in the menu closes it
+  window.drawPhoneBars?.();
   if (window.showLoading) showLoading();
 }
 window.addEventListener("popstate", ({ state }) => { // the browser's Back and Forward
@@ -110,9 +113,11 @@ window.addEventListener("popstate", ({ state }) => { // the browser's Back and F
   history.pushState({ trail }, "", shownHash || location.pathname + location.search); // stay here until it is answered
   leaveFirst(() => { goingBack = true; history.back(); });
 });
-// A page's rail icon also brings back its collapsed sidebar. On phones the sidebar covers the page, so there it takes a second tap.
+// A page's rail icon also brings back its collapsed sidebar. On phones the menu is a sheet over the page, so there it takes a second tap; Apps opens it at once, to choose from.
 for (const label of Object.keys(VIEWS)) railButton(label)?.addEventListener("click", () => {
-  const phone = window.matchMedia("(max-width: 760px)").matches;
-  if (phone ? label === menuView() && !openOverlay : label !== "Setting") setSidebar(true, false);
+  const again = label === menuView() && !openOverlay, wasOpen = !document.body.classList.contains("side-closed");
+  if (!onPhone() && label !== "Setting") setSidebar(true, false);
+  if (onPhone() && again) return setSidebar(!wasOpen);
   goTo(label, "", false);
+  if (onPhone() && label === "Apps" && menuView() === "Apps") setSidebar(true);
 });

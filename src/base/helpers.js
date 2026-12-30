@@ -12,6 +12,7 @@ const iconSize = Object.fromEntries(Object.entries(ICON_SIZES).flatMap(([size, n
 const icon = (name) => `<img src="assets/icons/${name}.svg" width="${iconSize[name] || 16}" height="${iconSize[name] || 16}" alt="" />`;
 // An icon in the sidebar: grey, and in the brand color on hover and for the open page (apps-menu.css)
 const sideIcon = (name) => `<i class="ap-icon" style="--icon:url(${new URL(`assets/icons/${name}.svg`, document.baseURI)})"></i>`;
+const onPhone = () => matchMedia("(max-width: 760px)").matches;
 
 // Money and dates
 const taka = (n) => `৳ ${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
