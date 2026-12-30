@@ -9,17 +9,19 @@ function drawCompany() { // wherever the open company shows
   drawSettings();
 }
 function switchCompany(to, space = 0) { // space: which of its workspaces to open
-  const other = to !== company, moved = other || space !== workspace;
-  company = to;
-  if (other) {
-    drawCompany();
-    loadedPages.clear(); // every page loads once more, for the new company
-  }
-  workspace = space;
-  drawWorkspaces();
-  fromNav = true; // a new breadcrumb: the pages before belong to the other company
-  goTo("Home");
-  if (moved) showToast(`You are now in ${to.name}`, to.spaces[space][0]);
+  leaveFirst(() => { // unsaved changes are asked about first
+    const other = to !== company, moved = other || space !== workspace;
+    company = to;
+    if (other) {
+      drawCompany();
+      loadedPages.clear(); // every page loads once more, for the new company
+    }
+    workspace = space;
+    drawWorkspaces();
+    fromNav = true; // a new breadcrumb: the pages before belong to the other company
+    goTo("Home");
+    if (moved) showToast(`You are now in ${to.name}`, to.spaces[space][0]);
+  });
 }
 
 /* ---------- The page ---------- */
@@ -34,6 +36,7 @@ const portalCard = (c) => `<li class="co-card"><img class="co-logo" src="${lette
     <div><h3>${esc(c.name)}<span class="co-tag">${c.role}</span></h3>${coFacts([["Audit ID", c.id], ["Fiscal year", c.year], ["Country", c.country], ["Contact person", c.contact], ["Access until", c.until], ["Waiting for an answer", c.open]])}</div>
     <p><button type="button" class="od-convert">Go to portal</button></p></li>`;
 function drawCompanies() {
+  drawWorkspaces();
   $("co-page").innerHTML = `<header><div><h2>My Organizations<span>${COMPANIES.length}</span></h2><p>Choose the organization you want to work in.</p></div><button type="button" class="primary" id="co-new">${icon("plus-inverse")}New Organization</button></header><ul>${COMPANIES.map(coCard).join("")}</ul>
     <header><div><h2>Audit Portal<span>${PORTALS.length}</span></h2><p>Companies you audit. You can view their books, but not change them.</p></div></header><ul>${PORTALS.map(portalCard).join("")}</ul>`;
 }

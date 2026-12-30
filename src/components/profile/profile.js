@@ -5,19 +5,17 @@ let workspace = 0;
 $("me-menu").innerHTML = ME_MENU.map(([label, img, badge]) => `
   <button type="button" class="me-item" data-me="${esc(label)}">${icon(img)}<span>${esc(label)}</span>${badge ? `<span class="me-badge">${esc(badge)}</span>` : ""}${icon("me-chevron")}</button>`).join("");
 
-function drawWorkspaces() {
-  $("me-spaces").innerHTML = company.spaces.map(([name, role], i) => `
-    <button type="button" class="me-space" role="radio" aria-checked="${i === workspace}" data-space="${i}">
-      <img src="${company.logo}" width="24" height="24" alt="" /><span><strong>${esc(name)}</strong><small>${esc(role)}</small></span><img class="me-check" src="assets/icons/me-check.svg" alt="" /></button>`).join("");
+function drawWorkspaces() { // every organization with its workspaces
+  $("me-spaces").innerHTML = COMPANIES.map((c) => `<h3>${esc(c.name)}</h3>${c.spaces.map(([name, role], i) => `
+    <button type="button" class="me-space" role="radio" aria-checked="${c === company && i === workspace}" data-space="${i}" data-org="${c.id}" aria-label="${esc(`${name}, ${c.name}`)}">
+      <img src="${c.logo}" width="24" height="24" alt="" /><span><strong>${esc(name)}</strong><small>${esc(role)}</small></span><img class="me-check" src="assets/icons/me-check.svg" alt="" /></button>`).join("")}`).join("");
 }
 drawWorkspaces();
 
 $("me").addEventListener("click", (e) => {
   const el = e.target.closest("[data-space]");
-  if (!el) return;
-  workspace = +el.dataset.space;
-  drawWorkspaces();
-  $("me-spaces").children[workspace].focus();
+  if (!el || el.getAttribute("aria-checked") === "true") return;
+  switchCompany(COMPANIES.find((c) => c.id === el.dataset.org), +el.dataset.space);
 });
 
 addOverlay("Your profile", {
