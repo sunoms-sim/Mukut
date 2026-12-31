@@ -51,7 +51,6 @@ const settingControl = (label, kind, value, now) => {
   if (kind === "button") return `<button type="button" class="set-btn">${esc(value)}</button>`;
   if (kind === "photo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace photo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove photo">Remove</button></div>';
   if (kind === "logo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace company logo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove company logo">Remove</button></div>';
-  if (kind === "pinned") return `<button type="button" class="oe-box" id="set-pinned" ${name}><span></span>${icon("oe-chevron")}</button>`;
   if (kind === "theme") return `<div class="set-themes" role="radiogroup" ${name}>${["Minimal", "Classic", "Cool"].map((t) => `<button type="button" role="radio" aria-checked="${t === (now ?? "Classic")}" data-value="${t}"><span class="set-look ${t.toLowerCase()}" aria-hidden="true"><i></i><i></i><i></i></span><span>${t}</span></button>`).join("")}</div>`;
   if (kind === "words") { // two lines: a name and what it means, or "Aa" in that size and the percentage
     const first = value.find(([, more]) => more === 14) ?? value[0];

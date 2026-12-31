@@ -6,7 +6,7 @@ const ICON_SIZES = {
   14: "add-filter ai-14 ai-avatar arrow-link cz-pin en-arrow en-card finding helpful mark-read not-helpful op-minus op-plus os-check os-ok os-open os-star os-warn page-next page-next-off page-prev-off regenerate remove select-chevron",
   12: "ai-small en-lock od-info open-link select-chevron-12 sort-down",
   18: "chat-send close-18 toast-ok",
-  20: "im-upload nav-ai nav-ai-active nav-alerts nav-alerts-active nav-apps nav-apps-active nav-home nav-home-default nav-quick-access nav-quick-access-active nav-quick-add nav-quick-add-active nav-report nav-report-active nav-search nav-search-active nav-settings nav-settings-active",
+  20: "im-upload nav-ai nav-ai-active nav-alerts nav-alerts-active nav-apps nav-apps-active nav-home nav-home-default nav-quick-add nav-quick-add-active nav-report nav-report-active nav-search nav-search-active nav-settings nav-settings-active",
 };
 const iconSize = Object.fromEntries(Object.entries(ICON_SIZES).flatMap(([size, names]) => names.split(" ").map((name) => [name, size])));
 const icon = (name) => `<img src="assets/icons/${name}.svg" width="${iconSize[name] || 16}" height="${iconSize[name] || 16}" alt="" />`;

@@ -42,13 +42,13 @@
 
   /* The menu and the panels: sheets from the bottom, over the page and under the tabs */
   .mb-shade, .scrim, .scrim.light { display: block; position: fixed; inset: 0 0 var(--mb-tabs); z-index: 1; background: #0f172966; }
-  .side, .drawer, #access, .quick { position: fixed; z-index: 2; inset: auto 0 var(--mb-tabs); width: auto; max-height: calc(100dvh - env(safe-area-inset-top) - var(--mb-top) - var(--mb-tabs)); margin: 0; border: 0; border-radius: 16px 16px 0 0; overflow: hidden; background: var(--bg); box-shadow: 0 -8px 32px #0f172929; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+  .side, .drawer, .quick { position: fixed; z-index: 2; inset: auto 0 var(--mb-tabs); width: auto; max-height: calc(100dvh - env(safe-area-inset-top) - var(--mb-top) - var(--mb-tabs)); margin: 0; border: 0; border-radius: 16px 16px 0 0; overflow: hidden; background: var(--bg); box-shadow: 0 -8px 32px #0f172929; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
   .side { padding: 0; }
   .side-closed .side, :is(.drawer, .quick)[hidden] { margin: 0; visibility: hidden; transform: translateY(calc(100% + 32px)); transition: transform .2s ease-in, visibility 0s .2s; }
   .side-closed .side > * { opacity: 1; }
   .side:has(> [data-view="Apps"]:not([hidden])) { height: calc(100dvh - env(safe-area-inset-top) - var(--mb-top) - var(--mb-tabs)); }
   :is(.side, .drawer, .quick)::before { content: ""; flex-shrink: 0; width: 36px; height: 4px; margin: 8px auto 4px; border-radius: 99px; background: var(--bg-icon); }
-  .side-head, .me-head, .al-head, .qa-head, .quick-head { height: 44px; margin: 0; padding: 4px var(--pad) 8px calc(var(--pad) + 4px); border: 0; background: none; touch-action: none; cursor: default; }
+  .side-head, .me-head, .al-head, .quick-head { height: 44px; margin: 0; padding: 4px var(--pad) 8px calc(var(--pad) + 4px); border: 0; background: none; touch-action: none; cursor: default; }
   .me-head { height: 56px; }
   .side-head::after { left: 0; right: 0; top: 43px; }
   .side-title { display: block; flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
@@ -58,10 +58,9 @@
   .side > [data-view]:not([hidden]) { flex: 0 1 auto; margin: 0; padding: 0 calc(var(--pad) - 4px) 32px; }
   .side > [data-view="Apps"]:not([hidden]) { flex: 1; padding: 4px calc(var(--pad) - 4px) 0; }
   #app-list { margin: 0 calc(4px - var(--pad)); padding: 0 calc(var(--pad) - 4px) 32px; }
-  .qa-body { padding: 8px calc(var(--pad) - 4px) 32px !important; }
   .me-menu, .me-spaces, .me-foot { padding: 8px calc(var(--pad) - 4px); }
   .al-body, .quick-body { padding: 16px var(--pad) 32px; }
-  .drawer > :is(.qa-body, .me-body, .al-body) { flex: 0 1 auto; min-height: 0; overflow-y: auto; } /* as tall as what is in it */
+  .drawer > :is(.me-body, .al-body) { flex: 0 1 auto; min-height: 0; overflow-y: auto; } /* as tall as what is in it */
   .ap-find input { font-size: 16px; } /* smaller, and an iPhone zooms in on the page */
   .al-tabs { padding-left: var(--pad); }
   .quick-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }

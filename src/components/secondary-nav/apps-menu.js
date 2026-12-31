@@ -1,4 +1,4 @@
-// Secondary nav in Apps: every app and its pages, with a search box and the Quick Access stars.
+// Secondary nav in Apps: every app and its pages, with a search box.
 const APPS = [
   [["Accounting", "journal", ["Chart of accounts", "Journal entries", "Bank reconciliation", "Financial statements"]], ["Expenses", "expense", ["Expense claims", "Reimbursements", "Advances", "Expense categories"]],
     ["Tax", "app-tax", ["VAT returns", "Withholding tax", "Tax rates", "Challans"]], ["Fixed assets", "rep-assets", ["Asset register", "Depreciation", "Asset transfers", "Disposals"]]],
@@ -18,20 +18,8 @@ const openApps = new Set();
 $("app-list").innerHTML = APPS.map((apps) => `<div class="ap-group">${apps.map(([name, img, pages]) => `
   <div class="ap-app" data-app-box="${esc(name)}">
     <button type="button" class="side-item" data-app="${esc(name)}" aria-expanded="false">${sideIcon(img)}<span class="row-label">${esc(name)}</span>${icon("chevron-right")}</button>
-    <button type="button" class="ap-star" data-star="${esc(name)}"></button>
     <div class="ap-pages"><div>${pages.map((p) => `<button type="button" class="side-item" data-app-page="${pageSlug(p)}"><span class="row-label">${esc(p)}</span></button>`).join("")}</div></div>
   </div>`).join("")}</div>`).join("") + '<p class="ap-none" id="app-none" role="status" hidden></p>';
-
-// A filled star: the app is in Quick Access
-function paintStars() {
-  for (const button of document.querySelectorAll("[data-star]")) {
-    const on = quickApps.includes(button.dataset.star), what = on ? "Remove from Quick Access" : "Add to Quick Access";
-    button.innerHTML = icon(on ? "star" : "star-line");
-    button.title = what;
-    button.setAttribute("aria-label", `${button.dataset.star}: ${what}`);
-  }
-}
-paintStars();
 
 // Applies the search box and the open apps to the list. While searching, apps with a matching page open by themselves.
 function updateApps() {
@@ -55,9 +43,8 @@ function openOnly(app) {
 }
 $("app-find").addEventListener("input", updateApps);
 $("app-list").addEventListener("click", (e) => {
-  const { star, app, appPage } = e.target.closest("button")?.dataset ?? {};
-  if (star) toggleQuickApp(star);
-  else if (app) {
+  const { app, appPage } = e.target.closest("button")?.dataset ?? {};
+  if (app) {
     if (!openApps.delete(app)) {
       openApps.add(app);
       if (openApps.size > 2) openApps.delete([...openApps].find((a) => a !== APP_PAGES[shownPage]?.app));

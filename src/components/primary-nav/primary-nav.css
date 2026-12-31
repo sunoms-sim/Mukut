@@ -5,7 +5,6 @@
 .rail-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .rail-spacer { flex: 1; min-height: 12px; }
 .rail-item { position: relative; width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; transition: background-color .18s; }
-.rail-gap { margin-top: 16px; }
 .rail-item img { transition: transform .2s cubic-bezier(.2, .8, .2, 1), filter .18s; }
 .rail-item:not(.active):hover { background: var(--tile, #e6e9ec); }
 .rail-item:not(.active):hover img { filter: var(--rail-hover, brightness(.7)); }

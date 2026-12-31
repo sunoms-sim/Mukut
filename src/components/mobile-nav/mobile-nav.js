@@ -63,7 +63,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("mb-s
 matchMedia("(max-width: 760px)").addEventListener("change", (e) => { showOverlay(null); setSidebar(!e.matches, false); showView(currentView); $("side").classList.remove("nothing-chosen"); drawReports(); }); // a tablet that is turned
 
 // Pull a sheet down by its top to close it
-for (const head of document.querySelectorAll(".side-head, .me-head, .al-head, .qa-head, .quick-head")) {
+for (const head of document.querySelectorAll(".side-head, .me-head, .al-head, .quick-head")) {
   const sheet = head.parentElement;
   let from = null;
   const end = (e) => {

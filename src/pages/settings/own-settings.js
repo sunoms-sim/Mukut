@@ -7,7 +7,6 @@ const PERSONAL = [
     ["Density", "select", ["Default", "Compact", "Comfortable"], "How much room there is between rows. Compact fits more on the screen."]]],
   ["Home & navigation", [
     ["Start page", "select", ["Home", "Dashboard", "My approvals", "SIM AI", "Purchase orders"], "The page that opens after you sign in."],
-    ["Pinned apps", "pinned", "", "The apps in your Quick Access. Open it to add or remove some."],
     ["Show recent items in the side menu", "switch", true, "Your latest chats and records, under the menu of each page."],
     ["Collapse side menu by default", "switch", false, "Starts with the side menu closed, so pages have more room. You can still open it at any time."]]],
   ["Language & formats", [
@@ -79,12 +78,7 @@ function drawOwn(chosen) {
   newPhoto = null;
   if (OWN_PAGES[ownPage].draw) return OWN_PAGES[ownPage].draw(ownSub);
   $("ps-page").innerHTML = `<h2>${ownPage}</h2><p>${OWN_PAGES[ownPage].about}</p>${settingBoxes(OWN_PAGES[ownPage].sections, chosen)}`;
-  drawPinned();
   window.applyLook?.(); // base/appearance.js
-}
-function drawPinned() { // called by Quick Access too
-  const box = $("set-pinned");
-  if (box) box.querySelector("span").textContent = `${quickApps.length} app${quickApps.length === 1 ? "" : "s"} pinned`;
 }
 function readOwn() {
   const chosen = {};
@@ -95,7 +89,6 @@ function readOwn() {
   return chosen;
 }
 $("ps-page").addEventListener("click", (e) => {
-  if (e.target.closest("#set-pinned")) return showOverlay("Quick Access");
   const button = e.target.closest(".set-btn"), row = button?.closest(".set-row")?.dataset.set;
   if (row === "Photo") return button.matches(".plain") ? setPhoto("") : photoFile.click();
   if (row === "Password") return changePassword(button);
