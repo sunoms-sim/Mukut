@@ -14,7 +14,7 @@
   :is(.view-setting, .view-integrations) .side > * { opacity: 1; }
   :is(.view-setting, .view-integrations) .collapse { visibility: hidden; } /* keeps the menu in the same place */
 }
-.side-head { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding-left: 4px; margin-bottom: 22px; }
+.side-head { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding-left: 8px; margin-bottom: 22px; }
 .side-head strong { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
 /* A line in step with the page header's, once the menu has scrolled under it */
 .side-head::after { content: ""; position: absolute; z-index: 1; left: -12px; right: -13px; top: 45px; height: 1px; background: var(--line); opacity: 0; transition: opacity .15s; }

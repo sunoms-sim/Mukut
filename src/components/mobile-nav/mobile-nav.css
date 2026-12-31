@@ -3,7 +3,7 @@
 @media (max-width: 760px) {
   :root { --mb-top: 56px; --mb-tabs: calc(64px + max(0px, env(safe-area-inset-bottom) - 12px)); --pad: 20px; /* the room at the sides */ }
   body { flex-direction: column; height: 100dvh; padding-top: env(safe-area-inset-top); }
-  .rail, .expand, .side-head :is(img[data-company-logo], strong), .greet-mark { display: none; }
+  .rail, .expand, .side-head strong, .greet-mark { display: none; }
   .page { min-height: 0; }
 
   /* The bar at the top */
