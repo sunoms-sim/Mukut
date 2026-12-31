@@ -19,8 +19,11 @@
 .dark :where(img:is([src*="-off."], [src*="/chat-send"])) { filter: brightness(.52); } /* cannot be used now */
 .dark .oa-start button img { filter: brightness(0) invert(1); opacity: 1; }
 .dark .ap-icon.ap-icon.ap-icon { background: #fff; }
-/* Primary nav: white tiles with the sign cut out of them (the files are 70% see-through, the shadows fill them), and the open one on a raised tile */
-.dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]) { filter: var(--icon-solid); }
+/* In both navs: 100% for the open page (and under the mouse), 70% for the others */
+.dark .side .side-item > :is(.ap-icon, img) { opacity: .7; }
+.dark .side :is(.side-item:is(:hover, .active), .ap-app.open > .side-item) > :is(.ap-icon, img) { opacity: 1; }
+/* Primary nav: white tiles with the sign cut out of them, and the open one on a raised tile. The files of the others are 70% already; the shadows fill that up under the mouse */
+.dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]) { filter: brightness(0) invert(1); }
 .dark .rail-mark { background: #333; box-shadow: 0 0 0 1px #ffffff14, 0 2px 6px #0006; }
 .dark :is(.rail-mark, .side-item.active)::before { background: var(--ink); }
 .dark .rail-item.active .badge { box-shadow: 0 0 0 2px #333; }
