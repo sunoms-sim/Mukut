@@ -27,12 +27,19 @@ function setPrompt(text) {
 }
 
 function newChat() {
+  temporary = false;
   goTo("SIM AI");
   setPrompt("");
 }
 $("page-action").parentElement.addEventListener("click", () => {
   if (currentView !== "SIM AI") return;
-  if (openPage) AI_PAGES[openPage].onAction(); else newChat();
+  if (openPage) AI_PAGES[openPage].onAction();
+  else { // Temporary chat: on for a new chat, or off again
+    const on = !(chat ? chat.temporary : temporary);
+    temporary = on;
+    goTo("SIM AI");
+    $("prompt").focus({ preventScroll: true });
+  }
 });
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-new-chat], [data-insight], [data-chat]");

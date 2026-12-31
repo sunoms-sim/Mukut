@@ -2,7 +2,7 @@
 const railButton = (label) => document.querySelector(`.rail button[aria-label="${label}"]`);
 const VIEWS = {
   Home: { hash: "", title: "Overview", action: "Customize", icon: "nav-home-default", activeIcon: "nav-home" },
-  "SIM AI": { hash: "#ai", title: "New chat", action: "New chat", icon: "nav-ai", activeIcon: "nav-ai-active" },
+  "SIM AI": { hash: "#ai", title: "New chat", action: "Temporary chat", icon: "nav-ai", activeIcon: "nav-ai-active" },
   Apps: { hash: "#apps", title: "Chart of accounts", action: "Add", icon: "nav-apps", activeIcon: "nav-apps-active" },
   Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
   Integrations: { hash: "#integrations", title: "Explore integrations", action: "Request an integration" }, // opened from the profile menu, so it has no icon in the rail
@@ -50,6 +50,13 @@ function paintRail(panel) {
   window.drawPhoneBars?.();
 }
 
+// The main button of the page header as a secondary one, with another icon, or pressed (true or false) when it turns something on
+function quietAction(quiet, img = "plus-inverse", pressed = null) {
+  const button = $("page-primary");
+  button.classList.toggle("quiet", quiet);
+  button.querySelector("img").src = `assets/icons/${img}.svg`;
+  if (pressed === null) button.removeAttribute("aria-pressed"); else button.setAttribute("aria-pressed", pressed);
+}
 function showView(label) {
   const view = VIEWS[label], changed = label !== currentView, side = $("side").getAttribute("aria-label");
   currentView = label;
@@ -62,6 +69,7 @@ function showView(label) {
   $("page-title").textContent = view.title;
   $("page-action").textContent = view.action;
   $("page-primary").hidden = !view.action;
+  quietAction(label === "Home");
   $("side").setAttribute("aria-label", menuView());
   paintRail(openOverlay);
   if (side !== menuView()) {

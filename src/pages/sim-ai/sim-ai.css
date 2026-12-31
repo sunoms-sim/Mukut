@@ -11,6 +11,8 @@
 .insight-text strong { font-size: 16px; font-weight: 600; line-height: 24px; }
 .insight-text span { font-size: 12px; line-height: 16px; color: var(--text-3); }
 .insight-action { display: flex; align-items: center; gap: 4px; font-weight: 500; color: var(--link); }
+.temp-note { margin-top: -24px; text-align: center; color: var(--text-3); }
 @media (max-width: 760px) {
+  .temp-note { order: 1; margin-top: -16px; text-align: left; }
   .insights { grid-template-columns: 1fr; }
 }

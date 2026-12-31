@@ -3,11 +3,11 @@
 .page-head h1 { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
 .primary { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 4px; background: var(--brand); color: #fff; font-weight: 600; box-shadow: 0 1px 2px #0f12141f; }
 .primary:hover { background: var(--brand-2); }
-@media (min-width: 761px) { /* Customize on Overview and Dashboard is a secondary button (on phones it is one already, mobile-nav.css) */
-  .view-home .page-head .primary { padding: 9px 15px; border: 1px solid var(--edge); background: var(--bg); color: inherit; box-shadow: none; }
-  .view-home .page-head .primary:hover { background: var(--bg-2); }
-  .view-home .page-head .primary img { filter: var(--icon-strong, brightness(0) opacity(.9)); }
-}
+/* A secondary button: Customize on Overview and Dashboard, Temporary chat in SIM AI (which stays pressed while it is on) */
+.page-head .primary.quiet { padding: 9px 15px; border: 1px solid var(--edge); background: var(--bg); color: inherit; box-shadow: none; }
+.page-head .primary.quiet:hover, .page-head .quiet[aria-pressed="true"] { background: var(--bg-2); }
+.page-head .quiet[aria-pressed="true"] { border-color: var(--ink); }
+.page-head .primary.quiet img { filter: var(--icon-strong, brightness(0) opacity(.9)); }
 .view-ai .page-head { border-bottom-color: transparent; }
 .in-chat .page-head { border-bottom-color: var(--line); }
 .page-head .set-ai { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px 0 12px; border: 1px solid var(--bg-icon); border-radius: 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--ink); transition: background-color .15s, border-color .15s; }

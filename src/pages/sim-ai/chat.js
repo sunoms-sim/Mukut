@@ -7,6 +7,8 @@ const scroller = document.querySelector(".body");
 const mainChat = { scroller, form: $("chat"), input: $("prompt"), reply: null, shown: () => chat };
 const promptBox = chatBox($("chat"), { send: (asked) => sendMessage(asked), note: (text) => showNote(text), tools: true });
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+let temporary = false; // the next new chat is not listed, and deleted once it is left
+const TEMPORARY = "This chat won’t show in Recent, and is deleted when you leave it.";
 const DISCLAIMER = "SIM AI can make mistakes. Check important figures before you act.";
 const clock = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
@@ -155,7 +157,9 @@ function openChat(id, detail) {
   const next = (id && chats[id]) || null, changed = next !== chat || (id && AI_PAGES[id] ? id : null) !== openPage;
   if (changed) { if (chat) chat.draft = kept; else newDraft = kept; }
   if (next !== chat) stopReply();
+  if (chat?.temporary && next !== chat) { chat.el.remove(); delete chats[chat.id]; }
   chat = next;
+  if (id || currentView !== "SIM AI") temporary = false;
   openPage = id && AI_PAGES[id] ? id : null;
   const page = AI_PAGES[openPage], inside = Boolean(chat || page);
   document.body.classList.toggle("in-chat", inside);
@@ -163,13 +167,16 @@ function openChat(id, detail) {
   $("chat-start").hidden = inside || !["Home", "SIM AI"].includes(currentView);
   if (currentView === "SIM AI") {
     document.querySelector(".suggested").hidden = inside;
-    $("page-title").textContent = page ? page.title : VIEWS["SIM AI"].title;
+    const now = Boolean(chat ? chat.temporary : temporary);
+    $("page-title").textContent = page ? page.title : now ? "Temporary chat" : VIEWS["SIM AI"].title;
     $("page-action").textContent = page ? page.action : VIEWS["SIM AI"].action;
+    if (!page) quietAction(true, "temp-chat", now);
   }
+  $("temp-note").hidden = !temporary;
   if (chat) $("composer").prepend($("chat-wrap"));
   else $("chat-start").insertBefore($("chat-wrap"), $("chat-note"));
   showChatTag();
-  $("composer-note").textContent = DISCLAIMER;
+  showNote("");
   if (chat && chat.el.parentElement !== $("threads")) $("threads").append(chat.el); // it was in the side panel in Apps
   for (const c of Object.values(chats)) if (c.el.parentElement === $("threads")) c.el.hidden = c !== chat;
   if (window.openAiPage) openAiPage(openPage, detail); // it loads later and opens itself the first time
@@ -196,8 +203,8 @@ for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) document.a
 // A new conversation, listed first under Recent
 function startChat(question, { record = null, tag = "" } = {}) {
   const id = `chat-${++chatCount}`;
-  $("ai-recent").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(question)}</span></button>`);
-  return Object.assign(makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`), { record, tag });
+  if (!temporary) $("ai-recent").insertAdjacentHTML("afterbegin", `<button type="button" class="side-item" data-chat="${id}"><span class="row-label">${esc(question)}</span></button>`);
+  return Object.assign(makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`), { record, tag, temporary });
 }
 // The demo answer, with a link to the order when the chat started from one
 const answerFor = (c, asked) => window.guideAnswer?.(asked.text) ?? (featureOf(asked.marks) ? featureAnswer(featureOf(asked.marks), asked) : { ...demoReply, open: c.record });
@@ -219,7 +226,7 @@ function sendMessage(said) { // a text, or what the chat box gave
 // A short message near the chat box
 function showNote(text) {
   $("chat-note").textContent = text;
-  $("composer-note").textContent = text || DISCLAIMER;
+  $("composer-note").textContent = text || (chat?.temporary ? `${TEMPORARY} ${DISCLAIMER}` : DISCLAIMER);
   clearTimeout(noteTimer);
   if (text) noteTimer = setTimeout(() => showNote(""), 5000);
 }
