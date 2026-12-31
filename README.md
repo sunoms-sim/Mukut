@@ -30,6 +30,7 @@ src/
     customization-panel/  Columns panel
     ai-panel/           SIM AI beside a list or an order
     chat-box/  form/  menu/  toast/  skeleton/
+    ask-selection/  Ask AI, shown when text is selected anywhere
     search/  quick-add/  alerts/  profile/
     overlay/            Opens and closes those panels
   pages/              One folder per area in the primary nav

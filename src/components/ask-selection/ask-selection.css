@@ -1,0 +1,7 @@
+/* Ask AI, beside text that is selected on a page */
+.ask-sel { position: fixed; z-index: 5; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); box-shadow: 0 1px 2px #0f12141a, 0 8px 24px #0f121429; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; color: var(--ink); cursor: pointer; animation: ask-in .24s cubic-bezier(.22, 1, .36, 1); }
+.ask-sel:hover { background: var(--bg-2); border-color: var(--edge); }
+@keyframes ask-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) { .ask-sel { animation: none; } }
+@media (hover: none) { .ask-sel { height: 40px; padding: 0 16px 0 12px; font-size: 14px; } }
+@media print { .ask-sel { display: none; } }

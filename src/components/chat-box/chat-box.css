@@ -39,6 +39,12 @@
 .cb-file > [data-cb-off]:hover { background: var(--bg-3); }
 .cb-project { background: var(--bg-2); }
 .cb-project span { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 6px 4px 10px; font-size: 12px; font-weight: 500; line-height: 16px; }
+/* Text selected on a page, to ask about */
+.cb-quote:not([hidden]) { display: flex; align-items: flex-start; gap: 8px; }
+.cb-quote p, .cb-quoted { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-left: 10px; border-left: 2px solid var(--ink); font-size: 12px; line-height: 18px; color: var(--text-2); overflow-wrap: anywhere; }
+.cb-quote button { flex-shrink: 0; width: 24px; height: 24px; display: grid; place-items: center; margin-top: -3px; border-radius: 4px; }
+.cb-quote button:hover { background: var(--bg-3); }
+.asked .cb-quoted { flex: none; max-width: 100%; -webkit-line-clamp: 3; }
 .cb-drop { position: absolute; inset: 0; z-index: 1; display: none; place-items: center; border: 1px dashed var(--brand); border-radius: 3px; background: var(--veil, #f3f6f8f2); font-weight: 500; color: var(--ink); }
 .chat-box.drop .cb-drop { display: grid; }
 .asked { align-self: flex-end; max-width: min(592px, 90%); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }

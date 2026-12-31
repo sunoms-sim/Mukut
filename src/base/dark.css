@@ -8,7 +8,7 @@
   --tile: #2b2b2b; --press: #3d3d3d; --veil: #212121f2; --shade: #000000a6; --shade-light: #00000080; --fade: #0008;
   --icon-strong: brightness(0) invert(1); --icon-off: brightness(0) invert(1); --rail-hover: var(--icon-solid); --icon-solid: brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff);
 }
-.dark :is(.search, .side-menu, .fp, .drawer, .quick, .toast, .pg) { --bg: #212121; --bg-2: #2b2b2b; --bg-3: #363636; --bg-icon: #404040; --hover: #272727; --tint: #303030; --line: #363636; --edge: #505050; }
+.dark :is(.search, .side-menu, .fp, .drawer, .quick, .toast, .pg, .ask-sel) { --bg: #212121; --bg-2: #2b2b2b; --bg-3: #363636; --bg-icon: #404040; --hover: #272727; --tint: #303030; --line: #363636; --edge: #505050; }
 .dark dialog:not(.pg) { box-shadow: 0 0 0 1px var(--bg-icon), 0 12px 32px #000; } /* a thin edge, because a shadow does not show on black */
 .dark :is(.rail, .mb-tabs) { background: #141414; }
 .dark .badge { box-shadow: 0 0 0 2px #141414; }
