@@ -25,13 +25,6 @@
 .li-agree { margin-top: 16px; font-size: 12px; line-height: 16px; color: var(--text-3); }
 .li-agree button { color: var(--link); }
 .li-agree button:hover { text-decoration: underline; }
-.li-choices { display: flex; flex-direction: column; margin: 0 -8px; padding: 0; list-style: none; }
-.li-choices button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 8px; border-radius: 4px; }
-.li-choices button:hover { background: var(--bg-2); }
-.li-choices span { flex: 1; min-width: 0; }
-.li-choices b { display: block; font-weight: 500; line-height: 20px; }
-.li-choices small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-3); }
-.li-choices img { transform: rotate(-90deg); }
 .li-card > :is(.primary, .od-convert) { height: 40px; justify-content: center; align-items: center; }
 .li-card > .primary { margin-top: 24px; }
 .li-card > .od-convert { display: flex; gap: 10px; font-weight: 500; }

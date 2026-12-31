@@ -11,7 +11,7 @@ const loginLink = (text, step, more = "") => `<button type="button" class="li-li
 const backToLogin = loginLink("Back to sign in", "email", "li-back");
 const LOGIN_STEPS = {
   email: () => `<h1>Sign in</h1>${emailField()}
-    ${loginLink("Can’t access your account?", "help")}
+    ${loginLink("Can’t access your account?", "forgot")}
     ${loginButton("Next")}
     <p class="li-or">OR</p>
     <button type="button" class="od-convert" data-li-with><img src="assets/images/integrations/google.png" width="18" height="18" style="object-fit: none" alt="" />Sign in with Google</button>
@@ -22,12 +22,6 @@ const LOGIN_STEPS = {
     ${passwordField("Password", "Enter your password")}
     ${loginLink("Forgot password?", "forgot")}
     ${loginButton("Sign in")}`,
-  help: () => `<h1>Can’t access your account?</h1><p class="li-text">Tell us what happened.</p>
-    <ul class="li-choices">${[["forgot", "I forgot my password", "Get a code by email and choose a new one"], ["lost", "I don’t know which email I used", "Find out who can tell you"], ["locked", "My account is locked", "Too many wrong passwords"]]
-      .map(([step, name, about]) => `<li><button type="button" data-li-step="${step}"><span><b>${name}</b><small>${about}</small></span>${icon("chevron-down")}</button></li>`).join("")}</ul>${backToLogin}`,
-  lost: () => `<h1>Find your email</h1><p class="li-text">Ask an admin of your organization. They can see the email of everyone who has access, and can change yours.</p>${loginLink("Back", "help")}`,
-  locked: () => `<h1>Your account is locked</h1><p class="li-text">After five wrong passwords an account is locked for 30 minutes. You can wait, or choose a new password to open it now.</p>
-    <button type="button" class="primary" data-li-step="forgot">Choose a new password</button>${backToLogin}`,
   forgot: () => `<h1>Reset your password</h1><p class="li-text">We send a 6-digit code to your email.</p>${emailField()}${loginButton("Send code")}${backToLogin}`,
   code: () => `<h1>Check your email</h1><p class="li-text">Enter the 6-digit code we sent to <b>${esc(loginEmail)}</b>.</p>
     ${loginField("Code", "li-code", loginInput("li-code", "text", "000000", 'inputmode="numeric" '))}
