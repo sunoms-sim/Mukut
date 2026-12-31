@@ -18,6 +18,7 @@ function showOverlay(name) {
   $("scrim").hidden = !name;
   $("scrim").classList.toggle("light", Boolean(name && overlays[name].light));
   $("side").inert = document.querySelector(".page").inert = Boolean(name);
+  window.markExpand?.();
   if (name) overlays[name].onOpen();
 }
 

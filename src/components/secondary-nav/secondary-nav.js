@@ -4,11 +4,14 @@ const SIDE_HOME = [["Overview", "overview", true], ["Dashboard", "dashboard"], [
 $("side-home").innerHTML = SIDE_HOME.map(([label, img, active]) => `
   <button type="button" class="side-item${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${sideIcon(img)}<span>${esc(label)}</span></button>`).join("");
 
-// The M in the Primary nav opens the sidebar again. It is only a logo while the sidebar is open, and on pages that have none or always show it.
+// The M in the Primary nav. On Home, Apps, SIM AI and Report it opens the collapsed sidebar, and is only a logo while that is open.
+// Everywhere else (Setting, the profile menu's pages, an open panel such as Search) it goes to Home. Its icon under the mouse shows which.
+let markDoes = "";
 function markExpand() {
-  const can = document.body.classList.contains("side-closed") && !document.body.matches(".view-own, .view-setting, .view-integrations");
-  $("expand").disabled = !can;
-  $("expand").setAttribute("aria-label", can ? "Open side menu" : "Mukut");
+  markDoes = openOverlay || !["Home", "Apps", "SIM AI", "Report"].includes(currentView) ? "home" : document.body.classList.contains("side-closed") ? "open" : "";
+  $("expand").disabled = !markDoes;
+  $("expand").setAttribute("aria-label", { home: "Go to Overview", open: "Open side menu", "": "Mukut" }[markDoes]);
+  if (markDoes) $("expand").querySelector("img").src = `assets/icons/${markDoes === "home" ? "overview" : "sidebar"}.svg`;
 }
 function setSidebar(open, moveFocus = true) {
   document.body.classList.toggle("side-closed", !open);
@@ -17,7 +20,7 @@ function setSidebar(open, moveFocus = true) {
   if (moveFocus) $(open ? "collapse" : "expand").focus({ preventScroll: true });
 }
 $("collapse").addEventListener("click", () => setSidebar(false));
-$("expand").addEventListener("click", () => setSidebar(true));
+$("expand").addEventListener("click", () => (markDoes === "home" ? railButton("Home").click() : setSidebar(true)));
 
 // On phones the sidebar covers the page, so start with it closed.
 if (onPhone()) {

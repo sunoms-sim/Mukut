@@ -1,4 +1,4 @@
-/* Primary nav: the icon rail on the far left. On top the M of Mukut; while the Secondary nav is collapsed it opens that again, and shows so under the mouse */
+/* Primary nav: the icon rail on the far left. On top the M of Mukut, which opens the Secondary nav or goes to Home (secondary-nav.js) and shows so under the mouse */
 .rail { position: relative; z-index: 2; flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; padding: 12px 0 14px; background: var(--bg-2); border-right: 1px solid var(--line); }
 .rail-logo { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; margin-bottom: 12px; font-size: 20px; font-weight: 700; line-height: normal; }
 .rail-logo span { background: linear-gradient(#09b5ff, #2427ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
