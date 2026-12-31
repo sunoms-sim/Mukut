@@ -46,7 +46,7 @@ function moveTrail({ fresh, kept } = {}) {
     $("page-title").textContent = `${name[0].toUpperCase()}${name.slice(1)} entry`;
     document.title = `${$("page-title").textContent} · Mukut`;
   }
-  history.replaceState({ trail }, "");
+  history.replaceState({ trail, signedIn }, "");
   drawTrail();
 }
 

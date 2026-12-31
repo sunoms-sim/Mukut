@@ -37,6 +37,7 @@ src/
     sim-ai/             New chat, conversations, Scheduled tasks, Prompt library
     apps/               Lists, order details, edit, entry, side panels, print
     reports/            Standard reports, Profit & loss, Gross profit, Custom reports and their builder, AI report builder, favorites and scheduling
+    login/                Sign in: the first page of the site, and where Log out goes
     companies/            My Organizations: switch, add or leave one (from the profile menu)
     integrations/         Explore, connect and manage integrations (from the profile menu)
     settings/

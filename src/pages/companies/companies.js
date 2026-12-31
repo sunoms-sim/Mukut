@@ -69,7 +69,7 @@ $("me").addEventListener("click", (e) => { if (e.target.closest('[data-me="Manag
 let companiesFrom = null; // the page it was opened from: the M goes back there
 $("co-home").addEventListener("click", () => (companiesFrom === null ? goTo("Home") : openCrumb({ hash: companiesFrom })));
 
-$("co-me").addEventListener("click", (e) => popMenu($("co-me"), "Your account", [["out", "Log out", "danger"]], () => $("co-me").focus({ preventScroll: true, focusVisible: false }), e.detail === 0));
+$("co-me").addEventListener("click", (e) => popMenu($("co-me"), "Your account", [["out", "Log out", "danger"]], signOut, e.detail === 0));
 
 /* ---------- New organization ---------- */
 const COMPANY_PLACES = { Bangladesh: "BDT · ৳", India: "INR · ₹", "United Arab Emirates": "AED · د.إ", "United Kingdom": "GBP · £", "United States": "USD · $" };

@@ -1,0 +1,43 @@
+/* Sign in: a page of its own */
+.view-login > :is(.rail, .side, .page, .mb-top, .mb-tabs) { display: none; }
+.li { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 32px; overflow: hidden auto; background: var(--bg-2); }
+/* The background: a disc with wide bands of light behind it */
+.li::before, .li::after { content: ""; position: fixed; z-index: -1; pointer-events: none; }
+.li::before { left: -20vw; top: calc(50vh - 210px); width: 140vw; height: 420px; transform: rotate(-28deg); background: repeating-linear-gradient(#fff, #e6e9ed 105px); -webkit-mask: linear-gradient(90deg, #000 30%, transparent 85%); mask: linear-gradient(90deg, #000 30%, transparent 85%); opacity: .8; }
+.li::after { left: calc(50vw - min(80vh, 44vw)); top: 12vh; width: min(76vh, 42vw); aspect-ratio: 1; border-radius: 50%; background: var(--bg-2); box-shadow: 24px 40px 64px #30485829, -24px -24px 64px #fff; }
+.li header { align-self: stretch; flex-shrink: 0; display: flex; align-items: center; height: 64px; padding: 0 24px; }
+.li header .rail-logo { margin: 0 4px 0 -8px; }
+.li header strong { font-size: 18px; font-weight: 600; line-height: 26px; }
+.li-card { flex-shrink: 0; display: flex; flex-direction: column; width: min(420px, calc(100% - 32px)); padding: 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); box-shadow: 0 8px 32px #0f172914; }
+.li h1 { margin-bottom: 24px; font-size: 24px; font-weight: 600; line-height: 32px; }
+.li-field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-2); }
+.li-field .oe-box.bad { border-color: var(--error); background: #fdf0f0; outline-color: var(--error); }
+.li-error { margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--error); }
+.li-error:empty { display: none; }
+.li-link { align-self: flex-start; font-size: 12px; line-height: 16px; color: var(--link); }
+.li-link:hover { text-decoration: underline; }
+.li-field + .li-link { margin-top: 12px; }
+.li-card > :is(.primary, .od-convert) { height: 40px; justify-content: center; align-items: center; }
+.li-card > .primary { margin-top: 24px; }
+.li-card > .od-convert { display: flex; gap: 10px; font-weight: 500; }
+.li-card > .od-convert:hover { background: var(--bg-2); }
+.li-card > .od-convert + .od-convert { margin-top: 12px; }
+.li-or { display: flex; align-items: center; gap: 14px; margin: 24px 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.li-or::before, .li-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.li-new { margin-top: 24px; color: var(--text-2); }
+.li-new .li-link { font-size: 14px; line-height: 20px; }
+.li-as { display: flex; align-items: center; gap: 12px; margin: -16px 0 24px; color: var(--text-2); }
+.li-as span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li-as .li-link { flex-shrink: 0; align-self: center; }
+.li-secret { position: relative; display: block; }
+.li-secret .oe-box { padding-right: 56px; }
+.li-secret .li-link { position: absolute; right: 12px; top: 12px; }
+.li footer { flex-shrink: 0; padding: 0 16px 24px; text-align: center; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.li footer p + p { margin-top: 8px; }
+.li footer button { color: var(--link); }
+.li footer button:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .li-card { padding: 24px; }
+  .li-card .oe-box { font-size: 16px; }
+  .li::after { left: -30vw; top: 16vh; width: 110vw; }
+}

@@ -7,9 +7,13 @@ const VIEWS = {
   Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
   Integrations: { hash: "#integrations", title: "Explore integrations", action: "Request an integration" }, // opened from the profile menu, so it has no icon in the rail
   Companies: { hash: "#companies", title: "My Organizations", action: "" }, // Manage in the profile menu
+  Login: { hash: "#login", title: "Sign in", action: "" }, // pages/login
   Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
 };
 let currentView = "Home";
+// The site opens with the sign-in page. A refresh, and a link to one of its pages, go straight on.
+if (!location.hash && !history.state?.signedIn) history.replaceState(null, "", "#login");
+let signedIn = location.hash !== "#login";
 
 // A page opened from Shortcuts keeps the Home menu beside it. Its address starts with #home: #home/apps/purchase-orders is #apps/purchase-orders inside Home.
 const inHome = () => location.hash.startsWith("#home/");
@@ -89,6 +93,8 @@ function leaveFirst(run) {
   });
 }
 function syncView(move) {
+  if (!signedIn) history.replaceState(null, "", "#login"); // Back after logging out
+  signedIn = location.hash !== "#login";
   window.leaveTrail?.();
   shownHash = location.hash;
   const [page, sub, detail] = route();
@@ -102,6 +108,7 @@ function syncView(move) {
   if (window.openReport) openReport(page === "#report" ? sub : "");
   if (window.openIntegrations) openIntegrations(page === "#integrations" ? sub ?? "" : null);
   if (window.openCompanies) openCompanies(page === "#companies");
+  window.openLogin?.(page === "#login");
   if (window.markShortcut) markShortcut();
   window.moveTrail?.(move);
   if (onPhone()) setSidebar(false, false); // a choice in the menu closes it
