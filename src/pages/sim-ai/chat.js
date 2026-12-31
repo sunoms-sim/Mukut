@@ -200,7 +200,7 @@ function startChat(question, { record = null, tag = "" } = {}) {
   return Object.assign(makeChat(id, question, `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`), { record, tag });
 }
 // The demo answer, with a link to the order when the chat started from one
-const answerFor = (c, asked) => (featureOf(asked.marks) ? featureAnswer(featureOf(asked.marks), asked) : { ...demoReply, open: c.record });
+const answerFor = (c, asked) => window.guideAnswer?.(asked.text) ?? (featureOf(asked.marks) ? featureAnswer(featureOf(asked.marks), asked) : { ...demoReply, open: c.record });
 const titleOf = ({ text, files = [] }) => text.trim() || files[0]?.name || "";
 function sendMessage(said) { // a text, or what the chat box gave
   const asked = typeof said === "string" ? { text: said } : said, title = titleOf(asked);

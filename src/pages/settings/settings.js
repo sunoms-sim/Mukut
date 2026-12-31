@@ -49,6 +49,7 @@ const settingControl = (label, kind, value, now) => {
   }
   if (kind === "switch") return `<button type="button" class="switch" role="switch" aria-checked="${now ?? value}" ${name}></button>`;
   if (kind === "button") return `<button type="button" class="set-btn">${esc(value)}</button>`;
+  if (kind === "photo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace photo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove photo">Remove</button></div>';
   if (kind === "logo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace company logo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove company logo">Remove</button></div>';
   if (kind === "pinned") return `<button type="button" class="oe-box" id="set-pinned" ${name}><span></span>${icon("oe-chevron")}</button>`;
   if (kind === "theme") return `<div class="set-themes" role="radiogroup" ${name}>${["Minimal", "Classic", "Cool"].map((t) => `<button type="button" role="radio" aria-checked="${t === (now ?? "Classic")}" data-value="${t}"><span class="set-look ${t.toLowerCase()}" aria-hidden="true"><i></i><i></i><i></i></span><span>${t}</span></button>`).join("")}</div>`;
@@ -61,7 +62,7 @@ const settingControl = (label, kind, value, now) => {
 // The sections of a settings page. One without a title has no header.
 const settingBoxes = (sections, chosen = {}) => sections.map(([title, rows]) => {
   const list = rows.map(([label, kind, value, info]) => `
-      <div class="set-row" data-set="${esc(label)}">${kind === "logo" ? `<img class="set-logo" src="${company.large ?? company.logo}" width="56" height="56" alt="" />` : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? infoTip(label, info) : ""}</span>${settingControl(label, kind, typeof value === "string" ? value.replace("XYZ Builders", company.full) : value, chosen[label])}</div>`).join("");
+      <div class="set-row" data-set="${esc(label)}">${kind === "logo" ? `<img class="set-logo" src="${company.large ?? company.logo}" width="56" height="56" alt="" />` : kind === "photo" ? `<img class="set-logo round" src="${myPhoto}" width="56" height="56" alt="" />` : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? infoTip(label, info) : ""}</span>${settingControl(label, kind, typeof value === "string" ? value.replace("XYZ Builders", company.full) : value, chosen[label])}</div>`).join("");
   return title ? `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${list}</details>` : `<div class="set-box">${list}</div>`;
 }).join("");
 function drawSettings() {

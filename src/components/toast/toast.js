@@ -1,10 +1,10 @@
 // Short message in the top right corner. It leaves by itself, unless the pointer or keyboard is on it.
 document.body.insertAdjacentHTML("beforeend", '<div class="toasts" id="toasts" role="status"></div>');
-function showToast(title, message, action) { // action: [label, function]
+function showToast(title, message, action, img = "toast-ok") { // action: [label, function]
   const el = document.createElement("div");
   let timer = 0;
   el.className = "toast";
-  el.innerHTML = `<i>${icon("toast-ok")}</i><div><strong>${esc(title)}</strong><p>${esc(message)}</p></div>${action ? `<button type="button" data-toast-do>${esc(action[0])}</button>` : ""}<button type="button" class="toast-close" aria-label="Close notification">${icon("close")}</button>`;
+  el.innerHTML = `<i class="${img}">${icon(img)}</i><div><strong>${esc(title)}</strong><p>${esc(message)}</p></div>${action ? `<button type="button" data-toast-do>${esc(action[0])}</button>` : ""}<button type="button" class="toast-close" aria-label="Close notification">${icon("close")}</button>`;
   const leave = () => {
     clearTimeout(timer);
     el.classList.add("leaving");

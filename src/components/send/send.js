@@ -1,5 +1,5 @@
 // Send by email: an order from its row's ⋮ menu, or a report from More. A demo: nothing is sent. The pop-up is the one of Add vendor.
-// openSend({ title, to, subject, text, pdf (the attached file's name; without it PDF or Excel can be chosen), from (the button it goes back to), sent(addresses, kind) })
+// openSend({ title, to, subject, text, pdf (the attached file's name; without it PDF or Excel can be chosen), plain (true: nothing attached), from (the button it goes back to), sent(addresses, kind, { subject, text }) })
 document.body.insertAdjacentHTML("beforeend", '<dialog class="ad" id="os-send" aria-labelledby="os-send-title"></dialog>');
 let sending = null; // what openSend got, with to as the list in the box and first: what it opened with
 const sendKind = () => $("os-kind")?.querySelector('[aria-checked="true"]').textContent ?? "PDF";
@@ -11,7 +11,7 @@ function openSend(mail) {
     <div class="ad-body"><div>${editBox("To <i>*</i>", emailBox("os-to", "To"))}
       ${editBox("Subject", `<input class="oe-box" id="os-subject" type="text" maxlength="120" autocomplete="off" aria-label="Subject" value="${esc(mail.subject)}" />`)}
       ${editBox("Message", `<textarea class="oe-box" id="os-text" aria-label="Message" placeholder="Add a short message (optional)">${esc(mail.text ?? "")}</textarea>`)}
-      ${mail.pdf ? editBox("Attached", `<div class="cb-file os-pdf"><i>pdf</i>${esc(mail.pdf)}</div>`)
+      ${mail.plain ? "" : mail.pdf ? editBox("Attached", `<div class="cb-file os-pdf"><i>pdf</i>${esc(mail.pdf)}</div>`)
         : editBox("Attach as", `<div class="cz-seg" id="os-kind" role="radiogroup" aria-label="Attach as">${["PDF", "Excel"].map((k) => `<button type="button" role="radio" aria-checked="${k === "PDF"}">${k}</button>`).join("")}</div>`)}</div></div></form>`;
   drawEmails("os-to", sending.to);
   sending.first = sendText();
@@ -34,9 +34,9 @@ function askToCloseSend() {
 $("os-send").addEventListener("submit", (e) => {
   e.preventDefault();
   if ($("os-go").disabled) return;
-  const { sent } = sending, to = sendAddresses(), kind = sendKind();
+  const { sent } = sending, to = sendAddresses(), kind = sendKind(), mail = { subject: $("os-subject").value.trim(), text: $("os-text").value.trim() };
   closeSend();
-  sent(to, kind);
+  sent(to, kind, mail);
 });
 const sentTo = (to) => (to.length === 1 ? to[0] : `${to.length} people`);
 $("os-send").addEventListener("input", checkSend);

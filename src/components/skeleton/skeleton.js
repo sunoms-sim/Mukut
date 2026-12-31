@@ -92,7 +92,7 @@ function showLoading() {
   loadedPages.add(key);
   if (seen || inEntry || location.hash.endsWith("/new") || orderList.scroll.getAttribute("aria-busy")) return;
   if (currentView === "SIM AI" && chat && !SAMPLE_CHATS[route()[1]]) return;
-  const parts = { Home: ["snapshot", "cards", "dash", "rq"], "SIM AI": ["suggested", "ai-scheduled", "ai-prompts", "ai-record", "threads"], Apps: ["po", "od"], Report: ["rep", "rb"], Integrations: ["ig"], Companies: ["co"], Login: [], Setting: ["set"], Personalization: ["set"], Accessibility: ["set"] }[currentView];
+  const parts = { Home: ["snapshot", "cards", "dash", "rq"], "SIM AI": ["suggested", "ai-scheduled", "ai-prompts", "ai-record", "threads"], Apps: ["po", "od"], Report: ["rep", "rb"], Integrations: ["ig"], Companies: ["co"], Login: [], Setting: ["set"], Profile: ["set"], Personalization: ["set"], "Keyboard shortcuts": ["set"], Accessibility: ["set"], Subscription: ["set"], "Help Center": ["set"] }[currentView];
   const roots = parts.flatMap((name) => [...document.querySelectorAll(`.page .${name}, .page #${name}`)]).filter((el) => el.offsetParent);
   if (roots.length) showBones([roots.length > 1 ? document.querySelector(".body") : roots[0]], LOAD_TIME);
 }

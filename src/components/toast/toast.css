@@ -4,6 +4,7 @@
 .toast.leaving { opacity: 0; transform: translateX(16px); }
 @keyframes toast-in { from { opacity: 0; transform: translateX(24px); } }
 .toast i { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #1f9d5524; }
+.toast i.info { background: var(--bg-3); }
 .toast div { flex: 1; min-width: 0; padding-top: 2px; }
 .toast strong { display: block; font-weight: 500; line-height: 20px; }
 .toast p { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-2); }

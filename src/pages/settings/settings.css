@@ -17,6 +17,8 @@
 .set-row > input:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
 .set-row > input:disabled { border-color: var(--bg-3); background: var(--bg-3); color: #a3a6a9; opacity: 1; }
 .set-row img.set-logo { margin-right: -8px; border-radius: 4px; }
+.set-row img.set-logo.round { border-radius: 50%; object-fit: cover; }
+.set-row > input.bad { border-color: var(--error); background: #fdf0f0; outline-color: var(--error); }
 .set-btns { display: flex; align-items: center; gap: 8px; }
 .set-btn { height: 40px; padding: 0 15px; border: 1px solid #c9cbcd; border-radius: 4px; font-weight: 600; }
 .set-btn.plain { height: 36px; padding: 0 8px; border: 0; color: var(--text-3); }

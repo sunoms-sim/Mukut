@@ -99,7 +99,7 @@ $("co-form").addEventListener("change", (e) => {
   $("co-money").value = COMPANY_PLACES[e.target.value];
 });
 function addCompany(name, country, space) { // also for a new account (pages/login)
-  const made = { id: String(930000000 + Math.floor(Math.random() * 9999999)), name, full: name, logo: letterLogo(name), plan: "Premium trial", created: dayOf(new Date()), country, currency: COMPANY_PLACES[country], role: "Admin", spaces: [[space || "Head office", "All apps · Admin"]] };
+  const made = { id: String(930000000 + Math.floor(Math.random() * 9999999)), name, full: name, logo: letterLogo(name), plan: "Business trial", created: dayOf(new Date()), country, currency: COMPANY_PLACES[country], role: "Admin", spaces: [[space || "Head office", "All apps · Admin"]] };
   COMPANIES.push(made);
   return made;
 }

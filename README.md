@@ -40,7 +40,8 @@ src/
     login/                Sign in: the first page of the site, and where Log out goes
     companies/            My Organizations: switch, add or leave one (from the profile menu)
     integrations/         Explore, connect and manage integrations (from the profile menu)
-    settings/
+    settings/             General Settings, and Profile, Personalization and Accessibility from the profile menu
+    account/              Keyboard shortcuts, Subscription and Help Center, from the profile menu
 ```
 
 ## Where to change things
@@ -53,6 +54,7 @@ src/
 | Apps and their pages | `src/components/secondary-nav/apps-menu.js` |
 | Sample orders | `src/pages/apps/orders-list.js` |
 | Sample approvals | `src/pages/home/my-approvals.js` |
+| Help Center articles | `src/pages/account/help-data.js` |
 | Sample chats and AI answers | `src/pages/sim-ai/chat-samples.js` |
 
 ## Run it on your computer

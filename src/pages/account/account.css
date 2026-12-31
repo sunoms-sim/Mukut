@@ -1,0 +1,74 @@
+/* Keyboard shortcuts and Subscription, and what they share with the Help Center */
+.view-own .body::before, .view-own .body::after { display: none; } /* starts at the top, so nothing jumps when a page is short */
+#ps-page h3 { font-size: 16px; font-weight: 600; line-height: 24px; }
+.ac-card { min-width: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.ac-card > header { padding: 8px 20px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.ac-card > header p { font-size: 12px; line-height: 16px; color: var(--text-3); }
+.ac-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; margin: 32px 0 12px; }
+.ac-head .od-convert { display: flex; align-items: center; gap: 8px; }
+.ac-table { border: 1px solid var(--line); border-radius: 4px; overflow-x: auto; }
+.ac-table table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
+.ac-table :is(th, td) { height: 56px; padding: 0 16px 0 0; text-align: left; font-weight: 400; white-space: nowrap; color: var(--text-2); }
+.ac-table :is(th, td):first-child { padding-left: 20px; }
+.ac-table thead th { height: 40px; background: var(--bg-2); font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--text-3); }
+.ac-table tbody tr { border-top: 1px solid var(--line); }
+.ac-table tbody th { font: 400 13px/20px "IBM Plex Mono", monospace; color: var(--text); }
+.ac-table b { font-weight: 600; color: var(--text); }
+.ac-table td b[title] { display: block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+.ac-table .po-view { height: 28px; padding: 0 12px; border-radius: 4px; background: var(--bg-3); font-size: 12px; font-weight: 600; color: var(--text); }
+.ac-table .po-view:hover { background: var(--bg-icon); }
+.ac-none { padding: 24px; border: 1px solid var(--line); border-radius: 4px; text-align: center; color: var(--text-3); }
+.fd-lead { color: var(--text-2); }
+.ad-body small.fd-note { color: var(--text-3); }
+.ad-body small:not(:empty) + .fd-note { display: none; }
+
+/* Keyboard shortcuts */
+#ps-page .ig-head h2 { font-size: 24px; font-weight: 700; line-height: 32px; }
+#ps-page .ig-head p { margin-top: 4px; color: var(--text-2); }
+#ps-page .ig-head label { width: 200px; }
+#ps-page .kb-os { flex: none; }
+.kb-os button { padding-inline: 12px; }
+#kb-kinds { margin: 24px 0; }
+.kb-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.kb-groups .empty { grid-column: 1 / -1; }
+.kb-groups dl { margin: 0; padding: 8px 20px; }
+.kb-groups dl div { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 40px; }
+.kb-groups dd { flex-shrink: 0; display: flex; align-items: center; gap: 4px; margin: 0; }
+.kb-groups dd small { padding: 0 2px; font-size: 11px; line-height: 16px; color: var(--text-3); }
+.kb-groups kbd { min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 7px; border: 1px solid var(--line); border-bottom-color: #c9cbcd; border-radius: 4px; background: var(--bg-2); font: 500 12px/16px "IBM Plex Mono", monospace; color: var(--text-2); }
+#ps-page .kb-note { margin-top: 24px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.kb-note button { color: var(--link); }
+.kb-note button:hover { text-decoration: underline; }
+.po tbody tr.kb-at[data-id] { background: var(--bg-2); box-shadow: inset 3px 0 var(--brand); }
+
+/* Subscription */
+.sb-plan { display: flex; align-items: flex-end; gap: 24px; margin-top: 32px; }
+.sb-plan > div:first-child { flex: 1; min-width: 0; }
+.sb-plan h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sb-plan p { font-size: 12px; line-height: 16px; color: var(--text-2); }
+.sb-plan .sb-price { margin: 4px 0 8px; font-size: 14px; line-height: 36px; color: var(--text-3); }
+.sb-price b { font-size: 28px; font-weight: 600; color: var(--text); }
+.sb-do { flex-shrink: 0; display: grid; grid-template-columns: auto auto; justify-items: end; gap: 8px; }
+.sb-do .set-btn { grid-column: 1 / -1; order: 3; }
+.sb-use { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 24px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 4px; }
+.sb-use > div > span { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.sb-use p { margin: 6px 0 8px; font-size: 12px; line-height: 24px; white-space: nowrap; color: var(--text-3); }
+.sb-use b { font-size: 18px; font-weight: 600; color: var(--text); }
+.sb-use div > i { display: block; height: 6px; border-radius: 99px; background: var(--bg-3); overflow: hidden; }
+.sb-use i i { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+.sb-use .high i i { background: #c97f0a; }
+.sb-use small { display: block; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.sb-use .high small { color: #a8690a; }
+.sb-pay { margin-top: 16px; }
+#ps-page .sb-pay h3 { font-size: 14px; line-height: 20px; }
+.sb-pay .od-convert { margin-top: 16px; }
+@media (max-width: 1500px) { .oa-open .sb-use { grid-template-columns: repeat(2, minmax(0, 1fr)); } .oa-open .sb-plan { flex-wrap: wrap; } :is(.oa-open, .hc-open) .kb-groups { grid-template-columns: minmax(0, 1fr); } .oa-open #ps-page .ig-head { flex-wrap: wrap; } .oa-open #ps-page .ig-head > div:first-child { flex-basis: 100%; } }
+@media (max-width: 760px) {
+  .kb-groups { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kb-os { align-self: flex-start; }
+  #ps-page .ig-head label { width: 100%; }
+  .sb-plan { flex-direction: column; align-items: stretch; }
+  .sb-do { justify-items: start; }
+  .sb-use { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px; }
+  .sb-use small { overflow-wrap: anywhere; }
+}

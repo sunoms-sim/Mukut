@@ -6,8 +6,12 @@ const VIEWS = {
   Apps: { hash: "#apps", title: "Chart of accounts", action: "Add", icon: "nav-apps", activeIcon: "nav-apps-active" },
   Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
   Integrations: { hash: "#integrations", title: "Explore integrations", action: "Request an integration" }, // opened from the profile menu, so it has no icon in the rail
-  Personalization: { hash: "#personalization", title: "Personalization", action: "" }, // from the profile menu too, without a sidebar
+  Profile: { hash: "#profile", title: "Profile", action: "" }, // these six are in the profile menu too, and have no sidebar (pages/settings/own-settings.js)
+  Personalization: { hash: "#personalization", title: "Personalization", action: "" },
+  "Keyboard shortcuts": { hash: "#shortcuts", title: "Keyboard shortcuts", action: "" },
   Accessibility: { hash: "#accessibility", title: "Accessibility", action: "" },
+  Subscription: { hash: "#subscription", title: "Subscription", action: "" },
+  "Help Center": { hash: "#help", title: "Help Center", action: "" },
   Companies: { hash: "#companies", title: "My Organizations", action: "" }, // Manage in the profile menu
   Login: { hash: "#login", title: "Sign in", action: "" }, // pages/login
   Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
@@ -110,7 +114,7 @@ function syncView(move) {
   if (window.openReport) openReport(page === "#report" ? sub : "");
   if (window.openIntegrations) openIntegrations(page === "#integrations" ? sub ?? "" : null);
   if (window.openCompanies) openCompanies(page === "#companies");
-  window.openOwn?.(currentView);
+  window.openOwn?.(currentView, sub);
   window.openLogin?.(page === "#login");
   if (window.markShortcut) markShortcut();
   window.moveTrail?.(move);

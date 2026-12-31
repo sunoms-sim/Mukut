@@ -5,8 +5,12 @@ const PANEL_NOTE = "SIM AI can make mistakes. Check important details.";
 const APPROVAL_PROMPTS = ["What should I approve first?", "Summarise my pending requests", "Show overdue approvals"];
 const SETTING_AI = { // the settings pages: what the panel says there
   Setting: ["General Settings", "Ask about these settings…", "How can I help with your company settings?", ["What should I set up first?", "Explain the fiscal year settings", "Check my registration details"]],
+  Profile: ["Profile", "Ask about your account…", "How can I help with your account?", ["How do I keep my account safe?", "Who approves while I’m away?", "Which devices am I signed in on?"]],
   Personalization: ["Personalization", "Ask about personalization…", "How can I help you personalize SIM?", ["Which theme is best for long days?", "Show more rows on my screen", "Which apps do I use most?"]],
   Accessibility: ["Accessibility", "Ask about accessibility…", "How can I make SIM easier to use?", ["Make text easier to read", "Which colour filter is right for me?", "Set it up for keyboard only"]],
+  "Keyboard shortcuts": ["Keyboard shortcuts", "Ask about shortcuts…", "Which shortcut are you looking for?", ["Which ones should I learn first?", "How do I approve without the mouse?", "Turn off single-letter shortcuts"]],
+  Subscription: ["Subscription", "Ask about your plan…", "How can I help with your plan?", ["Do we have enough seats?", "Why did the AI credits go up?", "Compare Business and Enterprise"]],
+  "Help Center": ["Help Center", "Ask how to do something…", "What do you need help with?", ["How do I approve purchase orders?", "How do I file a VAT return?", "How do I add a new user?"]],
 };
 const LIST_PROMPTS = ["Summarise this list", "Show what needs attention", "Compare with last month"];
 $("od-split").insertAdjacentHTML("beforeend", `
@@ -35,6 +39,7 @@ const aiPanel = { scroller: $("oa-talk"), form: $("oa-form"), input: $("oa-input
 
 function setAppAi(open) {
   if (open) {
+    window.closeTalk?.(); // the support chat in the Help Center
     if (orderPanel) openOrderPanel(null);
     openCustomize(false);
     for (const t of tables) t.customize(false);
