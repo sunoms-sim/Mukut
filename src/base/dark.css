@@ -6,7 +6,7 @@
   --text: #e8eaec; --text-2: #bdc2c7; --text-3: #8d9399; --text-4: #666d74; --link: #7ba6ff; --focus: #7fa3ba;
   --line: #2a2f34; --edge: #434a51; --success: #3fb877; --error: #e05252; --amber: #dc9a35; --amber-text: #e2aa55;
   --tile: #2a3035; --press: #3a4147; --veil: #232b31f2; --shade: #0009; --shade-light: #0006; --fade: #0005;
-  --icon-strong: brightness(0) invert(.92); --icon-off: brightness(0) invert(1); --rail-hover: brightness(1.35);
+  --icon-strong: brightness(0) invert(.92); --icon-off: brightness(0) invert(1); --rail-hover: invert(1) hue-rotate(180deg) brightness(1.3);
 }
 /* What lies on top of the page is a little lighter than the page */
 .dark :is(dialog, .search, .side-menu, .fp, .drawer, .quick, .toast) {
@@ -14,9 +14,13 @@
 }
 /* Icons are drawn for a white page: turned around they keep their color and get light. Not the white ones, and not the ones in full color */
 .dark :where(img[src*="assets/icons/"]):where(:not([src*="/ad-save"], [src*="/en-send"], [src*="/op-print"], [src*="/plus-inverse"], [src*="/save."], [src*="/star."], [src*="/presence"], [src*="/tone-"], [src*="/toast-ok"], [src*="red."], [src*="danger"], [src*="/nav-"]:not([src*="-active"]))) { filter: invert(1) hue-rotate(180deg) brightness(1.12); }
-/* The faint grey ones stay faint, and the Primary nav's keep their look */
+/* The faint grey ones stay faint */
 .dark :where(img:is([src*="/arrow-right"], [src*="/chat-send"], [src*="/en-arrow"], [src*="/en-card"], [src*="/me-chevron"], [src*="/oe-grip"], [src*="-off."], [src*="/remove."])) { filter: brightness(.52); }
-.dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]:not([src*="-active"])) { filter: brightness(1.75) saturate(.7); }
+/* Primary nav: light tiles with the sign cut out of them, and the open one on a raised tile */
+.dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]:not([src*="-active"])) { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+.dark .rail-mark { background: #3a434b; box-shadow: 0 0 0 1px #ffffff14, 0 2px 6px #0006; }
+.dark :is(.rail-mark, .side-item.active)::before { background: var(--ink); }
+.dark .rail-item.active .badge { box-shadow: 0 0 0 2px #3a434b; }
 .dark :is(.op-sheet, .rb-paper) img { filter: none; }
 .dark .set-look.cool { background: linear-gradient(156deg, #232a40 14%, #2e3660 86%); }
 .dark .set-look.cool i:nth-child(2) { background: #ffffff1f; }
