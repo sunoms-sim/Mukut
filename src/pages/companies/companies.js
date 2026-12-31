@@ -3,7 +3,6 @@
 function drawCompany() { // wherever the open company shows
   for (const el of document.querySelectorAll("[data-company-name]")) el.textContent = company.name;
   for (const img of document.querySelectorAll("[data-company-logo]")) img.src = company.logo;
-  $("expand").setAttribute("aria-label", `${company.name}: expand sidebar`);
   workspace = 0;
   drawWorkspaces();
   drawSettings();

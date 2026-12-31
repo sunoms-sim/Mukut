@@ -54,10 +54,9 @@ div.set-box > .set-row:first-child { border-top: 0; }
 .set-themes [aria-checked="true"] .set-look { border-color: transparent; box-shadow: 0 0 0 2px var(--brand); }
 .set-themes [aria-checked="true"] > :last-child { font-weight: 600; color: var(--text); }
 .set-themes [aria-checked="true"] > :last-child::before { border: 4px solid var(--brand); }
-/* Personalization and Accessibility have no sidebar: the logo is in the header, as when the sidebar is closed */
+/* The pages of the profile menu have no sidebar */
 @media (min-width: 761px) {
   .view-own .side { display: none; }
-  body.view-own .expand { width: 24px; margin-right: 0; opacity: 1; visibility: visible; pointer-events: none; transition: none; }
 }
 @media (max-width: 760px) {
   .view-own .mb-menu { visibility: hidden; }

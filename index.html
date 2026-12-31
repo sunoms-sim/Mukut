@@ -117,7 +117,7 @@
     </header>
 
     <nav class="rail" aria-label="Main">
-      <div class="rail-logo"><span>M</span></div>
+      <button type="button" class="rail-logo" id="expand" aria-label="Mukut" aria-controls="side" disabled><span>M</span><img src="assets/icons/sidebar.svg" width="16" height="16" alt="" /><small>Mukut</small></button>
       <div id="rail-top" class="rail-group"></div>
       <div class="rail-spacer"></div>
       <div id="rail-bottom" class="rail-group"></div>
@@ -163,11 +163,10 @@
 
     <main class="page">
       <header class="co-head" data-view="Companies" hidden>
-        <button type="button" class="rail-logo" id="co-home" aria-label="Back to SIM"><span>M</span></button>
+        <button type="button" class="rail-logo" id="co-home" aria-label="Back to SIM"><span>M</span><small>Mukut</small></button>
         <button type="button" class="co-me" id="co-me" aria-haspopup="menu" aria-expanded="false"><span><strong>Mustak Hossain</strong><small>mustak@xyzbuilders.com</small></span><img class="co-photo" src="assets/images/photo.png" width="36" height="36" alt="" /><img src="assets/icons/chevron-down.svg" width="16" height="16" alt="" /></button>
       </header>
       <header class="page-head">
-        <button class="expand" id="expand" type="button" aria-label="XYZ builder: expand sidebar" title="Expand sidebar" aria-controls="side"><img class="expand-logo" src="assets/images/logo.png" alt="" data-company-logo /><img class="expand-icon" src="assets/icons/sidebar.svg" width="16" height="16" alt="" /></button>
         <nav class="crumb" id="crumb" aria-label="Breadcrumb" hidden></nav>
         <span class="mb-section" id="mb-section">Home</span>
         <h1 id="page-title">Overview</h1>

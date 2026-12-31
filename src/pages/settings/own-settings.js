@@ -169,7 +169,6 @@ function openOwn(name, sub = "") {
   ownPage = OWN_PAGES[name] ? name : null;
   ownSub = ownPage ? sub : "";
   document.body.classList.toggle("view-own", Boolean(ownPage));
-  $("expand").disabled = Boolean(ownPage);
   window.closeTalk?.();
   if (!ownPage) return window.applyLook?.(); // what was not saved goes back
   $("ps-save").hidden = !OWN_PAGES[ownPage].sections;

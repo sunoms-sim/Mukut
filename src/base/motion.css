@@ -1,6 +1,6 @@
 /* For people who turned animations off. Loaded last. */
 @media (prefers-reduced-motion: reduce) {
-  .rail-mark, .rail-tip, .od-tip, .in-tip, .rail-item img, .kpi, .insight, .chat-box, .side, .side > *, .expand { transition: none !important; }
+  .rail-mark, .rail-tip, .od-tip, .in-tip, .rail-item img, .kpi, .insight, .chat-box, .side, .side > *, #expand > * { transition: none !important; }
   :is(.drawer, .quick), :is(.drawer, .quick)[hidden] { transition: none; }
   .search, .fade, .thinking i { animation: none; }
   .switch, .switch::before { transition: none; }

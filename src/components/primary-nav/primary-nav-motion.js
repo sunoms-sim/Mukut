@@ -25,7 +25,7 @@ addEventListener("resize", () => placeRail(false));
 let tipTimer = 0;
 function showRailTip(button, wait) {
   clearTimeout(tipTimer);
-  if (button.getAttribute("aria-expanded") === "true") return hideRailTip();
+  if (button.disabled || button.getAttribute("aria-expanded") === "true") return hideRailTip();
   const shown = railTip.classList.contains("on");
   tipTimer = setTimeout(() => {
     const name = button.getAttribute("aria-label");

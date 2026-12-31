@@ -1,7 +1,17 @@
-/* Primary nav: the icon rail on the far left */
+/* Primary nav: the icon rail on the far left. On top the M of Mukut; while the Secondary nav is collapsed it opens that again, and shows so under the mouse */
 .rail { position: relative; z-index: 2; flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; padding: 12px 0 14px; background: var(--bg-2); border-right: 1px solid var(--line); }
 .rail-logo { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; margin-bottom: 12px; font-size: 20px; font-weight: 700; line-height: normal; }
 .rail-logo span { background: linear-gradient(#09b5ff, #2427ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rail-logo:has(small) { align-content: center; border-radius: 10px; transition: background-color .18s; }
+.rail-logo:has(small) span { line-height: 22px; }
+.rail-logo small { font-size: 10px; font-weight: 600; line-height: 12px; letter-spacing: .02em; color: var(--text-2); }
+#expand > :is(span, img) { grid-area: 1 / 1; transition: opacity .18s, transform .2s cubic-bezier(.2, .8, .2, 1); }
+#expand img { opacity: 0; transform: translateX(-4px); }
+#expand:enabled:is(:hover, :focus-visible) { background: var(--tile, #e6e9ec); }
+#expand:enabled:is(:hover, :focus-visible) span { opacity: 0; }
+#expand:enabled:is(:hover, :focus-visible) img { opacity: 1; transform: none; }
+#expand:focus-visible { outline-offset: -1px; }
+#expand:disabled { cursor: default; }
 .rail-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .rail-spacer { flex: 1; min-height: 12px; }
 .rail-item { position: relative; width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; transition: background-color .18s; }

@@ -119,6 +119,7 @@ function syncView(move) {
   if (window.markShortcut) markShortcut();
   window.moveTrail?.(move);
   if (onPhone()) setSidebar(false, false); // a choice in the menu closes it
+  window.markExpand?.();
   window.pageChosen?.();
   window.drawPhoneBars?.();
   if (window.showLoading) showLoading();
