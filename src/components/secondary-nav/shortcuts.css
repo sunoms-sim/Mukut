@@ -1,8 +1,13 @@
 /* Shortcuts in the Home menu, and the pop-up to edit them: every page on the left, the chosen ones on the right */
-.edit { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--link); opacity: 0; }
-.group:hover .edit, .edit:focus-visible { opacity: 1; }
+/* The heading is one button; its pencil shows on hover, like the arrow of the groups that fold */
+.sc-head { padding: 0; }
+.sc-head button { position: relative; width: 100%; padding: 9px 8px 7px; border-radius: 4px; font-weight: inherit; letter-spacing: inherit; text-transform: inherit; transition: color .15s; }
+.sc-head button:hover { color: var(--text-2); }
+.sc-head button:focus-visible { outline-offset: -2px; }
+.sc-head img { position: absolute; top: 8px; right: 8px; opacity: 0; transition: opacity .15s; }
+.sc-head button:is(:hover, :focus-visible) img { opacity: 1; }
 @media (hover: none) {
-  .edit { opacity: 1; }
+  .sc-head img { opacity: 1; }
 }
 .sc-none { padding: 8px; color: var(--text-3); }
 .sc-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
