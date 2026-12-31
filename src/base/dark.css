@@ -1,23 +1,26 @@
 /* Dark: Personalization > Appearance puts .dark on <html> (base/appearance.js). It changes the colors of base.css; the sign-in pages and pages of paper stay light. */
-.dark { /* Primary nav #000, page #141414, headers and what is chosen #1f1f1f, menus and side panels on top #212121 */
+.dark { /* Primary nav #141414, page #000, headers and what is chosen #1f1f1f, menus and side panels on top #212121, icons #fff */
   color-scheme: dark;
-  --bg: #141414; --bg-2: #1f1f1f; --bg-3: #2b2b2b; --bg-icon: #363636; --hover: #1a1a1a; --tint: #282828; --tint-bad: #3a2021;
+  --bg: #000; --bg-2: #1f1f1f; --bg-3: #2b2b2b; --bg-icon: #363636; --hover: #141414; --tint: #282828; --tint-bad: #3a2021;
   --brand: #4a7089; --brand-2: #3d5e74; --ink: #b5cbd9;
   --text: #ebebeb; --text-2: #c0c0c0; --text-3: #929292; --text-4: #6b6b6b; --link: #7ba6ff; --focus: #7fa3ba;
   --line: #2b2b2b; --edge: #464646; --success: #3fb877; --error: #e05252; --amber: #dc9a35; --amber-text: #e2aa55;
-  --tile: #1f1f1f; --press: #3d3d3d; --veil: #212121f2; --shade: #000000a6; --shade-light: #00000080; --fade: #0008;
-  --icon-strong: brightness(0) invert(.92); --icon-off: brightness(0) invert(1); --rail-hover: invert(1) hue-rotate(180deg) brightness(1.3);
+  --tile: #2b2b2b; --press: #3d3d3d; --veil: #212121f2; --shade: #000000a6; --shade-light: #00000080; --fade: #0008;
+  --icon-strong: brightness(0) invert(1); --icon-off: brightness(0) invert(1); --rail-hover: var(--icon-solid); --icon-solid: brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff);
 }
 .dark :is(.search, .side-menu, .fp, .drawer, .quick, .toast, .pg) { --bg: #212121; --bg-2: #2b2b2b; --bg-3: #363636; --bg-icon: #404040; --hover: #272727; --tint: #303030; --line: #363636; --edge: #505050; }
 .dark dialog:not(.pg) { box-shadow: 0 0 0 1px var(--bg-icon), 0 12px 32px #000; } /* a thin edge, because a shadow does not show on black */
-.dark .rail { background: #000; }
-.dark .badge { box-shadow: 0 0 0 2px #000; }
-/* Icons are drawn for a white page: turned around they keep their color and get light. Not the white ones, and not the ones in full color */
-.dark :where(img[src*="assets/icons/"]):where(:not([src*="/ad-save"], [src*="/en-send"], [src*="/op-print"], [src*="/plus-inverse"], [src*="/save."], [src*="/star."], [src*="/presence"], [src*="/tone-critical"], [src*="/tone-warning"], [src*="/toast-ok"], [src*="red."], [src*="danger"], [src*="/nav-"]:not([src*="-active"]))) { filter: invert(1) hue-rotate(180deg) brightness(1.12); }
-/* The faint grey ones stay faint */
-.dark :where(img:is([src*="/arrow-right"], [src*="/chat-send"], [src*="/en-arrow"], [src*="/en-card"], [src*="/me-chevron"], [src*="/oe-grip"], [src*="-off."], [src*="/remove."])) { filter: brightness(.52); }
-/* Primary nav: light tiles with the sign cut out of them, and the open one on a raised tile */
-.dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]:not([src*="-active"])) { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+.dark :is(.rail, .mb-tabs) { background: #141414; }
+.dark .badge { box-shadow: 0 0 0 2px #141414; }
+/* Icons are white. The ones that mean something by their color (a link, done, late, the red cross) keep it, a little lighter */
+.dark :where(img[src*="assets/icons/"], .oa-start button img) { filter: brightness(0) invert(1); }
+.dark :where(img:is([src*="/add-filter"], [src*="/arrow-link"], [src*="/mark-read"], [src*="/open-link"], [src*="/os-check"], [src*="/os-ok"], [src*="/os-open"], [src*="/me-logout"], [src*="/ai-14"])) { filter: invert(1) hue-rotate(180deg) brightness(1.12); }
+.dark :where(img:is([src*="/star."], [src*="/presence"], [src*="/tone-critical"], [src*="/tone-warning"], [src*="/toast-ok"], [src*="/ig-error"], [src*="/os-warn"], [src*="/close-red"], [src*="/cf-danger"])) { filter: none; }
+.dark :where(img:is([src*="-off."], [src*="/chat-send"])) { filter: brightness(.52); } /* cannot be used now */
+.dark .oa-start button img { filter: brightness(0) invert(1); opacity: 1; }
+.dark .ap-icon.ap-icon.ap-icon { background: #fff; }
+/* Primary nav: white tiles with the sign cut out of them (the files are 70% see-through, the shadows fill them), and the open one on a raised tile */
+.dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]) { filter: var(--icon-solid); }
 .dark .rail-mark { background: #333; box-shadow: 0 0 0 1px #ffffff14, 0 2px 6px #0006; }
 .dark :is(.rail-mark, .side-item.active)::before { background: var(--ink); }
 .dark .rail-item.active .badge { box-shadow: 0 0 0 2px #333; }
@@ -26,4 +29,4 @@
 .dark .set-look.cool i:nth-child(2) { background: #ffffff1f; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
 .dark .co-menu .here { background: url(../../assets/icons/me-check-dark.svg) no-repeat right 10px center; }
-@media (max-width: 760px) { .dark .view-home .page-head .primary { background-image: url(../../assets/icons/phone-customize-dark.svg); } }
+@media (max-width: 760px) { .dark .collapse { background-image: url(../../assets/icons/close-dark.svg) !important; } .dark .view-home .page-head .primary { background-image: url(../../assets/icons/phone-customize-dark.svg); } }
