@@ -1,26 +1,26 @@
 /* Dark: Personalization > Appearance puts .dark on <html> (base/appearance.js). It changes the colors of base.css; the sign-in pages and pages of paper stay light. */
-.dark {
+.dark { /* Primary nav #000, page #141414, headers and what is chosen #1f1f1f, menus and side panels on top #212121 */
   color-scheme: dark;
-  --bg: #15181b; --bg-2: #1c2024; --bg-3: #292e33; --bg-icon: #333a40; --hover: #1a1e21; --tint: #232b31; --tint-bad: #3a2124;
+  --bg: #141414; --bg-2: #1f1f1f; --bg-3: #2b2b2b; --bg-icon: #363636; --hover: #1a1a1a; --tint: #282828; --tint-bad: #3a2021;
   --brand: #4a7089; --brand-2: #3d5e74; --ink: #b5cbd9;
-  --text: #e8eaec; --text-2: #bdc2c7; --text-3: #8d9399; --text-4: #666d74; --link: #7ba6ff; --focus: #7fa3ba;
-  --line: #2a2f34; --edge: #434a51; --success: #3fb877; --error: #e05252; --amber: #dc9a35; --amber-text: #e2aa55;
-  --tile: #2a3035; --press: #3a4147; --veil: #232b31f2; --shade: #0009; --shade-light: #0006; --fade: #0005;
+  --text: #ebebeb; --text-2: #c0c0c0; --text-3: #929292; --text-4: #6b6b6b; --link: #7ba6ff; --focus: #7fa3ba;
+  --line: #2b2b2b; --edge: #464646; --success: #3fb877; --error: #e05252; --amber: #dc9a35; --amber-text: #e2aa55;
+  --tile: #1f1f1f; --press: #3d3d3d; --veil: #212121f2; --shade: #000000a6; --shade-light: #00000080; --fade: #0008;
   --icon-strong: brightness(0) invert(.92); --icon-off: brightness(0) invert(1); --rail-hover: invert(1) hue-rotate(180deg) brightness(1.3);
 }
-/* What lies on top of the page is a little lighter than the page */
-.dark :is(dialog, .search, .side-menu, .fp, .drawer, .quick, .toast) {
-  --bg: #1e2226; --bg-2: #252a2f; --bg-3: #31373d; --bg-icon: #3b4249; --hover: #23282c; --tint: #2b353c; --line: #333940; --edge: #4b535a;
-}
+.dark :is(.search, .side-menu, .fp, .drawer, .quick, .toast, .pg) { --bg: #212121; --bg-2: #2b2b2b; --bg-3: #363636; --bg-icon: #404040; --hover: #272727; --tint: #303030; --line: #363636; --edge: #505050; }
+.dark dialog:not(.pg) { box-shadow: 0 0 0 1px var(--bg-icon), 0 12px 32px #000; } /* a thin edge, because a shadow does not show on black */
+.dark .rail { background: #000; }
+.dark .badge { box-shadow: 0 0 0 2px #000; }
 /* Icons are drawn for a white page: turned around they keep their color and get light. Not the white ones, and not the ones in full color */
-.dark :where(img[src*="assets/icons/"]):where(:not([src*="/ad-save"], [src*="/en-send"], [src*="/op-print"], [src*="/plus-inverse"], [src*="/save."], [src*="/star."], [src*="/presence"], [src*="/tone-"], [src*="/toast-ok"], [src*="red."], [src*="danger"], [src*="/nav-"]:not([src*="-active"]))) { filter: invert(1) hue-rotate(180deg) brightness(1.12); }
+.dark :where(img[src*="assets/icons/"]):where(:not([src*="/ad-save"], [src*="/en-send"], [src*="/op-print"], [src*="/plus-inverse"], [src*="/save."], [src*="/star."], [src*="/presence"], [src*="/tone-critical"], [src*="/tone-warning"], [src*="/toast-ok"], [src*="red."], [src*="danger"], [src*="/nav-"]:not([src*="-active"]))) { filter: invert(1) hue-rotate(180deg) brightness(1.12); }
 /* The faint grey ones stay faint */
 .dark :where(img:is([src*="/arrow-right"], [src*="/chat-send"], [src*="/en-arrow"], [src*="/en-card"], [src*="/me-chevron"], [src*="/oe-grip"], [src*="-off."], [src*="/remove."])) { filter: brightness(.52); }
 /* Primary nav: light tiles with the sign cut out of them, and the open one on a raised tile */
 .dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]:not([src*="-active"])) { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
-.dark .rail-mark { background: #3a434b; box-shadow: 0 0 0 1px #ffffff14, 0 2px 6px #0006; }
+.dark .rail-mark { background: #333; box-shadow: 0 0 0 1px #ffffff14, 0 2px 6px #0006; }
 .dark :is(.rail-mark, .side-item.active)::before { background: var(--ink); }
-.dark .rail-item.active .badge { box-shadow: 0 0 0 2px #3a434b; }
+.dark .rail-item.active .badge { box-shadow: 0 0 0 2px #333; }
 .dark :is(.op-sheet, .rb-paper) img { filter: none; }
 .dark .set-look.cool { background: linear-gradient(156deg, #232a40 14%, #2e3660 86%); }
 .dark .set-look.cool i:nth-child(2) { background: #ffffff1f; }

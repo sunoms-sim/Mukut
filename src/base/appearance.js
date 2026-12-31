@@ -6,7 +6,7 @@ function applyLook() {
   if (root.classList.contains("dark") === dark) return;
   const change = () => {
     root.classList.toggle("dark", dark);
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#15181b" : "#ffffff";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#141414" : "#ffffff";
   };
   if (row && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(change); // fades from one to the other
   else change();
