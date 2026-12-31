@@ -11,7 +11,7 @@
 .li-card { flex-shrink: 0; display: flex; flex-direction: column; width: min(420px, calc(100% - 32px)); padding: 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); box-shadow: 0 8px 32px #0f172914; }
 .li h1 { margin-bottom: 24px; font-size: 24px; font-weight: 600; line-height: 32px; }
 .li-field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-2); }
-.li-field .oe-box.bad { border-color: var(--error); background: #fdf0f0; outline-color: var(--error); }
+.li-field .oe-box.bad { border-color: var(--error); background: var(--tint-bad); outline-color: var(--error); }
 .li-error { margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--error); }
 .li-error:empty { display: none; }
 .li-link { align-self: flex-start; font-size: 12px; line-height: 16px; color: var(--link); }

@@ -1,4 +1,4 @@
-/* Dark: Personalization > Appearance puts .dark on <html> (base/appearance.js). It changes the colors of base.css; the sign-in pages and pages of paper stay light. */
+/* Dark: Personalization > Appearance puts .dark on <html> (base/appearance.js). It changes the colors of base.css; pages of paper stay light. */
 .dark { /* Primary nav #141414, page #000, headers and what is chosen #1f1f1f, menus and side panels on top #212121, icons #fff */
   color-scheme: dark;
   --bg: #000; --bg-2: #1f1f1f; --bg-3: #2b2b2b; --bg-icon: #363636; --hover: #141414; --tint: #282828; --tint-bad: #3a2021;
@@ -33,3 +33,11 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
 .dark .co-menu .here { background: url(../../assets/icons/me-check-dark.svg) no-repeat right 10px center; }
 @media (max-width: 760px) { .dark .collapse { background-image: url(../../assets/icons/close-dark.svg) !important; } .dark .view-home .page-head .primary { background-image: url(../../assets/icons/phone-customize-dark.svg); } }
+/* The sign-in page: the same disc and bands, as a faint light on black */
+.dark .li { background: #000; }
+.dark .li::before { background: repeating-linear-gradient(#1f1f1f, #000 105px); }
+.dark .li::after { background: linear-gradient(135deg, #1f1f1f, #0a0a0a 70%); box-shadow: 24px 40px 64px #000, -24px -24px 64px #ffffff0a; }
+.dark .li-card { --bg: #141414; --line: #333; box-shadow: 0 8px 32px #000; }
+.dark .li-card > .od-convert img { border-radius: 3px; }
+.dark .li-card > .od-convert img[width="24"] { clip-path: inset(3px round 3px); } /* the same size of tile as Google's */
+@media (max-width: 760px) { .dark .li::before { left: -60vw; width: 220vw; } } /* its end does not show */
