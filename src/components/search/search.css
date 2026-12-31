@@ -1,5 +1,7 @@
-/* Search pop-up */
+/* Search pop-up. How it opens and changes size is in search.js (drawSearch); closing fades it upwards */
 .search { position: fixed; z-index: 3; top: 64px; left: var(--left); --w: 776px; max-height: calc(100dvh - 88px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 24px 64px #0f12142e; }
+.search[hidden] { display: flex !important; visibility: hidden; opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity .16s ease-in, transform .16s ease-in, visibility 0s .16s; }
+.search.sizing .search-body { overflow: hidden; }
 @keyframes search-in { from { opacity: 0; transform: translateY(-6px); } }
 .search-bar { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 16px 16px 15px; border-bottom: 1px solid var(--bg-icon); }
 .search-bar input { flex: 1; min-width: 0; height: 28px; font-size: 16px; line-height: 24px; outline: 0; caret-color: var(--focus); text-overflow: ellipsis; }
@@ -24,7 +26,7 @@
 .ask:hover { text-decoration: underline; }
 .tile { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: var(--bg-2); }
 .answer .tile, .result.on .tile { background: var(--bg); }
-.result { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; scroll-margin: 8px; }
+.result { transition: background-color .12s; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; scroll-margin: 8px; }
 .result.on { background: var(--bg-3); }
 .result-text { flex: 1; min-width: 0; }
 .result-text span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -101,6 +101,27 @@ function render() {
   select(0, false);
 }
 
+// Draws with motion. Opening: the search box drops in, the list unrolls under it and its rows follow one by one. Typing: the pop-up glides to its new height, and only what is new comes in.
+const EASE = "cubic-bezier(.22, 1, .36, 1)";
+let sizing = null;
+function drawSearch(opening) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, known = new Set(opening ? [] : [...body.children].map((el) => el.textContent));
+  const from = opening ? box.firstElementChild.offsetHeight + 2 : box.offsetHeight;
+  sizing?.cancel();
+  render();
+  if (calm) return;
+  const to = box.offsetHeight;
+  if (opening) box.animate([{ opacity: 0, transform: "translateY(-20px)" }, { opacity: 1, offset: .35 }, { opacity: 1, transform: "none" }], { duration: 380, easing: EASE });
+  if (from !== to) {
+    box.classList.toggle("sizing", body.scrollHeight <= body.clientHeight); // no scroll bar on the way
+    sizing = box.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: opening ? 460 : 260, delay: opening ? 60 : 0, easing: EASE, fill: "backwards" });
+    sizing.onfinish = sizing.oncancel = () => box.classList.remove("sizing");
+  }
+  [...body.children].filter((el) => !known.has(el.textContent)).slice(0, 14).forEach((el, i) => el.animate(
+    [{ opacity: 0, transform: `translateY(${opening ? 12 : 6}px)`, filter: `blur(${opening ? 3 : 1}px)` }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+    { duration: opening ? 380 : 220, delay: opening ? 120 + 32 * i : 12 * i, easing: EASE, fill: "backwards" }));
+}
+
 function select(i, scroll = true) {
   const rows = [...body.querySelectorAll(".result")];
   if (!rows.length) return;
@@ -124,8 +145,8 @@ function ask(question) {
   });
 }
 
-addOverlay("Search", { el: box, icon: "nav-search", onOpen() { input.value = ""; render(); input.focus(); } });
-input.addEventListener("input", render);
+addOverlay("Search", { el: box, icon: "nav-search", onOpen() { input.value = ""; drawSearch(true); input.focus({ preventScroll: true }); } });
+input.addEventListener("input", () => drawSearch());
 input.addEventListener("keydown", (e) => {
   if (e.isComposing) return;
   const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], row = body.querySelector(".result.on");
@@ -140,8 +161,8 @@ body.addEventListener("click", (e) => {
   const el = e.target.closest("[data-again], [data-remove], [data-ask], .result");
   if (!el) return;
   if (el.dataset.ask) return ask(el.dataset.ask);
-  if (el.dataset.remove) { saveRecent(recent.filter((_, i) => i !== +el.dataset.remove)); render(); }
-  else if (el.dataset.again) { input.value = recent[+el.dataset.again]; render(); }
+  if (el.dataset.remove) { saveRecent(recent.filter((_, i) => i !== +el.dataset.remove)); drawSearch(); }
+  else if (el.dataset.again) { input.value = recent[+el.dataset.again]; drawSearch(); }
   else {
     select([...body.querySelectorAll(".result")].indexOf(el), false);
     return openResult();

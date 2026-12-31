@@ -8,7 +8,6 @@ dialog { flex-direction: column; } /* also while it closes */
 dialog[open] { animation: pop-rise .42s var(--rise); }
 dialog.cf[open] { animation-duration: .32s; }
 dialog.pg[open] { animation: pop-drop .32s var(--rise); } /* from the header it hangs under */
-.search { animation: pop-drop .32s var(--rise); }
 dialog[open]::backdrop { animation: pop-shade .28s ease-out; }
 /* Closing: it sinks a little and fades. Only where a browser can keep it on top until it is gone. */
 @supports (overlay: auto) and (transition-behavior: allow-discrete) {
