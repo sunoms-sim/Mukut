@@ -6,24 +6,23 @@ const SETTINGS_NAV = [
   ["Inventory setting", "qa-inventory"], ["HR setting", "set-hr"],
 ];
 const BRAND_COLOURS = [["Slate", "#304858"], ["Blue", "#2563eb"], ["Teal", "#0d9488"], ["Green", "#16a34a"], ["Purple", "#7c3aed"]];
-// Each row: [label, kind, value, { info }]. In a "select", the first choice is the one in the design; the others are samples.
-const INFO = { info: true };
+// Each row: [label, kind, value, what the (i) beside it says]. In a "select", the first choice is the one in the design; the others are samples.
 const SETTINGS = [
   ["Company logo & branding", [
-    ["Company logo", "logo", "", INFO], ["Brand name", "input", "XYZ Builders"], ["Name on documents", "input", "XYZ Builders Limited"],
-    ["Brand colour", "colour", "", INFO], ["Show logo on invoices, POs and reports", "switch", true, INFO]]],
+    ["Company logo", "logo", "", "Shown in the menu and on your documents. Use a square PNG or SVG of at least 224 × 224 px."], ["Brand name", "input", "XYZ Builders"], ["Name on documents", "input", "XYZ Builders Limited"],
+    ["Brand colour", "colour", "", "The colour of titles and lines on invoices, POs and reports. The app itself keeps its own colours."], ["Show logo on invoices, POs and reports", "switch", true, "Turn this off if you print on paper that already has your letterhead."]]],
   ["Company registration details", [
     ["Legal name", "input", "XYZ Builders Limited"], ["Company type", "select", ["Private limited company", "Public limited company", "Partnership", "Sole proprietorship"]],
-    ["Date of incorporation", "input", "14 Mar 2019"], ["RJSC registration no.", "input", "C-148273/2019"], ["Trade licence no.", "input", "TRAD/DNCC/045812/2019", INFO],
+    ["Date of incorporation", "input", "14 Mar 2019"], ["RJSC registration no.", "input", "C-148273/2019"], ["Trade licence no.", "input", "TRAD/DNCC/045812/2019", "The number on the licence from your city corporation or municipality. Update it when you renew the licence."],
     ["TIN", "input", "1234 5678 9012"], ["BIN (VAT)", "input", "000123456-0101"], ["Registered address", "input", "House 42, Road 11, Banani, Dhaka 1213"]]],
   ["Fiscal year", [
     ["Fiscal year starts", "select", ["1 July", "1 January", "1 April"]], ["Current fiscal year", "locked", "FY 2026–27 · 01 Jul 2026 – 30 Jun 2027"], ["First fiscal year", "input", "FY 2019–20"]]],
   ["Base currency", [
-    ["Base currency", "locked", "BDT · Bangladeshi Taka (৳)", INFO], ["Currency symbol", "input", "৳"], ["Symbol position", "select", ["Before amount · ৳ 1,250", "After amount · 1,250 ৳"]]]],
+    ["Base currency", "locked", "BDT · Bangladeshi Taka (৳)", "Your books and reports are kept in this currency. It can’t be changed after the first transaction."], ["Currency symbol", "input", "৳"], ["Symbol position", "select", ["Before amount · ৳ 1,250", "After amount · 1,250 ৳"]]]],
   ["Multi-currency", [
-    ["Use multiple currencies", "switch", true, INFO], ["Exchange rate source", "select", ["Bangladesh Bank · daily at 10:00 AM", "Enter rates manually"]],
-    ["Exchange gain/loss account", "select", ["7210 · Exchange gain or loss", "7220 · Realised exchange gain or loss", "7230 · Unrealised exchange gain or loss"]], ["USD · US Dollar", "switch", true, INFO], ["EUR · Euro", "switch", true, INFO],
-    ["INR · Indian Rupee", "switch", true, INFO], ["CNY · Chinese Yuan", "switch", true, INFO], ["Add a currency", "button", "Add currency", INFO]]],
+    ["Use multiple currencies", "switch", true, "Lets you buy and sell in other currencies. Every amount is also saved in your base currency."], ["Exchange rate source", "select", ["Bangladesh Bank · daily at 10:00 AM", "Enter rates manually"]],
+    ["Exchange gain/loss account", "select", ["7210 · Exchange gain or loss", "7220 · Realised exchange gain or loss", "7230 · Unrealised exchange gain or loss"]], ["USD · US Dollar", "switch", true, "When it is on, you can choose US Dollar on orders, invoices and payments. Turning it off does not change older records."], ["EUR · Euro", "switch", true, "When it is on, you can choose Euro on orders, invoices and payments. Turning it off does not change older records."],
+    ["INR · Indian Rupee", "switch", true, "When it is on, you can choose Indian Rupee on orders, invoices and payments. Turning it off does not change older records."], ["CNY · Chinese Yuan", "switch", true, "When it is on, you can choose Chinese Yuan on orders, invoices and payments. Turning it off does not change older records."], ["Add a currency", "button", "Add currency", "Add another currency that you buy or sell in. Its rate comes from the exchange rate source above."]]],
   ["Date & time format", [
     ["Date format", "select", ["DD MMM YYYY · 11 Nov 2026", "DD/MM/YYYY · 11/11/2026", "YYYY-MM-DD · 2026-11-11"]], ["Time format", "select", ["12-hour · 02:40 PM", "24-hour · 14:40"]],
     ["Week starts on", "select", ["Saturday", "Sunday", "Monday"]]]],
@@ -32,9 +31,9 @@ const SETTINGS = [
     ["Negative numbers", "select", ["(1,250.00)", "-1,250.00"]]]],
   ["Language & localization", [
     ["Default language", "select", ["English", "বাংলা (Bangla)"]], ["Also available", "select", ["বাংলা (Bangla)", "English"]],
-    ["Document language", "select", ["English + বাংলা on invoices", "English only", "বাংলা only"]], ["Amount in words", "locked", "Taka Four Lakh Eighty-Five Thousand Two Hundred Only", INFO]]],
+    ["Document language", "select", ["English + বাংলা on invoices", "English only", "বাংলা only"]], ["Amount in words", "locked", "Taka Four Lakh Eighty-Five Thousand Two Hundred Only", "An example of how totals are written on invoices. It follows the document language and the digit grouping."]]],
   ["Time zone", [
-    ["Company time zone", "select", ["Asia/Dhaka · UTC+06:00", "Asia/Kolkata · UTC+05:30", "Asia/Dubai · UTC+04:00"]], ["Business hours", "input", "9:00 AM – 6:00 PM"], ["Daily jobs run at", "input", "11:30 PM", INFO]]],
+    ["Company time zone", "select", ["Asia/Dhaka · UTC+06:00", "Asia/Kolkata · UTC+05:30", "Asia/Dubai · UTC+04:00"]], ["Business hours", "input", "9:00 AM – 6:00 PM"], ["Daily jobs run at", "input", "11:30 PM", "Backups, exchange rates and scheduled reports start at this time, in your company’s time zone. Choose a time outside business hours."]]],
   ["Regional settings", [
     ["Country", "select", ["Bangladesh", "India", "United Arab Emirates", "United Kingdom", "United States"]], ["Weekend", "select", ["Friday & Saturday", "Friday", "Saturday & Sunday"]], ["Holiday calendar", "select", ["Bangladesh public holidays 2026", "Bangladesh bank holidays 2026", "No holiday calendar"]],
     ["Tax regime", "select", ["VAT & SD Act 2012", "No VAT"]], ["Standard VAT rate", "input", "15%"], ["Address format", "select", ["House, Road, Area, City Postcode", "Area, City Postcode, Country"]]]],
@@ -51,8 +50,8 @@ const settingControl = (label, kind, value) => {
 };
 function drawSettings() {
   $("settings-page").innerHTML = `<h2>General Settings</h2><p>Changes apply to everyone in ${esc(company.full)}. Last updated 12 Dec 2026 by Mahmudul Hasan.</p>` +
-    SETTINGS.map(([title, rows]) => `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${rows.map(([label, kind, value, { info } = {}]) => `
-      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="' + (company.large ?? company.logo) + '" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? icon(kind === "locked" ? "info-disabled" : "info") : ""}</span>${settingControl(label, kind, typeof value === "string" ? value.replace("XYZ Builders", company.full) : value)}</div>`).join("")}</details>`).join("");
+    SETTINGS.map(([title, rows]) => `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${rows.map(([label, kind, value, info]) => `
+      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="' + (company.large ?? company.logo) + '" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? infoTip(label, info) : ""}</span>${settingControl(label, kind, typeof value === "string" ? value.replace("XYZ Builders", company.full) : value)}</div>`).join("")}</details>`).join("");
 }
 drawSettings();
 
