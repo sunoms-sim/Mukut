@@ -1,6 +1,6 @@
 /* Order details: the card scrolls, the toolbar above it stays */
 .od { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.od-convert { height: 40px; padding: 0 15px; border: 1px solid #c9cbcd; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+.od-convert { height: 40px; padding: 0 15px; border: 1px solid var(--edge); border-radius: 4px; font-weight: 600; white-space: nowrap; }
 .od-convert:hover { background: var(--bg-2); }
 .od-tools { flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; font-weight: 600; color: var(--text-3); }
 .od-tools > * { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 4px; }
@@ -24,7 +24,7 @@
 .od-vendor { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-2); }
 .od-vendor i { font-style: normal; color: var(--error); }
 .od-vendor p { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; line-height: 20px; }
-.od-vendor b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #eef2f5; font-weight: 600; color: var(--text); }
+.od-vendor b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--tint); font-weight: 600; color: var(--text); }
 .od-vendor button, .od-items button { font-weight: 600; color: var(--link); }
 .od-vendor button:hover, .od-items button:hover { text-decoration: underline; }
 .od-row { display: grid; grid-template-columns: repeat(2, minmax(0, 357.5px)); gap: 24px; }
@@ -37,7 +37,7 @@
 .od-tabs button:not([aria-selected="true"]):hover { background: var(--bg-icon); color: var(--text); }
 .od-tabs button, .al-tab { transition: background-color .15s, color .15s; }
 .od-tabs button:focus-visible { outline-offset: -2px; }
-.od-tabs [aria-selected="true"] { border: 1px solid #c9cbcd; border-bottom: 0; padding: 0 15px; background: var(--bg); font-weight: 500; color: var(--text); }
+.od-tabs [aria-selected="true"] { border: 1px solid var(--edge); border-bottom: 0; padding: 0 15px; background: var(--bg); font-weight: 500; color: var(--text); }
 .od-scroll { overflow-x: auto; }
 .od-items, .od-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .od-items { min-width: 660px; }
@@ -64,7 +64,7 @@
 /* Collapsed: only the title and the arrow */
 .od-bar:has(> .od-fold[aria-expanded="false"]) > :is(.od-filters, .od-tool) { display: none; }
 .od-filters ~ .od-fold[aria-expanded="false"] { margin-left: auto; }
-.od-drop, .od-tool { display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid #c9cbcd; border-radius: 4px; }
+.od-drop, .od-tool { display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 4px; }
 .od-filters .po-add { height: 28px; white-space: nowrap; }
 .od-tool { flex-shrink: 0; width: 28px; padding: 0; }
 .od-drop:hover, .od-tool:hover, .od-filters .po-add:hover { background: var(--bg-3); }

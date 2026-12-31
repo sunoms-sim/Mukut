@@ -42,7 +42,7 @@ const ORDER_TERMS = [[
   [["Terms", "This purchase order covers the monthly restock of office supplies: printer paper, notebooks, pens, folders, and toner cartridges. Deliver all items listed on the purchase order to the main warehouse by 20 Nov 2026."]],
   [["Conditions", "Pack supplies by item type so warehouse staff can sort and check the delivery on arrival. Label each package with the purchase order number so staff can match it to the correct order without opening the package."]],
 ]];
-const OD_DOT = { done: "#1f9d55", part: "#c97f0a", wait: "#c9cbcd" };
+const OD_DOT = { done: "#1f9d55", part: "#c97f0a", wait: "var(--edge)" };
 // Tables in the tabs. A status is [text, dot colour]; a number is a paid percentage. "sorted" is the column with the arrow.
 const PAYMENT_SCHEDULE = { title: "Payment schedule", kind: "schedule", sorted: "Share", heads: ["Schedule ID", "Milestone", "Share", "Due date", "Method", "Status", "Paid", "Amount"], rows: [
   ["SCH-01", "Advance payment", "20%", "11 Nov 2026", "Bank transfer", ["Paid", OD_DOT.done], 100, "৳ 97,000.00"],

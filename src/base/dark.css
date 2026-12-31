@@ -1,0 +1,25 @@
+/* Dark: Personalization > Appearance puts .dark on <html> (base/appearance.js). It changes the colors of base.css; the sign-in pages and pages of paper stay light. */
+.dark {
+  color-scheme: dark;
+  --bg: #15181b; --bg-2: #1c2024; --bg-3: #292e33; --bg-icon: #333a40; --hover: #1a1e21; --tint: #232b31; --tint-bad: #3a2124;
+  --brand: #4a7089; --brand-2: #3d5e74; --ink: #b5cbd9;
+  --text: #e8eaec; --text-2: #bdc2c7; --text-3: #8d9399; --text-4: #666d74; --link: #7ba6ff; --focus: #7fa3ba;
+  --line: #2a2f34; --edge: #434a51; --success: #3fb877; --error: #e05252; --amber: #dc9a35; --amber-text: #e2aa55;
+  --tile: #2a3035; --press: #3a4147; --veil: #232b31f2; --shade: #0009; --shade-light: #0006; --fade: #0005;
+  --icon-strong: brightness(0) invert(.92); --icon-off: brightness(0) invert(1); --rail-hover: brightness(1.35);
+}
+/* What lies on top of the page is a little lighter than the page */
+.dark :is(dialog, .search, .side-menu, .fp, .drawer, .quick, .toast) {
+  --bg: #1e2226; --bg-2: #252a2f; --bg-3: #31373d; --bg-icon: #3b4249; --hover: #23282c; --tint: #2b353c; --line: #333940; --edge: #4b535a;
+}
+/* Icons are drawn for a white page: turned around they keep their color and get light. Not the white ones, and not the ones in full color */
+.dark :where(img[src*="assets/icons/"]):where(:not([src*="/ad-save"], [src*="/en-send"], [src*="/op-print"], [src*="/plus-inverse"], [src*="/save."], [src*="/star."], [src*="/presence"], [src*="/tone-"], [src*="/toast-ok"], [src*="red."], [src*="danger"], [src*="/nav-"]:not([src*="-active"]))) { filter: invert(1) hue-rotate(180deg) brightness(1.12); }
+/* The faint grey ones stay faint, and the Primary nav's keep their look */
+.dark :where(img:is([src*="/arrow-right"], [src*="/chat-send"], [src*="/en-arrow"], [src*="/en-card"], [src*="/me-chevron"], [src*="/oe-grip"], [src*="-off."], [src*="/remove."])) { filter: brightness(.52); }
+.dark :where(:is(.rail-item, .mb-tabs) img[src*="/nav-"]:not([src*="-active"])) { filter: brightness(1.75) saturate(.7); }
+.dark :is(.op-sheet, .rb-paper) img { filter: none; }
+.dark .set-look.cool { background: linear-gradient(156deg, #232a40 14%, #2e3660 86%); }
+.dark .set-look.cool i:nth-child(2) { background: #ffffff1f; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+.dark .co-menu .here { background: url(../../assets/icons/me-check-dark.svg) no-repeat right 10px center; }
+@media (max-width: 760px) { .dark .view-home .page-head .primary { background-image: url(../../assets/icons/phone-customize-dark.svg); } }

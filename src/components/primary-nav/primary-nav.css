@@ -7,8 +7,8 @@
 .rail-item { position: relative; width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; transition: background-color .18s; }
 .rail-gap { margin-top: 16px; }
 .rail-item img { transition: transform .2s cubic-bezier(.2, .8, .2, 1), filter .18s; }
-.rail-item:not(.active):hover { background: #e6e9ec; }
-.rail-item:not(.active):hover img { filter: brightness(.7); }
+.rail-item:not(.active):hover { background: var(--tile, #e6e9ec); }
+.rail-item:not(.active):hover img { filter: var(--rail-hover, brightness(.7)); }
 .rail-item:active img { transform: scale(.88); }
 .rail-item:focus-visible { outline-offset: -1px; }
 .rail-mark { position: absolute; left: calc(50% - 20px); top: 0; width: 40px; height: 40px; border-radius: 10px; background: var(--bg); box-shadow: 0 0 0 1px #0f172910, 0 1px 2px #0f172914, 0 4px 10px #0f17290f; opacity: 0; transition: transform .32s cubic-bezier(.3, .9, .3, 1), opacity .18s; }
@@ -20,8 +20,8 @@
 .rail-tip kbd { padding: 0 5px; border-radius: 4px; background: #ffffff26; font: 500 11px/16px Lato, sans-serif; }
 .rail-mark.still, .rail-tip.still { transition: none; }
 .badge { position: absolute; right: 1px; top: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--error); box-shadow: 0 0 0 2px var(--bg-2); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; transition: box-shadow .18s; }
-.rail-item:hover .badge { box-shadow: 0 0 0 2px #e6e9ec; }
+.rail-item:hover .badge { box-shadow: 0 0 0 2px var(--tile, #e6e9ec); }
 .rail-item.active .badge { box-shadow: 0 0 0 2px var(--bg); }
 .avatar { position: relative; width: 36px; height: 36px; flex-shrink: 0; margin-top: 14px; border-radius: 50%; transition: box-shadow .18s; }
-.avatar:hover { box-shadow: 0 0 0 4px #dfe3e7; }
+.avatar:hover { box-shadow: 0 0 0 4px var(--press, #dfe3e7); }
 .avatar img { position: absolute; left: -3px; top: -2px; width: 42px; height: 42px; max-width: none; } /* export includes its shadow */

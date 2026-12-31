@@ -2,7 +2,7 @@
 #ar-panel .od-table { min-width: 940px; }
 .ar-gap { flex: 1; visibility: hidden; padding: 0 !important; }
 .od-tools .ar-gap + .od-open { margin-left: 0; }
-.od-open.off::before { background: #c9cbcd; }
+.od-open.off::before { background: var(--edge); }
 .od-vendor strong { font-weight: 600; color: var(--text); }
 .ar-form { display: flex; flex-direction: column; gap: 24px; }
 .ar-form .oe-row:first-child:has(> :only-child) { grid-template-columns: minmax(0, 357.5px); }

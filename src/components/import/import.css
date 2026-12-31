@@ -2,7 +2,7 @@
 .im-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
 ol.im-steps { flex: none; display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
 ol.im-steps li { display: flex; align-items: center; color: var(--text-3); }
-ol.im-steps li + li::before { content: ""; width: 40px; height: 1px; margin: 0 12px; background: #c9cbcd; }
+ol.im-steps li + li::before { content: ""; width: 40px; height: 1px; margin: 0 12px; background: var(--edge); }
 ol.im-steps li:is(.done, [aria-current]) { color: var(--text); }
 ol.im-steps li:is(.done, [aria-current])::before { background: var(--brand); }
 ol.im-steps button { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; line-height: 16px; border-radius: 4px; }
@@ -57,12 +57,12 @@ ol.im-steps img { width: 12px; height: 12px; filter: brightness(0) invert(1); }
 .im-review tbody td { height: 48px; overflow: hidden; text-overflow: ellipsis; }
 .im-review tbody td:has(.im-fix) { padding-block: 8px; overflow: visible; }
 .im-review .im-no { font: 400 13px/20px "IBM Plex Mono", monospace; color: var(--text); }
-.im-review tr.off td:not(:first-child) { color: #a3a6a9; }
+.im-review tr.off td:not(:first-child) { color: var(--text-4); }
 .im-review tr.off .po-status { opacity: .5; }
 .im-review .po-status { background: var(--bg-3); }
 .im-fix { margin-left: -9px; }
 .im-review .im-fix .oe-box { height: 32px !important; padding: 0 8px; font-size: 13px; }
-.im-fix.bad .oe-box { border-color: var(--error); background: #fdf0f0; }
+.im-fix.bad .oe-box { border-color: var(--error); background: var(--tint-bad); }
 .im-fix.bad .oe-empty > span { color: var(--text); }
 .im-fix.bad .oe-box:is(:focus, :focus-within) { outline-color: var(--error); }
 .im-fix small { display: block; white-space: normal; margin: 2px 0 0 9px; font: 400 11px/16px Lato, Taka, Bangla, sans-serif; color: var(--success); }
@@ -70,7 +70,7 @@ ol.im-steps img { width: 12px; height: 12px; filter: brightness(0) invert(1); }
 .off .im-fix .oe-box { border-color: var(--bg-icon); background: none; }
 .off .im-fix.bad small { color: var(--text-3); }
 .po tbody tr.im-new { animation: im-new 2.4s ease-out; }
-@keyframes im-new { 0%, 50% { background: #eef2f5; } }
+@keyframes im-new { 0%, 50% { background: var(--tint); } }
 @media (max-width: 760px) {
   .im-bar { padding: 12px 16px; }
   .im-bar li:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

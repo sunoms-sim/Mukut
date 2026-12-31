@@ -1,9 +1,12 @@
 /* Colors, reset, focus ring and scroll bars. The brand colors are the variables at the top. */
-:root {
-  --bg: #fff; --bg-2: #f3f4f6; --bg-3: #e8eaed; --bg-icon: #e1e2e3; --brand: #304858;
-  --text: #1a1c1e; --text-2: #4a4a4a; --text-3: #7b7f83; --link: #2f6feb; --focus: var(--brand); --glide: .32s cubic-bezier(.3, .8, .2, 1);
-  --line: #e8eaed; --success: #1f9d55; --error: #d93b3b; --radius: 4px;
+:root, .op-sheet, .rb-paper, .pg-sheet { /* pages of paper stay white in the dark */
+  color-scheme: light;
+  --bg: #fff; --bg-2: #f3f4f6; --bg-3: #e8eaed; --bg-icon: #e1e2e3; --hover: #f9fafb; --tint: #eef2f5; --tint-bad: #fdf0f0;
+  --brand: #304858; --brand-2: #263a47; --ink: #304858; /* ink: the brand color as text and icons */
+  --text: #1a1c1e; --text-2: #4a4a4a; --text-3: #7b7f83; --text-4: #a3a6a9; --link: #2f6feb; --focus: var(--brand); --glide: .32s cubic-bezier(.3, .8, .2, 1);
+  --line: #e8eaed; --edge: #c9cbcd; --success: #1f9d55; --error: #d93b3b; --amber: #c97f0a; --amber-text: #a8690a; --radius: 4px;
 }
+:is(.op-sheet, .rb-paper, .pg-sheet) { color: var(--text); }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -16,9 +19,9 @@ button { cursor: pointer; text-align: left; }
 img { display: block; flex-shrink: 0; }
 ::-webkit-scrollbar { width: 3px; height: 3px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-::-webkit-scrollbar-thumb { border-radius: 3px; background: #c9cbcd; }
+::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--edge); }
 ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: var(--text-3); }
 @supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: thin; scrollbar-color: #c9cbcd transparent; } /* Firefox */
+  * { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; } /* Firefox */
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

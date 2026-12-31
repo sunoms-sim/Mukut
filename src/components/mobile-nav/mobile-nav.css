@@ -28,16 +28,16 @@
   .page-head #page-title { flex: 0 1 auto; min-width: 0; padding-top: 16px; font-size: 18px; line-height: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mb-menu { position: relative; flex: 0 0 18px; display: block; margin: 16px auto 0 -2px; }
   .mb-menu::before { content: ""; position: absolute; top: -20px; bottom: -8px; right: -8px; width: 100vw; } /* the whole title */
-  .mb-menu img { filter: brightness(.5); }
+  .mb-menu img { filter: var(--icon-strong, brightness(.5)); }
   .mb-inside .mb-menu { visibility: hidden; flex-basis: 0; margin-left: -8px; }
   .page-head > :is(button:not(.mb-menu), .set-actions) { flex-shrink: 0; position: relative; margin-left: 0 !important; }
   .page-head .set-actions { margin-left: 0; }
-  .page-head .set-ai:not([hidden]) { display: flex; justify-content: center; gap: 0; width: 40px; height: 40px; padding: 0; border-color: #c9cbcd; font-size: 0; }
+  .page-head .set-ai:not([hidden]) { display: flex; justify-content: center; gap: 0; width: 40px; height: 40px; padding: 0; border-color: var(--edge); font-size: 0; }
   .in-entry .page-head .set-ai { display: none; }
   .page-head .primary { justify-content: center; min-width: 48px; height: 40px; padding: 0 16px; }
   body:not(.view-report) .page-head .primary, .in-custom:not(.in-report) .page-head .primary { width: 48px; padding: 0; }
   body:not(.view-report) .page-head .primary span, .in-custom:not(.in-report) .page-head .primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .view-home .page-head .primary { height: 36px; border: 1px solid #c9cbcd; background: var(--bg) url("../../../assets/icons/phone-customize.svg") center no-repeat; box-shadow: none; }
+  .view-home .page-head .primary { height: 36px; border: 1px solid var(--edge); background: var(--bg) url("../../../assets/icons/phone-customize.svg") center no-repeat; box-shadow: none; }
   .view-home .page-head .primary img { display: none; }
 
   /* The menu and the panels: sheets from the bottom, over the page and under the tabs */
@@ -138,9 +138,9 @@
   .tb-tools .po-cols { order: 2; }
   .tb-tools .po-find { width: 40px; padding: 0 11px; border-color: transparent; flex-direction: row-reverse; justify-content: flex-end; transition: width .2s; }
   .tb-tools .po-find input { width: 100%; min-width: 0; opacity: 0; font-size: 16px; }
-  .tb-tools .po-find:is(:focus-within, :has(input:not(:placeholder-shown))) { width: min(200px, 48vw); border-color: #c9cbcd; }
+  .tb-tools .po-find:is(:focus-within, :has(input:not(:placeholder-shown))) { width: min(200px, 48vw); border-color: var(--edge); }
   .tb-tools .po-find:is(:focus-within, :has(input:not(:placeholder-shown))) input { opacity: 1; }
-  .po-find img { filter: brightness(.6); }
+  .po-find img { filter: var(--icon-strong, brightness(.6)); }
   .po-rows-per { display: none; }
   .po-foot { flex-wrap: nowrap; padding: 8px 8px 8px 12px; }
   .po-pages button { width: 32px; height: 32px; }

@@ -4,7 +4,7 @@
 .oe-field:has(> .at-drop) + .oe-field textarea { height: 138px; }
 .at-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 .at-list li { display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 7px; border: 1px solid var(--line); border-radius: 4px; }
-.at-list li > i { flex-shrink: 0; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 4px; background: #eef2f5; font-size: 10px; font-style: normal; font-weight: 700; line-height: 12px; text-transform: uppercase; color: var(--brand); }
+.at-list li > i { flex-shrink: 0; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 4px; background: var(--tint); font-size: 10px; font-style: normal; font-weight: 700; line-height: 12px; text-transform: uppercase; color: var(--ink); }
 .at-list p { flex: 1; min-width: 0; }
 .at-list p button { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--text); }
 .at-list p button:hover { color: var(--link); text-decoration: underline; }

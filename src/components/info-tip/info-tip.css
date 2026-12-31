@@ -1,7 +1,7 @@
 /* The (i) beside a label, and its text */
 .info-tip { position: relative; flex-shrink: 0; border-radius: 50%; cursor: help; }
 .info-tip::before { content: ""; position: absolute; inset: -8px; } /* easier to hit */
-.info-tip:is(:hover, :focus-visible) img { filter: brightness(.55); }
+.info-tip:is(:hover, :focus-visible) img { filter: var(--icon-strong, brightness(.55)); }
 .in-tip { position: fixed; z-index: 9; left: 0; top: 0; width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: 8px 12px; border-radius: 8px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 500; line-height: 18px; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(3px); transition: opacity .15s, transform .15s, visibility 0s .15s; }
 .in-tip::before { content: ""; position: absolute; left: calc(var(--at, 50%) - 4px); bottom: -3px; width: 8px; height: 8px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
 .in-tip.below { transform: translateY(-3px); }

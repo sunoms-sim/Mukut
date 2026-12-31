@@ -11,7 +11,7 @@
 .qa-hint { flex-shrink: 0; margin-bottom: -16px; padding: 0 8px; font-size: 12px; line-height: 16px; color: var(--text-3); }
 .qa-edit { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .qa-edit li { display: flex; align-items: center; padding-right: 7px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
-.qa-edit li:hover, .qa-edit li.dragging { border-color: #c9cbcd; }
+.qa-edit li:hover, .qa-edit li.dragging { border-color: var(--edge); }
 .qa-edit .fresh { animation: qa-in .25s cubic-bezier(.2, .8, .2, 1); }
 @keyframes qa-in { from { opacity: 0; transform: translateY(-8px); } }
 .qa-hint:has(+ :empty), .qa-edit:empty, .qa-add:empty { display: none; }

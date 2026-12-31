@@ -1,5 +1,5 @@
 // Search pop-up. Sample records only: replace RECORDS with real data when a backend exists.
-const DOT = { "Pending approval": "#c97f0a", Approved: "#304858", Overdue: "#d93b3b", Sent: "#304858" };
+const DOT = { "Pending approval": "#c97f0a", Approved: "var(--ink)", Overdue: "#d93b3b", Sent: "var(--ink)" };
 const RECORDS = [
   { group: "Vendors", icon: "result-vendor", title: "Padma Packaging Ltd.", meta: "V-00128 · Tejgaon, Dhaka", name: "Padma Packaging",
     insight: "Padma Packaging has 3 open POs worth ৳ 2.4 L and 1 overdue bill." },

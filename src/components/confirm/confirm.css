@@ -1,7 +1,7 @@
 /* A question before something is lost */
-.cf { --w: 480px; max-width: none; padding: 0; border: 1px solid #c9cbcd; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
+.cf { --w: 480px; max-width: none; padding: 0; border: 1px solid var(--edge); border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
 .cf header { display: flex; align-items: flex-start; gap: 16px; padding: 24px 18px 0 24px; }
-.cf header > i { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 4px; background: #eef2f5; }
+.cf header > i { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 4px; background: var(--tint); }
 .cf header > div { flex: 1; min-width: 0; }
 .cf h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
 .cf p { color: var(--text-2); overflow-wrap: anywhere; }

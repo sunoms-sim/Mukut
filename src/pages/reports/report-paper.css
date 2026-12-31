@@ -47,14 +47,14 @@
 .rb-chart figcaption { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 11px; color: var(--text-3); }
 .rb-chart figcaption b { margin-right: auto; font-size: 12px; font-weight: 600; color: var(--text); }
 .rb-chart figcaption span:not(.most) { display: flex; align-items: center; gap: 6px; }
-.rb-chart figcaption span:not(.most)::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #c9cbcd; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rb-chart figcaption span:not(.most)::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--edge); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .rb-chart figcaption .now::before { background: var(--brand) !important; }
 .rb-chart p { display: grid; grid-template-columns: 150px 1fr 72px; align-items: center; gap: 12px; min-height: 22px; }
 .rb-chart p > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rb-chart p > b { font-weight: 500; text-align: right; color: var(--text); white-space: nowrap; }
 .rb-chart i { display: flex; flex-direction: column; gap: 2px; }
 .rb-chart :is(u, s) { display: block; width: var(--part); min-width: 1px; height: 10px; border-radius: 0 2px 2px 0; background: var(--brand); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.rb-chart s { order: 1; height: 5px; background: #c9cbcd; }
+.rb-chart s { order: 1; height: 5px; background: var(--edge); }
 .rb-chart.up > div { display: flex; align-items: flex-end; gap: 6px; }
 .rb-chart.up p { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: center; }
 .rb-chart.up p > b { order: -1; font-size: 10px; line-height: 12px; text-align: center; white-space: normal; }

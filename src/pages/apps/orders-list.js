@@ -28,7 +28,7 @@ const ORDERS = [
     ORDERS.push([`PO-2026-${String(436 - i).padStart(4, "0")}`, vendor, day(i), day(i - 6 - (roll % 6)), place, status, { Late: 0, "Partially received": 20 + (roll % 4) * 20, Cancelled: null, Received: 100 }[status], 18000 + ((i * i * 37 + roll * 977 + i * 3571) % 5600) * 100]);
   }
 }
-const ORDER_DOT = { "Pending approval": "#c97f0a", Approved: "#304858", "Partially received": "#2f6feb", Late: "#d93b3b", Draft: "#c9cbcd", Received: "#1f9d55", Cancelled: "#c9cbcd" };
+const ORDER_DOT = { "Pending approval": "#c97f0a", Approved: "var(--ink)", "Partially received": "#2f6feb", Late: "#d93b3b", Draft: "var(--edge)", Received: "#1f9d55", Cancelled: "var(--edge)" };
 const NEWEST = { by: "Order date", up: false };
 
 // Extra columns, off at first. Their values are worked out from the order's number.

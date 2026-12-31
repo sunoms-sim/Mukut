@@ -48,7 +48,7 @@ src/
 
 | To change | Open |
 | --- | --- |
-| Brand color or other colors | `src/base/base.css` |
+| Brand color or other colors | `src/base/base.css`, and `src/base/dark.css` for Dark |
 | Icons in the primary nav | `src/components/primary-nav/primary-nav.js` |
 | Bars at the top and bottom on phones | `src/components/mobile-nav/` |
 | Apps and their pages | `src/components/secondary-nav/apps-menu.js` |

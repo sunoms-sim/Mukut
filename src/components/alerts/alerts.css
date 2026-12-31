@@ -7,7 +7,7 @@
 .al-tab { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-radius: 4px 4px 0 0; color: var(--text-2); }
 .al-tab span { padding: 2px 8px; border-radius: 99px; background: var(--bg-3); font-size: 11px; font-weight: 600; line-height: 16px; letter-spacing: .02em; }
 .al-tab:hover { background: var(--bg-icon); color: var(--text); }
-.al-tab[aria-selected="true"] { padding: 0 15px; border: 1px solid #c9cbcd; border-bottom: 0; background: var(--bg); color: var(--text); font-weight: 500; }
+.al-tab[aria-selected="true"] { padding: 0 15px; border: 1px solid var(--edge); border-bottom: 0; background: var(--bg); color: var(--text); font-weight: 500; }
 .al-tab[aria-selected="true"] span { background: var(--brand); color: #fff; }
 .al-tab:focus-visible { outline-offset: -3px; }
 .al-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
@@ -29,4 +29,4 @@
 .al-do button { height: 24px; padding: 0 12px; border: 1px solid var(--bg-icon); border-radius: 8px; background: var(--bg); font-size: 12px; font-weight: 600; line-height: 16px; }
 .al-do button:hover { background: var(--bg-3); }
 .al-do .main { border: 0; background: var(--brand); color: #fff; }
-.al-do .main:hover { background: #263a47; }
+.al-do .main:hover { background: var(--brand-2); }

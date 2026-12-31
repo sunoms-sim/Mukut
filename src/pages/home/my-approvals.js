@@ -24,7 +24,7 @@ const REQUESTS = [
     return [`${head}-2026-${String({ PO: 432, EXP: 301, PR: 88, BILL: 1165 }[head] - i).padStart(4, "0")}`, i > 6 ? title.replace("·", "refill ·") : title, type, ["Rahim Uddin", "Nusrat Jahan", "Kamrul Islam", "Fatema Begum", "Sabbir Ahmed"][i % 5], `2026-11-${30 - i}`, "Pending", 1 + (i % 2), steps, 8600 + ((i * 7333) % 240) * 1000];
   }),
 ].map(([no, title, type, by, date, status, step, steps, amount]) => ({ no, title, type, by, date, status, step, steps, amount }));
-const REQUEST_DOT = { Pending: "#c97f0a", Overdue: "#d93b3b", Escalated: "#304858", Approved: "#1f9d55", Rejected: "#d93b3b" };
+const REQUEST_DOT = { Pending: "#c97f0a", Overdue: "#d93b3b", Escalated: "var(--ink)", Approved: "#1f9d55", Rejected: "#d93b3b" };
 // Where the sample record card opens for each type
 const REQUEST_PAGES = { "Purchase order": "purchase-orders", Bill: "bills", "Expense claim": "expense-claims", Requisition: "requests-for-quote", Payment: "bank-reconciliation", "Credit note": "invoices", Journal: "journal-entries" };
 const isDone = (r) => r.status === "Approved" || r.status === "Rejected";

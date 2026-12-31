@@ -18,7 +18,7 @@
 .chip { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--bg-icon); border-radius: 8px; color: var(--text-2); font-size: 12px; font-weight: 500; line-height: 16px; }
 .chip:hover { background: var(--bg-2); }
 .chip img { width: 12px; height: 12px; }
-.answer { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; background: #eef2f5; font-size: 12px; line-height: 16px; }
+.answer { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; background: var(--tint); font-size: 12px; line-height: 16px; }
 .answer p { flex: 1; }
 .ask { color: var(--link); font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
 .ask:hover { text-decoration: underline; }

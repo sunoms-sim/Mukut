@@ -45,7 +45,7 @@
 .side-row .side-item { margin-bottom: 0; }
 .side-row { padding-bottom: 2px; }
 .side-more { position: absolute; top: 6px; right: 4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; opacity: 0; transition: opacity .12s, background-color .12s; }
-.side-more:hover, .side-more[aria-expanded="true"] { background: #dfe2e6; }
+.side-more:hover, .side-more[aria-expanded="true"] { background: var(--press, #dfe2e6); }
 .side-row:is(:hover, .on, :has(:focus-visible)) .side-more { opacity: 1; }
 .side-row:is(:hover, .on, :has(:focus-visible)) .side-item { padding-right: 32px; }
 .side-row.on .side-item { background: var(--bg-2); }

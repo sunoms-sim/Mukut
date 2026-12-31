@@ -9,7 +9,7 @@ const dashText = (x, y, text, { at = "middle", tone = "", size = "" } = {}) => `
 const dashTip = (title, ...rows) => `data-tip="${esc([title, ...rows].join("|"))}"`;
 // A see-through box with a solid edge: top for columns, right for bars
 const dashBox = (x, y, w, h, colour, tip, edge = "top", { fill = .8, line = 2 } = {}) => `<g class="dash-mark" ${tip}><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${colour}" fill-opacity="${fill}"/><rect ${edge === "top" ? `x="${x}" y="${y}" width="${w}" height="${Math.min(line, h)}"` : `x="${x + w - Math.min(line, w)}" y="${y}" width="${Math.min(line, w)}" height="${h}"`} fill="${colour}"/></g>`;
-const dashGrid = (x0, x1, ticks, y, unit = "L") => ticks.map((t) => `<rect x="${x0}" y="${Math.round(y(t))}" width="${x1 - x0}" height="1" fill="#e8eaed"/>${dashText(x0 - 9, y(t) + 4, t ? t + unit : "0", { at: "end" })}`).join("");
+const dashGrid = (x0, x1, ticks, y, unit = "L") => ticks.map((t) => `<rect x="${x0}" y="${Math.round(y(t))}" width="${x1 - x0}" height="1" fill="var(--line)"/>${dashText(x0 - 9, y(t) + 4, t ? t + unit : "0", { at: "end" })}`).join("");
 // Names under columns. When they don't fit side by side, every other one moves a line down.
 const dashNames = (names, x, slot) => {
   const tight = names.some((n) => dashWidth(n) > slot - 2);
@@ -26,12 +26,12 @@ function drawYears({ years }, w) {
     const line = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
     return { year, values, colour, area: `<linearGradient id="dash-${year}" x1="0" y1="${y(Math.max(...values))}" x2="0" y2="191" gradientUnits="userSpaceOnUse"><stop stop-color="${colour}" stop-opacity=".16"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient><path d="${line}V191H${x0}Z" fill="url(#dash-${year})"/>`,
       line: `<path d="${line}" fill="none" stroke="${colour}" stroke-width="2" stroke-linejoin="round"/>`,
-      end: `<circle cx="${x(11)}" cy="${y(values[11])}" r="5" fill="${colour}" stroke="#fff" stroke-width="2"/>${dashText(x1 + 9, y(values[11]) + 3, year, { at: "start", tone: "strong" })}` };
+      end: `<circle cx="${x(11)}" cy="${y(values[11])}" r="5" fill="${colour}" stroke="var(--bg)" stroke-width="2"/>${dashText(x1 + 9, y(values[11]) + 3, year, { at: "start", tone: "strong" })}` };
   });
   const shown = step > 28 ? [0, 2, 4, 6, 8, 10, 11] : [0, 2, 4, 6, 8, 11];
   return dashGrid(x0 + 3, x1, [0, 20, 40, 60], y) + shown.map((i) => dashText(x(i), 211, YEAR[i])).join("")
     + series.map((s) => s.area + s.line).join("") + series.map((s) => s.end).join("")
-    + YEAR.map((m, i) => `<g class="dash-month" ${dashTip(m, ...[...series].reverse().map((s) => `${s.year}: ৳ ${s.values[i]}L`))}><rect x="${x(i) - step / 2}" y="0" width="${step}" height="191" fill="transparent"/><rect x="${x(i) - .5}" y="9" width="1" height="182" fill="#c9cbcd"/>${series.map((s) => `<circle cx="${x(i)}" cy="${y(s.values[i])}" r="5" fill="${s.colour}" stroke="#fff" stroke-width="2"/>`).join("")}</g>`).join("");
+    + YEAR.map((m, i) => `<g class="dash-month" ${dashTip(m, ...[...series].reverse().map((s) => `${s.year}: ৳ ${s.values[i]}L`))}><rect x="${x(i) - step / 2}" y="0" width="${step}" height="191" fill="transparent"/><rect x="${x(i) - .5}" y="9" width="1" height="182" fill="var(--edge)"/>${series.map((s) => `<circle cx="${x(i)}" cy="${y(s.values[i])}" r="5" fill="${s.colour}" stroke="var(--bg)" stroke-width="2"/>`).join("")}</g>`).join("");
 }
 function drawColumns({ data }, w) {
   const x0 = 36, x1 = w - 2, slot = (x1 - x0) / data.length, bar = slot * .45, y = (v) => 191 - (v / 150) * 170, x = (i) => x0 + slot * (i + .5);
@@ -44,23 +44,23 @@ function drawGroups({ data, keys }, w) {
 function drawDonut({ data, centre }, w) {
   const r = Math.min(96, w * .22), cx = r + 4, cy = 107, left = cx + r + Math.min(40, w * .09);
   let turn = 0;
-  return data.map(([name, v, colour]) => `<path class="dash-mark" ${dashTip(name, `${v}%`)} d="${dashArc(cx, cy, r, r * .6, turn, turn += v / 100)}" fill="${colour}" fill-opacity=".9" stroke="#fff" stroke-width="2"/>`).join("")
+  return data.map(([name, v, colour]) => `<path class="dash-mark" ${dashTip(name, `${v}%`)} d="${dashArc(cx, cy, r, r * .6, turn, turn += v / 100)}" fill="${colour}" fill-opacity=".9" stroke="var(--bg)" stroke-width="2"/>`).join("")
     + dashText(cx, cy + (r < 62 ? 6 : 1), centre[0], { tone: "strong", size: r > 80 ? "large" : "medium" }) + (r < 62 ? "" : dashText(cx, cy + 19, centre[1]))
     + data.map(([name, v, colour], i) => `<rect x="${left}" y="${57 + i * 30}" width="10" height="10" rx="1" fill="${colour}"/>${dashText(left + 18, 66 + i * 30, name, { at: "start", tone: "mid" })}${dashText(w - 2, 66 + i * 30, `${v}%`, { at: "end", tone: "strong" })}`).join("");
 }
 function drawGauge({ share, note }, w) {
   const r = Math.min(150, w / 2 - 14), cx = w / 2, cy = 187;
-  return `<path d="${dashArc(cx, cy, r, r * .84, -.25, .25)}" fill="#e8eaed"/><path class="dash-mark" ${dashTip("Budget used", `${share}%`)} d="${dashArc(cx, cy, r, r * .84, -.25, -.25 + share / 200)}" fill="${DASH_COLOURS.blue}" fill-opacity=".9"/>`
+  return `<path d="${dashArc(cx, cy, r, r * .84, -.25, .25)}" fill="var(--line)"/><path class="dash-mark" ${dashTip("Budget used", `${share}%`)} d="${dashArc(cx, cy, r, r * .84, -.25, -.25 + share / 200)}" fill="${DASH_COLOURS.blue}" fill-opacity=".9"/>`
     + dashText(cx, 150, `${share}%`, { tone: "strong", size: "huge" }) + dashText(cx, 171, note, { tone: "mid" }) + dashText(cx - r * .92, 203, "0") + dashText(cx + r * .92, 203, "100%");
 }
 function drawSteps({ data }, w) {
   const x0 = 8, x1 = w - 2, slot = (x1 - x0) / data.length, bar = slot * .53, y = (v) => 191 - v * 2.255, x = (i) => x0 + slot * (i + .5);
   let level = 0;
-  return `<rect x="${x0}" y="191" width="${x1 - x0}" height="1" fill="#c9cbcd"/>` + data.map(([name, v, total], i) => {
+  return `<rect x="${x0}" y="191" width="${x1 - x0}" height="1" fill="var(--edge)"/>` + data.map(([name, v, total], i) => {
     const before = total ? 0 : level, after = total ? v : level + v, top = y(Math.max(before, after)), label = total ? v.toFixed(1) : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
     level = after;
     return dashBox(x(i) - bar / 2, top, bar, Math.abs(y(before) - y(after)), total ? DASH_COLOURS.grey : v > 0 ? DASH_COLOURS.blue : DASH_COLOURS.orange, dashTip(name, `৳ ${label}L`)) + dashText(x(i), top - 6, label, { tone: "strong" })
-      + (i < data.length - 1 ? `<rect x="${x(i) + bar / 2}" y="${Math.round(y(level))}" width="${slot - bar}" height="1" fill="#c9cbcd"/>` : "");
+      + (i < data.length - 1 ? `<rect x="${x(i) + bar / 2}" y="${Math.round(y(level))}" width="${slot - bar}" height="1" fill="var(--edge)"/>` : "");
   }).join("") + dashNames(data.map(([n]) => n), x, slot);
 }
 function drawBars({ data }, w) {

@@ -11,7 +11,7 @@
 .ap-app.open > .side-item img { transform: rotate(90deg); }
 .ap-app.open > .side-item { font-weight: 500; color: var(--text); }
 .ap-icon { width: 16px; height: 16px; flex-shrink: 0; background: var(--text-3); -webkit-mask: var(--icon) center / 16px no-repeat; mask: var(--icon) center / 16px no-repeat; transition: background .15s; }
-.side-item:is(:hover, .active) > .ap-icon, .ap-app.open > .side-item > .ap-icon { background: var(--brand); }
+.side-item:is(:hover, .active) > .ap-icon, .ap-app.open > .side-item > .ap-icon { background: var(--ink); }
 .ap-star { position: absolute; top: 6px; right: 28px; padding: 4px; border-radius: 4px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
 .ap-app.open > .ap-star { opacity: 1; visibility: visible; }
 .ap-star:hover { background: var(--bg-3); }

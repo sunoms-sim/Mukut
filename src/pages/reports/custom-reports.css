@@ -56,12 +56,12 @@
 .rb-cards button:hover i { background: var(--bg); }
 .rb-cards strong { display: block; font-weight: 600; }
 .rb-cards small { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
-.rb :is(.rb-cards, .rb-chips) [aria-checked="true"] { border-color: var(--brand); background: #eef2f5; box-shadow: inset 0 0 0 1px var(--brand); }
+.rb :is(.rb-cards, .rb-chips) [aria-checked="true"] { border-color: var(--brand); background: var(--tint); box-shadow: inset 0 0 0 1px var(--brand); }
 .rb-cards [aria-checked="true"] i { background: var(--bg); }
 .rb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .rb-chips button { display: flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid var(--bg-icon); border-radius: 99px; color: var(--text-2); transition: background-color .12s, border-color .12s; }
 .rb-chips button:not(:disabled):hover { background: var(--bg-2); }
-.rb-chips button:disabled { color: #a3a6a9; cursor: default; }
+.rb-chips button:disabled { color: var(--text-4); cursor: default; }
 .rb-chips i { display: none; margin: 0 6px 0 -4px; }
 .rb-chips [aria-checked="true"] { font-weight: 600; color: var(--text); }
 .rb-chips [aria-checked="true"] i { display: block; }

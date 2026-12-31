@@ -3,8 +3,8 @@
 .in-entry .od-info { position: relative; }
 .en-vendor { position: absolute; top: 24px; right: 0; max-width: 180px; padding: 6px; border-radius: 4px 0 0 4px; background: var(--brand); color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .en-vendor.fresh { animation: search-in .2s ease-out; }
-.en-vendor span { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 400; line-height: 16px; color: #a3a6a9; }
-.en-vendor:hover { background: #263a47; }
+.en-vendor span { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--text-4); }
+.en-vendor:hover { background: var(--brand-2); }
 .en-vendor[aria-expanded="true"] { display: none; }
 .od-empty { padding: 48px 24px; text-align: center; color: var(--text-3); }
 .od-totals .less b { color: var(--success); }

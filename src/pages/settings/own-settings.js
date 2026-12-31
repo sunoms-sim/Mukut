@@ -80,6 +80,7 @@ function drawOwn(chosen) {
   if (OWN_PAGES[ownPage].draw) return OWN_PAGES[ownPage].draw(ownSub);
   $("ps-page").innerHTML = `<h2>${ownPage}</h2><p>${OWN_PAGES[ownPage].about}</p>${settingBoxes(OWN_PAGES[ownPage].sections, chosen)}`;
   drawPinned();
+  window.applyLook?.(); // base/appearance.js
 }
 function drawPinned() { // called by Quick Access too
   const box = $("set-pinned");
@@ -177,11 +178,12 @@ function openOwn(name, sub = "") {
   document.body.classList.toggle("view-own", Boolean(ownPage));
   $("expand").disabled = Boolean(ownPage);
   window.closeTalk?.();
-  if (!ownPage) return;
+  if (!ownPage) return window.applyLook?.(); // what was not saved goes back
   $("ps-save").hidden = !OWN_PAGES[ownPage].sections;
   $("hc-new").hidden = ownPage !== "Help Center";
   if (!was) ownFrom = window.leaveTrail && trail.length && !["#login"].includes(trail.at(-1).hash) && !trail.at(-1).hash.startsWith(VIEWS[ownPage].hash) ? trail.at(-1).hash : null;
   if (ownPage === was && ownSub === wasSub && !OWN_PAGES[ownPage].draw) return;
   drawOwn(OWN_PAGES[ownPage].saved);
+  window.applyLook?.();
   if (ownPage !== was || ownSub !== wasSub) document.querySelector(".body").scrollTop = 0;
 }

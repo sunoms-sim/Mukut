@@ -1,7 +1,7 @@
 /* The box to ask SIM AI, on Overview and in a chat */
 .greeting { padding: 8px 0; font-size: 32px; font-weight: 700; line-height: 40px; letter-spacing: -.005em; }
 .chat-box { position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 4px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); cursor: text; transition: box-shadow .15s, border-color .15s; }
-.chat-box:hover, .chat-box:focus-within { border-color: #c9cbcd; box-shadow: 0 4px 20px #00000014; }
+.chat-box:hover, .chat-box:focus-within { border-color: var(--edge); box-shadow: 0 4px 20px #00000014; }
 /* The text: one line, up to three, then it scrolls. .cb-marks under it colors the @ and / names. */
 .cb-text { position: relative; flex: 1; min-width: 0; align-self: center; padding: 6px 4px; }
 .cb-text > * { font: 400 16px/24px Lato, Taka, Bangla, sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -15,7 +15,7 @@
 .round { width: 36px; height: 36px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; }
 .round:hover, .round[aria-expanded="true"] { background: var(--bg-2); }
 .mic[hidden] { display: none; }
-.mic[aria-pressed="true"] { background: #fdf0f0; animation: cb-hear 1.4s infinite; }
+.mic[aria-pressed="true"] { background: var(--tint-bad); animation: cb-hear 1.4s infinite; }
 @keyframes cb-hear { 50% { box-shadow: 0 0 0 5px #d93b3b1f; } }
 .send, .stop { width: 36px; height: 36px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: var(--brand); }
 .send:not(:disabled) img { filter: brightness(0) invert(1); }
@@ -31,7 +31,7 @@
 .cb-in[hidden] { display: none; }
 .cb-file { display: flex; align-items: center; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
 .cb-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 4px; }
-.cb-open > :is(i, img) { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 3px; object-fit: cover; background: #eef2f5; font-size: 10px; font-style: normal; font-weight: 700; line-height: 12px; text-transform: uppercase; color: var(--brand); }
+.cb-open > :is(i, img) { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 3px; object-fit: cover; background: var(--tint); font-size: 10px; font-style: normal; font-weight: 700; line-height: 12px; text-transform: uppercase; color: var(--ink); }
 .cb-open span { min-width: 0; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 16px; }
 .cb-file .cb-open small { width: auto; line-height: 16px; text-align: left; display: block; font-size: 11px; font-weight: 400; color: var(--text-3); }
 .cb-open:hover span { color: var(--link); }
@@ -39,7 +39,7 @@
 .cb-file > [data-cb-off]:hover { background: var(--bg-3); }
 .cb-project { background: var(--bg-2); }
 .cb-project span { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 6px 4px 10px; font-size: 12px; font-weight: 500; line-height: 16px; }
-.cb-drop { position: absolute; inset: 0; z-index: 1; display: none; place-items: center; border: 1px dashed var(--brand); border-radius: 3px; background: #f3f6f8f2; font-weight: 500; color: var(--brand); }
+.cb-drop { position: absolute; inset: 0; z-index: 1; display: none; place-items: center; border: 1px dashed var(--brand); border-radius: 3px; background: var(--veil, #f3f6f8f2); font-weight: 500; color: var(--ink); }
 .chat-box.drop .cb-drop { display: grid; }
 .asked { align-self: flex-end; max-width: min(592px, 90%); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .asked .cb-files { justify-content: flex-end; }

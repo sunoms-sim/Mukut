@@ -47,7 +47,7 @@ function whenText(d) {
 const nextRun = (t) => (t.on ? runTimes(t, 1, 1)[0] : null);
 const stateOf = (t) => (t.on ? "Active" : "Paused");
 const lastState = (t) => (!t.runs ? "Not run yet" : t.broken ? "Failed" : "Completed");
-const RUN_DOT = { Active: "#1f9d55", Paused: "#c9cbcd", Completed: "#1f9d55", Failed: "#d93b3b", "Not run yet": "#c9cbcd" };
+const RUN_DOT = { Active: "#1f9d55", Paused: "var(--edge)", Completed: "#1f9d55", Failed: "#d93b3b", "Not run yet": "var(--edge)" };
 const pill = (text) => `<span class="po-status" style="--dot:${RUN_DOT[text]}">${text}</span>`;
 // The last five runs, newest first. Runs started by hand come before the planned ones.
 const runsOf = (t) => [...(t.byHand ?? []), ...runTimes(t, Math.min(5, t.runs - (t.byHand?.length ?? 0)), -1).map((at, i) => ({ at, result: t.results[i % t.results.length], ok: !(i === 0 && t.broken) }))].slice(0, 6);

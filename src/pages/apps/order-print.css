@@ -22,9 +22,9 @@
 .op-parties strong { font-size: 14px; font-weight: 500; line-height: 20px; }
 .op-parties p { margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; }
 .op-pairs p { display: flex; justify-content: space-between; margin-top: 4px; color: var(--text-2); }
-.op-sheet table { width: 100%; border: 1px solid #c9cbcd; border-collapse: collapse; table-layout: fixed; }
+.op-sheet table { width: 100%; border: 1px solid var(--edge); border-collapse: collapse; table-layout: fixed; }
 .op-sheet :is(th, td) { padding: 8px 0 8px 12px; text-align: right; vertical-align: top; }
-.op-sheet th { border-bottom: 1px solid #c9cbcd; background: var(--bg-2); font-weight: 700; letter-spacing: .04em; color: var(--text-2); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.op-sheet th { border-bottom: 1px solid var(--edge); background: var(--bg-2); font-weight: 700; letter-spacing: .04em; color: var(--text-2); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .op-sheet tr + tr td { border-top: 1px solid var(--bg-icon); }
 .op-sheet :is(th, td):first-child { width: 52px; text-align: left; }
 .op-sheet :is(th, td):nth-child(2) { padding-left: 0; text-align: left; }
