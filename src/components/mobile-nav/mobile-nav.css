@@ -153,7 +153,8 @@
   .rep-list { margin: 0 calc(-1 * var(--pad)) -40px; padding: 0 var(--pad) 32px; border: 0; }
 
   /* Panels beside a page cover it */
-  .oa { width: 100%; }
+  .oa, .page > #oa { width: 100%; }
+  .page > #oa { top: 58px; }
 }
 @media (min-width: 761px) {
   .tb-tools [data-group] img:first-child { display: none; }

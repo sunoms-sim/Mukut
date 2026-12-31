@@ -1,5 +1,5 @@
 /* Settings */
-.set { width: 100%; max-width: 776px; align-self: center; padding-top: 10px; }
+.set { width: 100%; max-width: 776px; padding-top: 10px; }
 .set > h2 { font-size: 24px; font-weight: 700; line-height: 32px; letter-spacing: -.0025em; }
 .set > p { margin-top: 4px; color: var(--text-2); }
 .set-box { margin-top: 24px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }

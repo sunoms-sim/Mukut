@@ -1,8 +1,13 @@
-// SIM AI panel beside a list or an order in Apps, opened with the AI button in the page header.
+// SIM AI panel beside a list or an order in Apps, My approvals and the settings pages, opened with the AI button in the page header.
 // Every question gets the demo message, as in the main chat. The conversations are the same ones as on the SIM AI page; each page remembers which one it was showing.
 const ORDER_PROMPTS = ["Summarise this PO", "Compare prices with last 3 orders", "Draft a follow-up to the vendor"];
 const PANEL_NOTE = "SIM AI can make mistakes. Check important details.";
 const APPROVAL_PROMPTS = ["What should I approve first?", "Summarise my pending requests", "Show overdue approvals"];
+const SETTING_AI = { // the settings pages: what the panel says there
+  Setting: ["General Settings", "Ask about these settings…", "How can I help with your company settings?", ["What should I set up first?", "Explain the fiscal year settings", "Check my registration details"]],
+  Personalization: ["Personalization", "Ask about personalization…", "How can I help you personalize SIM?", ["Which theme is best for long days?", "Show more rows on my screen", "Which apps do I use most?"]],
+  Accessibility: ["Accessibility", "Ask about accessibility…", "How can I make SIM easier to use?", ["Make text easier to read", "Which colour filter is right for me?", "Set it up for keyboard only"]],
+};
 const LIST_PROMPTS = ["Summarise this list", "Show what needs attention", "Compare with last month"];
 $("od-split").insertAdjacentHTML("beforeend", `
   <aside class="oa" id="oa" aria-label="SIM AI">
@@ -23,7 +28,7 @@ $("od-split").insertAdjacentHTML("beforeend", `
   </aside>`);
 
 const aiButton = document.querySelector(".page-head .set-ai");
-const aiBeside = () => currentView === "Apps" || document.body.classList.contains("in-approvals"); // pages with this panel
+const aiBeside = () => currentView === "Apps" || Boolean(SETTING_AI[currentView]) || document.body.classList.contains("in-approvals"); // pages with this panel
 const aiPlaces = {}; // one per page: its texts, the chat that is showing, and whether a next question is about the page (its name in the box)
 let aiPlace = { key: "", chat: null, tagged: true }, panelNoteTimer;
 const aiPanel = { scroller: $("oa-talk"), form: $("oa-form"), input: $("oa-input"), reply: null, shown: () => $("oa").parentElement.classList.contains("oa-open") };
@@ -66,23 +71,24 @@ function showAiHistory() {
   $("oa-talk").scrollTop = 0;
 }
 // Called whenever the page changes: moves the panel to that page and shows what it had there.
-// It stays open while moving between a list and its orders, and closes on leaving Apps.
+// It stays open while moving between a list and its orders, and closes on leaving them.
 function syncAppAi() {
   if (!aiBeside()) {
     stopReply(aiPanel);
     setAppAi(false);
     return;
   }
-  const approvals = currentView === "Home", key = approvals ? "approvals" : orderAt || shownPage, was = aiPlace;
+  const approvals = currentView === "Home", setting = SETTING_AI[currentView], key = setting ? currentView : approvals ? "approvals" : orderAt || shownPage, was = aiPlace;
   if (key === was.key) return setAppAi(aiPanel.shown());
   stopReply(aiPanel);
-  const open = aiPanel.shown(), name = orderOpen || approvals ? "" : APP_PAGES[shownPage].name;
-  aiPlace = aiPlaces[key] ??= { key, chat: null, tagged: true, ...(orderOpen
+  const open = aiPanel.shown(), name = orderOpen || approvals || setting ? "" : APP_PAGES[shownPage].name;
+  aiPlace = aiPlaces[key] ??= { key, chat: null, tagged: true, ...(setting ? { tag: setting[0], ask: setting[1], hello: setting[2], prompts: setting[3] } : orderOpen
     ? { tag: inEntry ? "New PO" : ORDER_NAME, ask: "Ask SIM AI about this PO…", hello: "How can I help with this purchase order?", prompts: ORDER_PROMPTS }
     : approvals ? { tag: "My approvals", ask: "Ask about your approvals…", hello: "How can I help with your approvals?", prompts: APPROVAL_PROMPTS }
     : { tag: name, ask: "Ask SIM AI about this list…", hello: `How can I help with ${/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}?`, prompts: LIST_PROMPTS }) };
   setAppAi(false);
-  $(orderOpen ? "od-split" : approvals ? "rq-split" : "po-split").append($("oa"));
+  if (setting) document.querySelector(".page").append($("oa"));
+  else $(orderOpen ? "od-split" : approvals ? "rq-split" : "po-split").append($("oa"));
   setAppAi(open);
   was.draft = panelBox.state(); // each page keeps what was typed there
   panelBox.put(aiPlace.draft);
@@ -103,7 +109,7 @@ function panelNote(text) {
 }
 const panelBox = chatBox($("oa-form"), { send: askAppAi, note: panelNote, tools: true });
 
-// In Apps the header's AI button opens this panel; on other pages it still starts a new chat.
+// On these pages the header's AI button opens this panel; on other pages it still starts a new chat.
 aiButton.addEventListener("click", (e) => {
   if (!aiBeside()) return;
   e.stopPropagation();
