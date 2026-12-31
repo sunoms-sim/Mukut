@@ -40,6 +40,7 @@ function drawQuickAccess() {
 // Adding puts the app at the top. Both ways can be undone from the message.
 function setQuickApps(list) {
   quickApps = list;
+  window.drawPinned?.();
   drawQuickAccess();
   paintStars();
 }

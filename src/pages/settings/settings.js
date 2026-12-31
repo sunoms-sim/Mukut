@@ -39,19 +39,26 @@ const SETTINGS = [
     ["Tax regime", "select", ["VAT & SD Act 2012", "No VAT"]], ["Standard VAT rate", "input", "15%"], ["Address format", "select", ["House, Road, Area, City Postcode", "Area, City Postcode, Country"]]]],
 ];
 
-const settingControl = (label, kind, value) => {
+// now: what was chosen before, if anything
+const settingControl = (label, kind, value, now) => {
   const name = `aria-label="${esc(label)}"`;
-  if (kind === "input" || kind === "locked") return `<input type="text" autocomplete="off" ${name} value="${esc(value)}"${kind === "locked" ? " disabled" : ""} />`;
-  if (kind === "select") return `<label class="oe-box"><span>${esc(value[0])}</span>${icon("oe-chevron")}<select ${name}>${value.map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>`;
-  if (kind === "switch") return `<button type="button" class="switch" role="switch" aria-checked="${value}" ${name}></button>`;
+  if (kind === "input" || kind === "locked") return `<input type="text" autocomplete="off" ${name} value="${esc(now ?? value)}"${kind === "locked" ? " disabled" : ""} />`;
+  if (kind === "select") return `<label class="oe-box"><span>${esc(now ?? value[0])}</span>${icon("oe-chevron")}<select ${name}>${value.map((v) => `<option${v === (now ?? value[0]) ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`;
+  if (kind === "switch") return `<button type="button" class="switch" role="switch" aria-checked="${now ?? value}" ${name}></button>`;
   if (kind === "button") return `<button type="button" class="set-btn">${esc(value)}</button>`;
   if (kind === "logo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace company logo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove company logo">Remove</button></div>';
-  return `<div class="set-seg" role="radiogroup" ${name}>${BRAND_COLOURS.map(([c, hex], i) => `<button type="button" role="radio" aria-checked="${!i}" style="--dot:${hex}"><i></i>${c}</button>`).join("")}</div>`;
+  if (kind === "pinned") return `<button type="button" class="oe-box" id="set-pinned" ${name}><span></span>${icon("oe-chevron")}</button>`;
+  if (kind === "theme") return `<div class="set-themes" role="radiogroup" ${name}>${["Minimal", "Classic", "Cool"].map((t) => `<button type="button" role="radio" aria-checked="${t === (now ?? "Classic")}" data-value="${t}"><span class="set-look ${t.toLowerCase()}" aria-hidden="true"><i></i><i></i><i></i></span><span>${t}</span></button>`).join("")}</div>`;
+  return `<div class="set-seg" role="radiogroup" ${name}>${BRAND_COLOURS.map(([c, hex]) => `<button type="button" role="radio" aria-checked="${c === (now ?? "Slate")}" data-value="${c}" style="--dot:${hex}"><i></i>${c}</button>`).join("")}</div>`;
 };
+// The sections of a settings page. One without a title has no header.
+const settingBoxes = (sections, chosen = {}) => sections.map(([title, rows]) => {
+  const list = rows.map(([label, kind, value, info]) => `
+      <div class="set-row" data-set="${esc(label)}">${kind === "logo" ? `<img class="set-logo" src="${company.large ?? company.logo}" width="56" height="56" alt="" />` : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? infoTip(label, info) : ""}</span>${settingControl(label, kind, typeof value === "string" ? value.replace("XYZ Builders", company.full) : value, chosen[label])}</div>`).join("");
+  return title ? `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${list}</details>` : `<div class="set-box">${list}</div>`;
+}).join("");
 function drawSettings() {
-  $("settings-page").innerHTML = `<h2>General Settings</h2><p>Changes apply to everyone in ${esc(company.full)}. Last updated 12 Dec 2026 by Mahmudul Hasan.</p>` +
-    SETTINGS.map(([title, rows]) => `<details class="set-box" open><summary>${esc(title)}${icon("chevron-down")}</summary>${rows.map(([label, kind, value, info]) => `
-      <div class="set-row">${kind === "logo" ? '<img class="set-logo" src="' + (company.large ?? company.logo) + '" width="56" height="56" alt="" />' : ""}<span class="set-label${kind === "locked" ? " off" : ""}">${esc(label)}${info ? infoTip(label, info) : ""}</span>${settingControl(label, kind, typeof value === "string" ? value.replace("XYZ Builders", company.full) : value)}</div>`).join("")}</details>`).join("");
+  $("settings-page").innerHTML = `<h2>General Settings</h2><p>Changes apply to everyone in ${esc(company.full)}. Last updated 12 Dec 2026 by Mahmudul Hasan.</p>${settingBoxes(SETTINGS)}`;
 }
 drawSettings();
 
@@ -63,14 +70,14 @@ $("set-nav").addEventListener("click", (e) => {
   if (item.hasAttribute("aria-current")) document.querySelector(".body").scrollTop = 0;
 });
 
-$("settings-page").addEventListener("click", (e) => {
+for (const page of document.querySelectorAll(".set")) page.addEventListener("click", (e) => { // Personalization has the same rows
   const el = e.target.closest('[role="switch"], [role="radio"]');
   if (!el) return;
   if (el.getAttribute("role") === "switch") el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true");
   else for (const b of el.parentElement.children) b.setAttribute("aria-checked", b === el);
 });
 
-$("settings-page").addEventListener("change", (e) => { if (e.target.matches("select")) e.target.parentElement.querySelector("span").textContent = e.target.value; });
+for (const page of document.querySelectorAll(".set")) page.addEventListener("change", (e) => { if (e.target.matches("select")) e.target.parentElement.querySelector("span").textContent = e.target.value; });
 
 // As in the design, both buttons go back to Overview. Closing also puts the sample values back.
 $("set-apply").addEventListener("click", () => goTo("Home"));
