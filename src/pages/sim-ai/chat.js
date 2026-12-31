@@ -172,7 +172,7 @@ function openChat(id, detail) {
   $("threads").hidden = $("composer").hidden = !chat;
   $("chat-start").hidden = inside || !["Home", "SIM AI"].includes(currentView);
   if (currentView === "SIM AI") {
-    document.querySelector(".suggested").hidden = inside;
+    document.querySelector(".suggested").hidden = inside || temporary;
     const now = Boolean(chat ? chat.temporary : temporary);
     $("page-title").textContent = page ? page.title : now ? "Temporary chat" : VIEWS["SIM AI"].title;
     $("page-action").textContent = page ? page.action : VIEWS["SIM AI"].action;
