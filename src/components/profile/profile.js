@@ -14,7 +14,8 @@ drawWorkspaces();
 
 $("me").addEventListener("click", (e) => {
   if (e.target.closest("[data-phone]")) return goTo("Setting"); // on a computer it is in the Primary nav
-  if (e.target.closest('[data-me="Personalization"]')) return goTo("Personalization");
+  const own = e.target.closest('[data-me="Personalization"], [data-me="Accessibility"]')?.dataset.me;
+  if (own) return goTo(own);
   const el = e.target.closest("[data-space]");
   if (!el || el.getAttribute("aria-checked") === "true") return;
   switchCompany(COMPANIES.find((c) => c.id === el.dataset.org), +el.dataset.space);

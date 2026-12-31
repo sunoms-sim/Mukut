@@ -174,14 +174,14 @@
         <h1 id="page-title">Overview</h1>
         <button class="mb-menu" id="mb-menu" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="side"><img src="assets/icons/chevron-down.svg" width="18" height="18" alt="" /></button>
         <button class="po-switch" id="po-view" type="button" data-view="Apps" aria-label="View: list" hidden><img src="assets/icons/list-view.svg" width="16" height="16" alt="" /></button>
-        <button class="set-ai" type="button" data-view="Setting,Personalization,Apps" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/icons/ai-14.svg" width="14" height="14" alt="" />AI</button>
+        <button class="set-ai" type="button" data-view="Setting,Personalization,Accessibility,Apps" data-new-chat aria-label="Ask SIM AI" hidden><img src="assets/icons/ai-14.svg" width="14" height="14" alt="" />AI</button>
         <div class="set-actions" data-view="Setting" hidden>
           <button class="set-apply" id="set-apply" type="button">Apply</button>
           <button class="set-close" id="set-close" type="button" aria-label="Close settings"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
-        <div class="set-actions" data-view="Personalization" hidden>
+        <div class="set-actions" data-view="Personalization,Accessibility" hidden>
           <button class="set-apply" id="ps-save" type="button">Save</button>
-          <button class="set-close" id="ps-close" type="button" aria-label="Close personalization"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
+          <button class="set-close" id="ps-close" type="button" aria-label="Close"><img src="assets/icons/close-red.svg" width="16" height="16" alt="" /></button>
         </div>
         <button class="primary" id="page-primary" type="button"><img src="assets/icons/plus-inverse.svg" width="16" height="16" alt="" /><span id="page-action">Customize</span></button>
         <button class="set-close po-more" id="po-more" type="button" data-view="Apps" aria-label="More options" aria-haspopup="menu" aria-expanded="false" hidden><img src="assets/icons/more-dark.svg" width="16" height="16" alt="" /></button>
@@ -266,7 +266,7 @@
         <section class="ig" id="ig-page" data-view="Integrations" aria-label="Integrations" hidden></section>
         <section class="co" id="co-page" data-view="Companies" aria-label="My Organizations" hidden></section>
         <section class="set" id="settings-page" data-view="Setting" aria-label="General Settings" hidden></section>
-        <section class="set" id="ps-page" data-view="Personalization" aria-label="Personalization" hidden></section>
+        <section class="set" id="ps-page" data-view="Personalization,Accessibility" aria-label="Personalization" hidden></section>
       </div>
       <div class="composer" id="composer" hidden><p id="composer-note" role="status"></p></div>
     </main>
@@ -390,7 +390,7 @@
     <script src="src/pages/integrations/integrations.js"></script>
     <script src="src/components/breadcrumb/breadcrumb.js"></script>
     <script src="src/pages/companies/companies.js"></script>
-    <script src="src/pages/settings/personalization.js"></script>
+    <script src="src/pages/settings/own-settings.js"></script>
     <script src="src/pages/login/legal.js"></script>
     <script src="src/pages/login/login.js"></script>
     <script src="src/components/mobile-nav/mobile-nav.js"></script>

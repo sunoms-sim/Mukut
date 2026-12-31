@@ -7,6 +7,7 @@ const VIEWS = {
   Report: { hash: "#report", title: "Standard reports", action: "Custom", icon: "nav-report", activeIcon: "nav-report-active" },
   Integrations: { hash: "#integrations", title: "Explore integrations", action: "Request an integration" }, // opened from the profile menu, so it has no icon in the rail
   Personalization: { hash: "#personalization", title: "Personalization", action: "" }, // from the profile menu too, without a sidebar
+  Accessibility: { hash: "#accessibility", title: "Accessibility", action: "" },
   Companies: { hash: "#companies", title: "My Organizations", action: "" }, // Manage in the profile menu
   Login: { hash: "#login", title: "Sign in", action: "" }, // pages/login
   Setting: { hash: "#settings", title: "Setting", action: "", icon: "nav-settings", activeIcon: "nav-settings-active" },
@@ -109,7 +110,7 @@ function syncView(move) {
   if (window.openReport) openReport(page === "#report" ? sub : "");
   if (window.openIntegrations) openIntegrations(page === "#integrations" ? sub ?? "" : null);
   if (window.openCompanies) openCompanies(page === "#companies");
-  window.openPersonal?.(page === "#personalization");
+  window.openOwn?.(currentView);
   window.openLogin?.(page === "#login");
   if (window.markShortcut) markShortcut();
   window.moveTrail?.(move);

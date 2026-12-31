@@ -6,7 +6,7 @@ const SETTINGS_NAV = [
   ["Inventory setting", "qa-inventory"], ["HR setting", "set-hr"],
 ];
 const BRAND_COLOURS = [["Slate", "#304858"], ["Blue", "#2563eb"], ["Teal", "#0d9488"], ["Green", "#16a34a"], ["Purple", "#7c3aed"]];
-// Each row: [label, kind, value, what the (i) beside it says]. In a "select", the first choice is the one in the design; the others are samples.
+// Each row: [label, kind, value, what the (i) beside it says]. In a "select", the first choice (or the one with a *) is the one in the design; the others are samples.
 const SETTINGS = [
   ["Company logo & branding", [
     ["Company logo", "logo", "", "Shown in the menu and on your documents. Use a square PNG or SVG of at least 224 × 224 px."], ["Brand name", "input", "XYZ Builders"], ["Name on documents", "input", "XYZ Builders Limited"],
@@ -43,12 +43,19 @@ const SETTINGS = [
 const settingControl = (label, kind, value, now) => {
   const name = `aria-label="${esc(label)}"`;
   if (kind === "input" || kind === "locked") return `<input type="text" autocomplete="off" ${name} value="${esc(now ?? value)}"${kind === "locked" ? " disabled" : ""} />`;
-  if (kind === "select") return `<label class="oe-box"><span>${esc(now ?? value[0])}</span>${icon("oe-chevron")}<select ${name}>${value.map((v) => `<option${v === (now ?? value[0]) ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`;
+  if (kind === "select") {
+    const choices = value.map((v) => v.replace("*", "")), on = now ?? (value.find((v) => v[0] === "*") ?? value[0]).replace("*", "");
+    return `<label class="oe-box"><span>${esc(on)}</span>${icon("oe-chevron")}<select ${name}>${choices.map((v) => `<option${v === on ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`;
+  }
   if (kind === "switch") return `<button type="button" class="switch" role="switch" aria-checked="${now ?? value}" ${name}></button>`;
   if (kind === "button") return `<button type="button" class="set-btn">${esc(value)}</button>`;
   if (kind === "logo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace company logo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove company logo">Remove</button></div>';
   if (kind === "pinned") return `<button type="button" class="oe-box" id="set-pinned" ${name}><span></span>${icon("oe-chevron")}</button>`;
   if (kind === "theme") return `<div class="set-themes" role="radiogroup" ${name}>${["Minimal", "Classic", "Cool"].map((t) => `<button type="button" role="radio" aria-checked="${t === (now ?? "Classic")}" data-value="${t}"><span class="set-look ${t.toLowerCase()}" aria-hidden="true"><i></i><i></i><i></i></span><span>${t}</span></button>`).join("")}</div>`;
+  if (kind === "words") { // two lines: a name and what it means, or "Aa" in that size and the percentage
+    const first = value.find(([, more]) => more === 14) ?? value[0];
+    return `<div class="set-seg words" role="radiogroup" ${name}>${value.map(([v, more]) => `<button type="button" role="radio" aria-checked="${v === (now ?? first[0])}" data-value="${v}">${more > 0 ? `<b aria-hidden="true" style="font-size:${more}px">Aa</b>${v}` : `<b>${v}</b>${more}`}</button>`).join("")}</div>`;
+  }
   return `<div class="set-seg" role="radiogroup" ${name}>${BRAND_COLOURS.map(([c, hex]) => `<button type="button" role="radio" aria-checked="${c === (now ?? "Slate")}" data-value="${c}" style="--dot:${hex}"><i></i>${c}</button>`).join("")}</div>`;
 };
 // The sections of a settings page. One without a title has no header.
@@ -70,7 +77,7 @@ $("set-nav").addEventListener("click", (e) => {
   if (item.hasAttribute("aria-current")) document.querySelector(".body").scrollTop = 0;
 });
 
-for (const page of document.querySelectorAll(".set")) page.addEventListener("click", (e) => { // Personalization has the same rows
+for (const page of document.querySelectorAll(".set")) page.addEventListener("click", (e) => { // Personalization and Accessibility have the same rows
   const el = e.target.closest('[role="switch"], [role="radio"]');
   if (!el) return;
   if (el.getAttribute("role") === "switch") el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true");
