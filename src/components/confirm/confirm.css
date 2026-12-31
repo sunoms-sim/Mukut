@@ -1,6 +1,5 @@
 /* A question before something is lost */
 .cf { --w: 480px; max-width: none; padding: 0; border: 1px solid #c9cbcd; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
-.cf[open] { animation: search-in .18s ease-out; }
 .cf header { display: flex; align-items: flex-start; gap: 16px; padding: 24px 18px 0 24px; }
 .cf header > i { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 4px; background: #eef2f5; }
 .cf header > div { flex: 1; min-width: 0; }
@@ -13,4 +12,3 @@
 .cf.danger header > i { background: #d93b3b1f; }
 .cf.danger .set-apply { background: var(--error); }
 .cf.danger .set-apply:hover { background: #c23030; }
-@media (prefers-reduced-motion: reduce) { .cf[open] { animation: none; } }

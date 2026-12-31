@@ -13,7 +13,7 @@ dialog.pg { clip-path: none; }
 @media (max-width: 560px) { dialog.pg { clip-path: inset(-100vmax -100vmax -100vmax -16px); } }
 /* All of them look the same, except the small question (confirm.css) and the small ones under the page header (.pg, page-menu.css): this size, a grey header with the title, the main button, the second button and the red cross */
 dialog:where(:not(.cf, .pg)) { --w: 776px; height: min(856px, calc(100dvh - 124px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 12px 32px #0f12141f; }
-dialog:where(:not(.cf, .pg))[open] { display: flex; flex-direction: column; animation: search-in .18s ease-out; }
+dialog:where(:not(.cf, .pg))[open] { display: flex; flex-direction: column; }
 dialog:where(:not(.cf, .pg)) header { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
 dialog:where(:not(.cf, .pg)) header h2 { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
 dialog header :is(.od-convert, .set-close) { flex-shrink: 0; background: var(--bg); }
@@ -26,4 +26,3 @@ dialog header .od-convert:disabled, dialog header .od-convert:disabled:hover { b
   dialog:where(:not(.cf, .pg)) header { padding: 0 16px; }
   dialog form header .set-apply img { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { dialog:where(:not(.cf, .pg))[open] { animation: none; } }

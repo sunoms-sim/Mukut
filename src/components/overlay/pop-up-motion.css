@@ -1,0 +1,23 @@
+/* How pop-ups come and go: the sheet rises into place while the page behind it dims, then what is in it follows (pop-up-motion.js),
+   in the same way as the rows of the Secondary nav. Nothing grows or shrinks. */
+:root { --rise: cubic-bezier(.22, 1, .36, 1); }
+@keyframes pop-rise { from { opacity: 0; transform: translateY(32px); } 25% { opacity: 1; } }
+@keyframes pop-drop { from { opacity: 0; transform: translateY(-12px); } 50% { opacity: 1; } }
+@keyframes pop-shade { from { opacity: 0; } }
+dialog { flex-direction: column; } /* also while it closes */
+dialog[open] { animation: pop-rise .42s var(--rise); }
+dialog.cf[open] { animation-duration: .32s; }
+dialog.pg[open] { animation: pop-drop .32s var(--rise); } /* from the header it hangs under */
+.search { animation: pop-drop .32s var(--rise); }
+dialog[open]::backdrop { animation: pop-shade .28s ease-out; }
+/* Closing: it sinks a little and fades. Only where a browser can keep it on top until it is gone. */
+@supports (overlay: auto) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    dialog { position: fixed; inset-block: 0; }
+    dialog:not([open]) { opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .16s ease-in, transform .16s ease-in, display .16s allow-discrete, overlay .16s allow-discrete; }
+    dialog.pg:not([open]) { transform: translateY(-6px); }
+    dialog:not([open])::backdrop { opacity: 0; transition: opacity .16s ease-in, display .16s allow-discrete, overlay .16s allow-discrete; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { dialog[open], dialog.cf[open], dialog.pg[open], dialog[open]::backdrop { animation: none; } }
+@media print { dialog[open] { animation: none; } }

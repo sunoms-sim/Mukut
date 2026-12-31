@@ -1,5 +1,5 @@
 /* Search pop-up */
-.search { position: fixed; z-index: 3; top: 64px; left: max(80px, calc(50vw - 388px)); width: min(776px, calc(100vw - 96px)); max-height: calc(100dvh - 88px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 24px 64px #0f12142e; animation: search-in .14s ease-out; }
+.search { position: fixed; z-index: 3; top: 64px; left: max(80px, calc(50vw - 388px)); width: min(776px, calc(100vw - 96px)); max-height: calc(100dvh - 88px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 24px 64px #0f12142e; }
 @keyframes search-in { from { opacity: 0; transform: translateY(-6px); } }
 .search-bar { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 16px 16px 15px; border-bottom: 1px solid var(--bg-icon); }
 .search-bar input { flex: 1; min-width: 0; height: 28px; font-size: 16px; line-height: 24px; outline: 0; caret-color: var(--focus); text-overflow: ellipsis; }
