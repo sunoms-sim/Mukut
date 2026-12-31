@@ -22,7 +22,7 @@ const SETTINGS = [
     ["Base currency", "locked", "BDT · Bangladeshi Taka (৳)", INFO], ["Currency symbol", "input", "৳"], ["Symbol position", "select", ["Before amount · ৳ 1,250", "After amount · 1,250 ৳"]]]],
   ["Multi-currency", [
     ["Use multiple currencies", "switch", true, INFO], ["Exchange rate source", "select", ["Bangladesh Bank · daily at 10:00 AM", "Enter rates manually"]],
-    ["Exchange gain/loss account", "select", ["7210 · Exchange gain or loss"]], ["USD · US Dollar", "switch", true, INFO], ["EUR · Euro", "switch", true, INFO],
+    ["Exchange gain/loss account", "select", ["7210 · Exchange gain or loss", "7220 · Realised exchange gain or loss", "7230 · Unrealised exchange gain or loss"]], ["USD · US Dollar", "switch", true, INFO], ["EUR · Euro", "switch", true, INFO],
     ["INR · Indian Rupee", "switch", true, INFO], ["CNY · Chinese Yuan", "switch", true, INFO], ["Add a currency", "button", "Add currency", INFO]]],
   ["Date & time format", [
     ["Date format", "select", ["DD MMM YYYY · 11 Nov 2026", "DD/MM/YYYY · 11/11/2026", "YYYY-MM-DD · 2026-11-11"]], ["Time format", "select", ["12-hour · 02:40 PM", "24-hour · 14:40"]],
@@ -36,14 +36,14 @@ const SETTINGS = [
   ["Time zone", [
     ["Company time zone", "select", ["Asia/Dhaka · UTC+06:00", "Asia/Kolkata · UTC+05:30", "Asia/Dubai · UTC+04:00"]], ["Business hours", "input", "9:00 AM – 6:00 PM"], ["Daily jobs run at", "input", "11:30 PM", INFO]]],
   ["Regional settings", [
-    ["Country", "select", ["Bangladesh"]], ["Weekend", "select", ["Friday & Saturday", "Friday", "Saturday & Sunday"]], ["Holiday calendar", "select", ["Bangladesh public holidays 2026"]],
-    ["Tax regime", "select", ["VAT & SD Act 2012"]], ["Standard VAT rate", "input", "15%"], ["Address format", "select", ["House, Road, Area, City Postcode"]]]],
+    ["Country", "select", ["Bangladesh", "India", "United Arab Emirates", "United Kingdom", "United States"]], ["Weekend", "select", ["Friday & Saturday", "Friday", "Saturday & Sunday"]], ["Holiday calendar", "select", ["Bangladesh public holidays 2026", "Bangladesh bank holidays 2026", "No holiday calendar"]],
+    ["Tax regime", "select", ["VAT & SD Act 2012", "No VAT"]], ["Standard VAT rate", "input", "15%"], ["Address format", "select", ["House, Road, Area, City Postcode", "Area, City Postcode, Country"]]]],
 ];
 
 const settingControl = (label, kind, value) => {
   const name = `aria-label="${esc(label)}"`;
   if (kind === "input" || kind === "locked") return `<input type="text" autocomplete="off" ${name} value="${esc(value)}"${kind === "locked" ? " disabled" : ""} />`;
-  if (kind === "select") return `<select class="set-select" ${name}>${value.map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
+  if (kind === "select") return `<label class="oe-box"><span>${esc(value[0])}</span>${icon("oe-chevron")}<select ${name}>${value.map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>`;
   if (kind === "switch") return `<button type="button" class="switch" role="switch" aria-checked="${value}" ${name}></button>`;
   if (kind === "button") return `<button type="button" class="set-btn">${esc(value)}</button>`;
   if (kind === "logo") return '<div class="set-btns"><button type="button" class="set-btn" aria-label="Replace company logo">Replace</button><button type="button" class="set-btn plain" aria-label="Remove company logo">Remove</button></div>';
@@ -70,6 +70,8 @@ $("settings-page").addEventListener("click", (e) => {
   if (el.getAttribute("role") === "switch") el.setAttribute("aria-checked", el.getAttribute("aria-checked") !== "true");
   else for (const b of el.parentElement.children) b.setAttribute("aria-checked", b === el);
 });
+
+$("settings-page").addEventListener("change", (e) => { if (e.target.matches("select")) e.target.parentElement.querySelector("span").textContent = e.target.value; });
 
 // As in the design, both buttons go back to Overview. Closing also puts the sample values back.
 $("set-apply").addEventListener("click", () => goTo("Home"));
