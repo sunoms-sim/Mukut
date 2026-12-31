@@ -67,6 +67,7 @@ function showView(label) {
   document.body.classList.toggle("view-apps", label === "Apps");
   document.title = `${label === "SIM AI" ? "SIM AI" : view.title} · Mukut`;
   $("page-title").textContent = view.title;
+  $("page-title").removeAttribute("title");
   $("page-action").textContent = view.action;
   $("page-primary").hidden = !view.action;
   quietAction(label === "Home");

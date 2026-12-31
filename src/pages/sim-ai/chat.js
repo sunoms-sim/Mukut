@@ -131,7 +131,7 @@ function makeChat(id, title, day) {
   el.hidden = true;
   el.innerHTML = `<div class="day">${esc(day)}</div>`;
   $("threads").append(el);
-  return (chats[id] = { id, title, el });
+  return (chats[id] = { id, title, day, el });
 }
 for (const [id, [title, day, turns]] of Object.entries(SAMPLE_CHATS)) {
   const sample = makeChat(id, title, day);
@@ -147,6 +147,12 @@ for (const [id, [title, day, turns]] of Object.entries(SAMPLE_CHATS)) {
 function showChatTag() {
   const tag = chat ? chat.tag : nextAbout.tag;
   promptBox.about(tag, () => { (chat ?? nextAbout).tag = ""; showChatTag(); });
+}
+// The page title of a chat: the first two words of its name and its date. The full name shows under the mouse.
+function drawChatTitle() {
+  const words = chat.title.trim().split(/\s+/).slice(0, 2).join(" ").replace(/[\s,.;:!?–—-]+$/, "") || chat.title;
+  $("page-title").innerHTML = `${esc(words)} <small>${esc(chat.day.split(" · ").at(-1))}</small>`;
+  $("page-title").title = chat.title;
 }
 // Called whenever the address changes. The id is a chat or an AI page such as "scheduled".
 // Anything else shows the New chat page.
@@ -170,6 +176,7 @@ function openChat(id, detail) {
     const now = Boolean(chat ? chat.temporary : temporary);
     $("page-title").textContent = page ? page.title : now ? "Temporary chat" : VIEWS["SIM AI"].title;
     $("page-action").textContent = page ? page.action : VIEWS["SIM AI"].action;
+    if (chat && !now) drawChatTitle();
     if (!page) quietAction(true, "temp-chat", now);
   }
   $("temp-note").hidden = !temporary;

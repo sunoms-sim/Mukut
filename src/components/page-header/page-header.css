@@ -1,6 +1,8 @@
 /* Page header: title, AI button and actions */
 .page-head { --gap: 12px; flex-shrink: 0; display: flex; align-items: center; gap: var(--gap); height: 64px; padding: 1px 16px 0; border-bottom: 1px solid var(--line); }
 .page-head h1 { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; }
+.view-ai .page-head h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-head h1 small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--text-3); } /* the date of a chat */
 .primary { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 4px; background: var(--brand); color: #fff; font-weight: 600; box-shadow: 0 1px 2px #0f12141f; }
 .primary:hover { background: var(--brand-2); }
 /* A secondary button: Customize on Overview and Dashboard, Temporary chat in SIM AI (which stays pressed while it is on) */

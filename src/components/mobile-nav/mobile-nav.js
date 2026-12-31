@@ -60,7 +60,7 @@ function shadePage(open) {
 $("mb-menu").addEventListener("click", () => openSheet(menuView()));
 $("mb-shade").addEventListener("click", () => setSidebar(false, false));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("mb-shade").hidden && !document.querySelector("dialog[open], .side-menu")) setSidebar(false, false); });
-matchMedia("(max-width: 760px)").addEventListener("change", (e) => { showOverlay(null); setSidebar(!e.matches, false); showView(currentView); $("side").classList.remove("nothing-chosen"); drawReports(); }); // a tablet that is turned
+matchMedia("(max-width: 760px)").addEventListener("change", (e) => { showOverlay(null); setSidebar(!e.matches, false); syncView(); $("side").classList.remove("nothing-chosen"); drawReports(); }); // a tablet that is turned
 
 // Pull a sheet down by its top to close it
 for (const head of document.querySelectorAll(".side-head, .me-head, .al-head, .quick-head")) {

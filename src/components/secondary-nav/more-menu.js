@@ -81,6 +81,7 @@ function renameRow(row) {
   renameBox(row, itemTitle(row), (name) => {
     nameRow(row, name);
     if (chats[id]) chats[id].title = name; // also in the side panel's history
+    if (id && chat === chats[id]) drawChatTitle();
     if (customReport) renameReport(customReports.find((r) => r.id === customReport), name);
   }, () => item);
 }
