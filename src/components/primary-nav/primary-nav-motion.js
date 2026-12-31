@@ -25,7 +25,7 @@ addEventListener("resize", () => placeRail(false));
 let tipTimer = 0;
 function showRailTip(button, wait) {
   clearTimeout(tipTimer);
-  if (button.disabled || button.getAttribute("aria-expanded") === "true") return hideRailTip();
+  if (button.getAttribute("aria-expanded") === "true") return hideRailTip();
   const shown = railTip.classList.contains("on");
   tipTimer = setTimeout(() => {
     const name = button.getAttribute("aria-label");
@@ -43,7 +43,7 @@ function hideRailTip(wait = 0) {
 let tabbing = false; // names also show when moving with the Tab key, but not when a closed panel hands the focus back
 document.addEventListener("keydown", (e) => { tabbing = e.key === "Tab"; }, true);
 document.addEventListener("pointerdown", () => { tabbing = false; }, true);
-for (const button of rail.querySelectorAll("button")) {
+for (const button of rail.querySelectorAll("button:not(#expand)")) { // the M has no name tag: its icon changes
   button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showRailTip(button, 160); });
   button.addEventListener("pointerleave", () => hideRailTip(90)); // long enough to cross the gap to the next icon
   button.addEventListener("focus", () => { if (tabbing) showRailTip(button, 0); });
