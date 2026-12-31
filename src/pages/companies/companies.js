@@ -98,12 +98,16 @@ $("co-form").addEventListener("change", (e) => {
   e.target.parentElement.querySelector("span").textContent = e.target.value;
   $("co-money").value = COMPANY_PLACES[e.target.value];
 });
+function addCompany(name, country, space) { // also for a new account (pages/login)
+  const made = { id: String(930000000 + Math.floor(Math.random() * 9999999)), name, full: name, logo: letterLogo(name), plan: "Premium trial", created: dayOf(new Date()), country, currency: COMPANY_PLACES[country], role: "Admin", spaces: [[space || "Head office", "All apps · Admin"]] };
+  COMPANIES.push(made);
+  return made;
+}
 $("co-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = $("co-name").value.trim(), country = $("co-place").value;
   if (!name) return;
-  const made = { id: String(930000000 + Math.floor(Math.random() * 9999999)), name, full: name, logo: letterLogo(name), plan: "Premium trial", created: dayOf(new Date()), country, currency: COMPANY_PLACES[country], role: "Admin", spaces: [[$("co-space").value.trim() || "Head office", "All apps · Admin"]] };
-  COMPANIES.push(made);
+  const made = addCompany(name, country, $("co-space").value.trim());
   closeCompanyForm();
   drawCompanies();
   showToast(`${name} created`, "Your trial starts today", ["Switch", () => switchCompany(made)]);

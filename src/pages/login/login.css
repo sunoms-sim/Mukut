@@ -16,7 +16,22 @@
 .li-error:empty { display: none; }
 .li-link { align-self: flex-start; font-size: 12px; line-height: 16px; color: var(--link); }
 .li-link:hover { text-decoration: underline; }
+.li-field + .li-field { margin-top: 16px; }
 .li-field + .li-link { margin-top: 12px; }
+.li-hint { margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.li-error:not(:empty) + .li-hint { display: none; }
+.li-text { margin: -16px 0 24px; color: var(--text-2); overflow-wrap: anywhere; }
+.li-back { margin-top: 24px; }
+.li-agree { margin-top: 16px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.li-agree button { color: var(--link); }
+.li-agree button:hover { text-decoration: underline; }
+.li-choices { display: flex; flex-direction: column; margin: 0 -8px; padding: 0; list-style: none; }
+.li-choices button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 8px; border-radius: 4px; }
+.li-choices button:hover { background: var(--bg-2); }
+.li-choices span { flex: 1; min-width: 0; }
+.li-choices b { display: block; font-weight: 500; line-height: 20px; }
+.li-choices small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.li-choices img { transform: rotate(-90deg); }
 .li-card > :is(.primary, .od-convert) { height: 40px; justify-content: center; align-items: center; }
 .li-card > .primary { margin-top: 24px; }
 .li-card > .od-convert { display: flex; gap: 10px; font-weight: 500; }
@@ -36,6 +51,13 @@
 .li footer p + p { margin-top: 8px; }
 .li footer button { color: var(--link); }
 .li footer button:hover { text-decoration: underline; }
+/* Privacy Policy and Terms of Use */
+.lg-body { flex: 1; min-height: 0; padding: 24px; overflow-y: auto; }
+.lg-body > div { max-width: 616px; margin: 0 auto; }
+.lg-body h3 { margin: 24px 0 4px; font-size: 14px; font-weight: 600; line-height: 20px; }
+.lg-body p { line-height: 22px; color: var(--text-2); }
+.lg-body .lg-date { font-size: 12px; line-height: 16px; color: var(--text-3); }
+.lg-body .lg-date + p { margin-top: 12px; }
 @media (max-width: 760px) {
   .li-card { padding: 24px; }
   .li-card .oe-box { font-size: 16px; }

@@ -2,8 +2,8 @@
 .view-companies :is(.rail, .side, .page-head) { display: none; }
 .view-companies .body { gap: 0; }
 .view-companies .body::before, .view-companies .body::after { display: none; }
-.view-companies dialog { margin: auto; clip-path: none; } /* no menu to leave free */
-.view-companies dialog::backdrop { left: 0; }
+:is(.view-companies, .view-login) dialog { margin: auto; clip-path: none; } /* no menu to leave free */
+:is(.view-companies, .view-login) dialog::backdrop { left: 0; }
 .co-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 24px; border-bottom: 1px solid var(--line); }
 .co-head[hidden] { display: none; }
 .co-head .rail-logo { margin: 0 0 0 -8px; border-radius: 8px; }
